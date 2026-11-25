@@ -25,7 +25,7 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
     flex-direction: column;
     /* без flex-start поле растягивается на всю ширину обёртки и игнорирует [fluid]="false" */
     align-items: flex-start;
-    gap: ${dt('dimension.space.50')};
+    gap: ${dt('dimension.space.100')};
     min-width: 0;
   }
 
@@ -44,14 +44,10 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
   }
 
   /* ─── Label ─── */
-  .extra-multiselect-required {
-    color: ${dt('color.fg.status.danger.default')};
-  }
-
   .extra-multiselect-label {
     display: inline-flex;
     align-items: center;
-    gap: ${dt('dimension.space.50')};
+    gap: ${dt('dimension.space.100')};
     color: ${dt('color.fg.default')};
     font-family: ${dt('fonts.fontFamily.base')};
     font-size: ${dt('fonts.fontSize.300')};
@@ -68,7 +64,6 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
 
   .extra-multiselect-body > .p-floatlabel > .extra-multiselect-label {
     cursor: pointer;
-    color: ${dt('floatlabel.color')};
   }
 
   /* ─── Поле ─── */
@@ -149,6 +144,7 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
   }
 
   .p-multiselect-option-group {
+    font-size: ${dt('fonts.fontSize.100')};
     text-transform: uppercase;
   }
 
@@ -169,13 +165,9 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
   }
 
   .p-floatlabel-in:has(.p-multiselect.p-component) label .extra-multiselect-label-icon {
-    font-size: ${dt('multiselect.extend.iconSize')};
+    font-size: ${dt('fonts.fontSize.100')};
     pointer-events: auto;
   }
-  .p-floatlabel:has(:is(.p-inputwrapper-focus, .p-inputwrapper-filled)) label .extra-multiselect-label-icon {
-  font-size: ${dt('fonts.fontSize.100')};
-}
-
 
   .p-floatlabel-in .p-multiselect.p-component .p-multiselect-label {
     font-family: ${dt('fonts.fontFamily.base')};

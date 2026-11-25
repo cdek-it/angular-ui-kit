@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ExtraMultiSelectComponent } from '../../../lib/components/multiselect/multiselect.component';
+import { Grouped as GroupedStory, MultiSelectGroupedComponent } from './examples/multiselect-grouped.component';
 
 /** Хост-обёртка сториса: фиксирует ширину поля шириной референса Figma (272px).
  *  encapsulation: None — стили должны действовать на PrimeNG-разметку внутри extra-multi-select,
@@ -45,7 +46,7 @@ const meta: Meta<MultiSelectArgs> = {
   tags: ['autodocs', 'multiselect'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraMultiSelectComponent, ReactiveFormsModule, MultiSelectStoryHostComponent]
+      imports: [ExtraMultiSelectComponent, ReactiveFormsModule, MultiSelectStoryHostComponent, MultiSelectGroupedComponent]
     })
   ],
   parameters: {
@@ -602,6 +603,34 @@ export const FloatLabel: Story = {
       description: {
         story:
           'Положения лейбла (labelPosition): top — сверху (по умолчанию), left — слева от поля; floatLabel — плавающий лейбл внутри поля. Info показывается иконкой ti-info-circle с тултипом, caption — пояснение под полем.'
+      }
+    }
+  }
+};
+
+// ── Grouped: опции с заголовками групп ──────────────────────────────────────
+export const Grouped: Story = {
+  name: 'Grouped',
+  render: (args) => GroupedStory.render(args),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Опции, сгруппированные по категориям, через `[group]="true"` + `optionGroupLabel`/`optionGroupChildren`.'
+      },
+      source: {
+        language: 'html',
+        code: `<extra-multi-select
+  [formControl]="control"
+  [options]="[{ name: 'Германия', options: [{ name: 'Берлин', code: 'BE' }, { name: 'Франкфурт', code: 'FR' }, { name: 'Гамбург', code: 'HA' }] }, { name: 'США', options: [{ name: 'Чикаго', code: 'CH' }, { name: 'Лос-Анджелес', code: 'LA' }, { name: 'Нью-Йорк', code: 'NY' }] }]"
+  optionLabel="name"
+  optionGroupLabel="name"
+  optionGroupChildren="options"
+  [group]="true"
+  placeholder="Выберите города"
+  [size]="size"
+  [showFilter]="showFilter"
+></extra-multi-select>`
       }
     }
   }
