@@ -205,7 +205,7 @@ export class ExtraMultiSelectComponent implements ControlValueAccessor, OnInit, 
   @Input() size: ExtraMultiSelectSize = 'base';
   @Input() readonly = false;
   /** Поле обязательно для заполнения; в Angular работает как NG_VALIDATORS-валидатор. */
-  @Input({ transform: booleanAttribute }) required = true;
+  @Input({ transform: booleanAttribute }) required = false;
   @Input() ariaLabel: string | undefined = undefined;
   @Input() ariaLabelledBy: string | undefined = undefined;
   @Input({ transform: booleanAttribute }) autofocus = false;
