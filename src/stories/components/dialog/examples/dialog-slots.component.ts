@@ -1,18 +1,25 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { StoryObj } from '@storybook/angular';
 import { ExtraButtonComponent } from '../../../../lib/components/button/button.component';
-import { ExtraDialogComponent } from '../../../../lib/components/dialog/dialog.component';
+import { ExtraDialogComponent, ExtraDialogSize } from '../../../../lib/components/dialog/dialog.component';
 import { ExtraDialogTemplateDirective } from '../../../../lib/components/dialog/dialog-template.directive';
 import { ExtraTagComponent } from '../../../../lib/components/tag/tag.component';
 
 const template = `
-<div class="bg-surface-ground p-4">
+<div class="p-4">
   <extra-button (click)="visible = true" label="Все слоты"></extra-button>
 
   <extra-dialog
     [visible]="visible"
     (visibleChange)="visible = $event"
-    [showMaximize]="true"
+    [showMaximize]="showMaximize"
+    [size]="size"
+    [showOverlay]="showOverlay"
+    [showClose]="showClose"
+    [dismissableMask]="dismissableMask"
+    [closeOnEscape]="closeOnEscape"
+    [focusOnShow]="focusOnShow"
+    [appendTo]="appendTo"
   >
     <ng-template extraDialogTemplate="header">
       <div class="flex items-center gap-2">
@@ -40,14 +47,25 @@ const template = `
   template
 })
 export class DialogSlotsComponent {
-  visible = false;
+  @Input() size: ExtraDialogSize = 'default';
+  @Input() visible = false;
+  @Input() showOverlay = true;
+  @Input() showMaximize = false;
+  @Input() showClose = true;
+  @Input() dismissableMask = false;
+  @Input() closeOnEscape = true;
+  @Input() focusOnShow = false;
+  @Input() appendTo = 'body';
 }
 
 export const Slots: StoryObj = {
-  render: () => ({
-    template: `<app-dialog-slots></app-dialog-slots>`
+  args: { visible: false },
+  render: (args) => ({
+    props: args,
+    template: `<app-dialog-slots [visible]="visible" [size]="size" [showOverlay]="showOverlay" [showMaximize]="showMaximize" [showClose]="showClose" [dismissableMask]="dismissableMask" [closeOnEscape]="closeOnEscape" [focusOnShow]="focusOnShow" [appendTo]="appendTo"></app-dialog-slots>`
   }),
   parameters: {
+    controls: { exclude: ['header'] },
     docs: {
       description: {
         story:
@@ -56,15 +74,15 @@ export const Slots: StoryObj = {
       source: {
         language: 'ts',
         code: `
-import { Component } from '@angular/core';
-import { ExtraDialogComponent, ExtraDialogTemplateDirective } from '@cdek-it/angular-ui-kit';
+import { Component, Input } from '@angular/core';
+import { ExtraDialogComponent, ExtraDialogTemplateDirective, ExtraDialogSize } from '@cdek-it/angular-ui-kit';
 
 @Component({
   selector: 'app-dialog-slots',
   standalone: true,
   imports: [ExtraDialogComponent, ExtraDialogTemplateDirective],
   template: \`
-    <extra-dialog [visible]="visible" (visibleChange)="visible = $event">
+    <extra-dialog [visible]="visible" (visibleChange)="visible = $event" [size]="size" [showOverlay]="showOverlay" [showMaximize]="showMaximize" [showClose]="showClose" [dismissableMask]="dismissableMask" [closeOnEscape]="closeOnEscape" [focusOnShow]="focusOnShow" [appendTo]="appendTo">
       <ng-template extraDialogTemplate="header">
         <span class="font-semibold">Заголовок</span>
       </ng-template>
@@ -79,7 +97,15 @@ import { ExtraDialogComponent, ExtraDialogTemplateDirective } from '@cdek-it/ang
   \`,
 })
 export class DialogSlotsComponent {
-  visible = false;
+  @Input() size: ExtraDialogSize = 'default';
+  @Input() visible = false;
+  @Input() showOverlay = true;
+  @Input() showMaximize = false;
+  @Input() showClose = true;
+  @Input() dismissableMask = false;
+  @Input() closeOnEscape = true;
+  @Input() focusOnShow = false;
+  @Input() appendTo = 'body';
 }
         `
       }
