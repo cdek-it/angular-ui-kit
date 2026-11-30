@@ -19,7 +19,11 @@ const meta: Meta<BreadcrumbArgs> = {
     designTokens: { prefix: '--p-breadcrumb' },
     docs: {
       description: {
-        component: `Компонент навигации, показывающий путь к текущей странице.`
+        component: `Компонент навигации, показывающий путь к текущей странице.
+
+\`\`\`typescript
+import { ExtraBreadcrumbComponent } from '@cdek-it/angular-ui-kit';
+\`\`\``
       },
       source: {
         language: 'html',
