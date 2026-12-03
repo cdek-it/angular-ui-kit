@@ -4,6 +4,10 @@
  */
 export const accordionCss = ({ dt }: { dt: (token: string) => string }): string => `
   /* ─── Шрифт заголовка ─── */
+  .p-accordion .p-accordionpanel:last-child {
+    border-bottom-width: ${dt('dimension.borderWidth.none')};
+  }
+
   .p-accordionheader {
     font-family: ${dt('fonts.fontFamily.base')};
     font-size: ${dt('fonts.fontSize.400')};
