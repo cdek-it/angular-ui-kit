@@ -7,8 +7,7 @@
  */
 export const tagCss = ({ dt }: { dt: (token: string) => string }): string => `
   .p-tag {
-    /* Дизайн набирает метку акцентным шрифтом (primary-font), а не текстовым */
-    font-family: ${dt('fonts.fontFamily.heading')};
+    font-family: ${dt('fonts.fontFamily.base')};
     line-height: ${dt('fonts.lineHeight.250')};
   }
 `;
