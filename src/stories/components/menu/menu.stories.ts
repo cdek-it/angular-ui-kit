@@ -178,35 +178,9 @@ export const Popup: Story = {
         story: 'Меню вызывается по нажатию на кнопку. Используйте метод toggle() для показа/скрытия.'
       },
       source: {
-        language: 'ts',
-        code: `
-import { Component, ViewChild } from '@angular/core';
-import { ExtraMenuComponent, ExtraMenuItem, ButtonComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  selector: 'app-menu-popup',
-  standalone: true,
-  imports: [ExtraMenuComponent, ButtonComponent],
-  template: \`
-    <button label="Действия с заказом" variant="secondary" (click)="toggle($event)"></button>
-    <extra-menu #menuRef [items]="items" [popup]="true"></extra-menu>
-  \`,
-})
-export class MenuPopupComponent {
-  @ViewChild('menuRef') menuRef!: ExtraMenuComponent;
-
-  items: ExtraMenuItem[] = [
-    { label: 'Создать отправление', icon: 'ti ti-file-plus' },
-    { label: 'Найти по трек-номеру', icon: 'ti ti-search' },
-    { separator: true },
-    { label: 'Экспорт данных', icon: 'ti ti-download' },
-  ];
-
-  toggle(event: Event): void {
-    this.menuRef.toggle(event);
-  }
-}
-        `
+        language: 'html',
+        type: 'code',
+        code: `<extra-menu [items]="items" [popup]="true"></extra-menu>`
       }
     }
   }
