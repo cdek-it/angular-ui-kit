@@ -81,7 +81,8 @@ export const Template: StoryObj = {
       source: {
         language: 'ts',
         code: `
-import { ExtraDividerComponent, ExtraPasswordComponent, ExtraPasswordFooterDirective } from '@cdek-it/angular-ui-kit';
+import { ExtraDividerComponent } from '@cdek-it/angular-ui-kit/components/divider';
+import { ExtraPasswordComponent, ExtraPasswordFooterDirective } from '@cdek-it/angular-ui-kit/components/password';
 
 @Component({
   standalone: true,
