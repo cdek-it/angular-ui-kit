@@ -71,6 +71,10 @@ export const menuCss = ({ dt }: { dt: (token: string) => string }): string => `
     transition-duration: 0s;
   }
 
+  .p-menu .p-menu-separator {
+    margin-block: ${dt('dimension.space.100')};
+  }
+
   .p-menu .p-menu-submenu-label {
     font-family: ${dt('fonts.fontFamily.base')};
     font-size: ${dt('fonts.fontSize.100')};
