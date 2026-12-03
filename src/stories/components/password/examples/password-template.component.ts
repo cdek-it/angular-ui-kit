@@ -5,12 +5,12 @@ import {
   ExtraPasswordComponent,
   ExtraPasswordFooterDirective
 } from '../../../../lib/components/password/password.component';
-import { Divider } from 'primeng/divider';
+import { ExtraDividerComponent } from '../../../../lib/components/divider/divider.component';
 
 @Component({
   selector: 'app-password-template',
   standalone: true,
-  imports: [ExtraPasswordComponent, ExtraPasswordFooterDirective, Divider, FormsModule],
+  imports: [ExtraPasswordComponent, ExtraPasswordFooterDirective, ExtraDividerComponent, FormsModule],
   template: `
     <div style="width: 280px">
       <extra-password
@@ -23,7 +23,7 @@ import { Divider } from 'primeng/divider';
         strongLabel="Надёжный"
       >
         <ng-template extraPasswordFooter>
-          <p-divider />
+          <extra-divider />
           <div class="p-password-rules">
             <div class="p-password-rule">
               <i class="ti" [class.ti-circle]="!hasLowercase" [class.ti-check]="hasLowercase"></i>
@@ -81,11 +81,12 @@ export const Template: StoryObj = {
       source: {
         language: 'ts',
         code: `
-import { ExtraPasswordComponent, ExtraPasswordFooterDirective } from '@cdek-it/angular-ui-kit';
+import { ExtraDividerComponent } from '@cdek-it/angular-ui-kit/components/divider';
+import { ExtraPasswordComponent, ExtraPasswordFooterDirective } from '@cdek-it/angular-ui-kit/components/password';
 
 @Component({
   standalone: true,
-  imports: [ExtraPasswordComponent, ExtraPasswordFooterDirective, Divider, FormsModule],
+  imports: [ExtraPasswordComponent, ExtraPasswordFooterDirective, ExtraDividerComponent, FormsModule],
   template: \`
     <extra-password
       [(ngModel)]="value"
@@ -97,7 +98,7 @@ import { ExtraPasswordComponent, ExtraPasswordFooterDirective } from '@cdek-it/a
       strongLabel="Надёжный"
     >
       <ng-template extraPasswordFooter>
-        <p-divider />
+        <extra-divider />
         <div class="p-password-rules">
           <div class="p-password-rule">
             <i class="ti" [class.ti-circle]="!hasLowercase" [class.ti-check]="hasLowercase"></i>
