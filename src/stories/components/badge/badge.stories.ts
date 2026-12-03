@@ -19,7 +19,7 @@ const meta: Meta<ExtraBadgeComponent> = {
         component: `Компактный индикатор статуса или числового значения. Используется для отображения счётчиков, меток и статусов.
 
 \`\`\`typescript
-import { BadgeModule } from 'primeng/badge';
+import { ExtraBadgeComponent } from '@cdek-it/angular-ui-kit/components/badge';
 \`\`\``
       }
     },
