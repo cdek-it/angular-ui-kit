@@ -1,6 +1,8 @@
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=24037-76)
+
 # ExtraRating
 
-[Макет Rating](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=24037-76)
+> ✅ **Реализован**: [`ExtraRatingComponent`](../../src/lib/components/rating/rating.component.ts) (`@cdek-it/angular-ui-kit`). Отличия текущего Angular API от целевого описаны в разделе «Совместимость с реализациями».
 
 | Свойство         | Описание                                                  | Типизация                           | По умолчанию     |
 | ---------------- | --------------------------------------------------------- | ----------------------------------- | ---------------- |
@@ -10,7 +12,7 @@
 | `showLabels`     | показывает подписи у начала и конца шкалы                 | `boolean`                           | `true`           |
 | `labelMin`       | подпись у начала шкалы                                    | `string`                            | `'Неудобно'`     |
 | `labelMax`       | подпись у конца шкалы                                     | `string`                            | `'Очень удобно'` |
-| `readonly`       | режим только для чтения                                   | `boolean`                           | `false`          |
+| `readonly`       | режим только для чтения — без возможности изменить оценку | `boolean`                           | `false`          |
 | `required`       | поле обязательно для заполнения                           | `boolean`                           | `false`          |
 | `autofocus`      | автофокус при монтировании компонента                     | `boolean`                           | `false`          |
 | `ariaLabel`      | метка для программ экранного доступа                      | `string`                            | —                |
