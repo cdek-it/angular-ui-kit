@@ -19,7 +19,9 @@
 | `ariaLabelledBy` | `id` внешнего элемента-метки для доступности              | `string`                            | —                |
 | `tabindex`       | порядок перехода по Tab                                   | `number`                            | —                |
 
-Подписи и размеры показаны в интерактивных вариантах [small](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=25323-24062), [medium](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=27053-133454) и [large](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=27053-133754). Размеры иконок составляют 24, 28 и 42 px. Размер области нажатия с отступами составляет 44, 48 и 62 px.
+Подписи и размеры показаны в интерактивных вариантах [small](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=25323-24062), [medium](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=27053-133454) и [large](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM?node-id=27053-133754).
+
+Значения по умолчанию для `size`, `paddings`, `showLabels`, `labelMin` и `labelMax` взяты из [Vue-реализации](https://github.com/cdek-it/vue-ui-kit/pull/210/commits/1d6185c79884a810f2652267928c4ed8aebc6175).
 
 ## Совместимость с реализациями
 
