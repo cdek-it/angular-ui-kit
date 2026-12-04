@@ -54,6 +54,7 @@ import { popoverCss } from './tokens/components/popover';
 import { selectbuttonCss } from './tokens/components/selectbutton';
 import { fileuploadCss } from './tokens/components/fileupload';
 import { imageCss } from './tokens/components/image';
+import { ratingCss } from './tokens/components/rating';
 
 const presetTokens: Preset<AuraBaseDesignTokens> = {
   primitive: tokens.primitive as unknown as AuraBaseDesignTokens['primitive'],
@@ -63,6 +64,10 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
     image: {
       ...((tokens.components as unknown as Record<string, object>)['image'] ?? {}),
       css: imageCss
+    },
+    rating: {
+      ...((tokens.components as unknown as Record<string, object>)['rating'] ?? {}),
+      css: ratingCss
     },
     avatar: {
       ...(tokens.components.avatar as unknown as ComponentsDesignTokens['avatar']),
