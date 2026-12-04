@@ -18,12 +18,11 @@ const escapeAttribute = (value: unknown): string =>
     .replaceAll('<', '&lt;');
 const templateFor = (args: RatingArgs): string => {
   const parts = ['[formControl]="fieldControl"', '[stars]="' + args.stars + '"'];
-  for (const name of ['readonly', 'clearable', 'autofocus', 'showLabels'] as const)
+  for (const name of ['readonly', 'autofocus', 'showLabels'] as const)
     parts.push('[' + name + ']="' + !!args[name] + '"');
   for (const name of [
     'size',
     'variant',
-    'clearAriaLabel',
     'labelMin',
     'labelMax',
     'ariaLabel',
@@ -68,9 +67,7 @@ import { ExtraRatingComponent } from '@cdek-it/angular-ui-kit/components/rating'
   argTypes: {
     stars: { control: 'number', description: 'Количество отображаемых звёзд' },
     readonly: { control: 'boolean', description: 'Режим только для чтения — значение нельзя изменить' },
-    clearable: { control: 'boolean', if: { arg: 'readonly', truthy: false }, description: 'Показывать кнопку сброса оценки слева от звёзд' },
     autofocus: { control: 'boolean', description: 'Ставит фокус на рейтинг после первого рендера' },
-    clearAriaLabel: { control: 'text', description: 'Текст для скринридеров у кнопки очистки' },
     size: { control: 'select', options: ['small', 'base', 'large'], description: 'Размер звёзд: small, base, large' },
     variant: { control: 'select', options: ['display', 'interactive'], description: 'Вариант отображения рейтинга' },
     showLabels: { control: 'boolean', description: 'Показывать текстовые подписи под звёздами' },
@@ -81,16 +78,14 @@ import { ExtraRatingComponent } from '@cdek-it/angular-ui-kit/components/rating'
     disabled: { control: 'boolean', description: 'Отключённое состояние' },
     value: { control: 'number', description: 'Текущая оценка' },
     onRate: { control: false, description: 'Событие изменения оценки' },
-    onClear: { control: false, description: 'Событие сброса оценки кнопкой (clearable)' },
+    onClear: { control: false, description: 'Событие сброса оценки' },
     onFocus: { control: false, description: 'Событие фокуса' },
     onBlur: { control: false, description: 'Событие потери фокуса' }
   },
   args: {
     stars: 5,
     readonly: false,
-    clearable: false,
     autofocus: false,
-    clearAriaLabel: 'Сбросить оценку',
     size: 'small',
     variant: 'display',
     showLabels: false,
@@ -134,12 +129,4 @@ export const Readonly: Story = {
   }
 };
 export const Interactive: Story = { args: { variant: 'interactive' } };
-export const Clearable: Story = {
-  args: { clearable: true, variant: 'interactive' },
-  parameters: {
-    docs: {
-      description: { story: 'Кнопка сброса оценки (`clearable`) слева от звёзд — сбрасывает значение в `null`.' }
-    }
-  }
-};
 export const ShowLabels: Story = { args: { showLabels: true } };

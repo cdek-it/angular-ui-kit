@@ -11,7 +11,6 @@ import { ExtraRatingComponent, ExtraRatingRateEvent, ExtraRatingVariant } from '
     [stars]="stars"
     [readonly]="readonly"
     [variant]="variant"
-    [clearable]="true"
     [autofocus]="autofocus"
     (onRate)="rates.push($event)"
     (onClear)="clears = clears + 1"
@@ -109,17 +108,6 @@ describe('ExtraRatingComponent: формы и взаимодействия', () 
     fixture.componentInstance.control.setValue(3);
     await fixture.whenStable();
     options(fixture.nativeElement)[2].click();
-    await fixture.whenStable();
-    expect(fixture.componentInstance.control.value).toBeNull();
-    expect(fixture.componentInstance.clears).toBe(1);
-    expect(fixture.componentInstance.rates).toEqual([]);
-  });
-
-  it('кнопка сброса отправляет null в форму и единственный onClear', async () => {
-    const fixture = TestBed.createComponent(ReactiveHost);
-    fixture.componentInstance.control.setValue(4);
-    await fixture.whenStable();
-    (fixture.nativeElement.querySelector('.extra-rating-clear') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(fixture.componentInstance.control.value).toBeNull();
     expect(fixture.componentInstance.clears).toBe(1);

@@ -38,18 +38,6 @@ export interface ExtraRatingRateEvent {
       [class.extra-rating--interactive]="variant === 'interactive'"
     >
       <div class="extra-rating-row">
-        @if (clearable && !isReadonly) {
-          <button
-            type="button"
-            class="extra-rating-clear"
-            [disabled]="disabled"
-            [attr.aria-label]="clearAriaLabel"
-            (click)="handleClear($event)"
-            (blur)="handleBlur($event)"
-          >
-            <i class="ti ti-ban" aria-hidden="true"></i>
-          </button>
-        }
         @for (count of [stars]; track count) {
           <p-rating
             [ngModel]="modelValue"
@@ -97,8 +85,6 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
   @Input() stars = 5;
   @Input({ transform: booleanAttribute }) readonly = false;
   @Input({ transform: booleanAttribute }) autofocus = false;
-  @Input({ transform: booleanAttribute }) clearable = false;
-  @Input() clearAriaLabel = 'Сбросить оценку';
   @Input() size: ExtraRatingSize = 'small';
   @Input() variant: ExtraRatingVariant = 'interactive';
   @Input({ transform: booleanAttribute }) showLabels = false;
@@ -169,13 +155,6 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
   handleBlur(event: FocusEvent): void {
     this.onTouched();
     this.onBlur.emit(event);
-  }
-
-  handleClear(event: Event): void {
-    if (this.disabled || this.isReadonly) return;
-    event.stopPropagation();
-    this.handleChange(null);
-    this.onClear.emit();
   }
 
   handleHover(event: PointerEvent): void {
