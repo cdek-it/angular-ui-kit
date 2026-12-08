@@ -1,16 +1,28 @@
 import { EnvironmentProviders, inject, makeEnvironmentProviders, provideEnvironmentInitializer } from '@angular/core';
+import type { ThemeOptions } from '@primeuix/themes';
+import type { ComponentsDesignTokens, Preset as ThemePreset } from '@primeuix/themes/types';
 import { PrimeNG, providePrimeNG } from 'primeng/config';
+import { withExtraThemeTokens } from './component-tokens';
 import { RU_TRANSLATION } from './prime-preset/locale/ru';
 import Preset from './prime-preset/theme.preset';
 
-export function provideExtraThemes(): EnvironmentProviders {
+export interface ExtraThemesConfig {
+  /** Defaults to the UI Kit preset. */
+  preset?: ThemePreset;
+  /** Eagerly publish these components' design tokens, without rendering their components. */
+  components?: readonly (keyof ComponentsDesignTokens & string)[];
+  options?: Omit<ThemeOptions, 'darkModeSelector'> & { darkModeSelector?: string | false };
+}
+
+export function provideExtraThemes(config: ExtraThemesConfig = {}): EnvironmentProviders {
   return makeEnvironmentProviders([
     providePrimeNG({
       theme: {
-        preset: Preset,
+        preset: withExtraThemeTokens(config.preset ?? Preset, config.components ?? []),
         options: {
           darkModeSelector: false,
-          cssLayer: false
+          cssLayer: false,
+          ...config.options
         }
       }
     }),
