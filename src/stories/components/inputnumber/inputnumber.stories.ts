@@ -272,7 +272,6 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
       }
     },
     // Hidden computed props
-    modelValue: { table: { disable: true } },
     inputSizeClass: { table: { disable: true } },
     sizeClass: { table: { disable: true } },
     inputId: { table: { disable: true } },
