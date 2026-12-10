@@ -50,7 +50,7 @@
 
 > ✅ **Реализован**: `ExtraToast` + `useExtraToast()` + плагин `ExtraToastService` (`@cdek-it/vue-ui-kit`), [PR](https://github.com/cdek-it/vue-ui-kit/pull/222).
 
-Контейнер монтируется один раз, показ уведомления — императивный вызов. Подключение и показ:
+Экземпляр `<ExtraToast>` монтируется один раз, показ уведомления — императивный вызов. Подключение и показ:
 
 ```typescript
 import { createApp } from 'vue';
@@ -67,10 +67,10 @@ toast.add({ severity: 'success', message: 'Готово', caption: 'Операц
 
 | Спека (таблицы выше) | vue-ui-kit | Причина |
 | -------------------- | ---------- | ------- |
-| контейнер `key` | проп `group` | `key` во Vue — зарезервированный атрибут |
-| контейнер `life` — дефолт таймера всех сообщений контейнера | пропа контейнера нет: дефолт `5000` подставляется в `useExtraToast().add()` каждому сообщению, не задавшему свой `life`; задать разный дефолт разным контейнерам нельзя | в PrimeVue `life` поддерживается только на уровне сообщения (поле `ToastMessageOptions` при показе через сервис); проп `life` у самого компонента `Toast` отсутствует |
+| проп `key` | проп `group` | `key` во Vue — зарезервированный атрибут |
+| проп `life` — дефолт таймера для сообщений компонента | пропа нет: длительность задаётся полем `life` при показе в `useExtraToast().add()`, при отсутствии — дефолт `5000`. Переопределить длительность для сообщения можно всегда; ограничение одно — дефолт общий для всех вызовов `add()`, разные дефолты разным экземплярам `<ExtraToast>` не задать | в PrimeVue `life` поддерживается только на уровне сообщения (поле `ToastMessageOptions` при показе через сервис); пропа `life` у самого компонента `Toast` нет |
 | слоты `content`/`footer` (`TemplateRef`) | поля `content`/`footer` объекта сообщения: `VNode` или `() => VNode` | во Vue нет `TemplateRef`, контент передаётся данными |
-| — | проп контейнера `width`: `sm \| md \| lg \| xlg` | расширение vue-ui-kit |
-| — | слоты контейнера `messageicon` / `message` / `container` (переопределение разметки PrimeVue) | расширение vue-ui-kit |
+| — | проп `width`: `sm \| md \| lg \| xlg` | расширение vue-ui-kit |
+| — | слоты `messageicon` / `message` / `container` (переопределение разметки PrimeVue) | расширение vue-ui-kit |
 
 Поля `severity` (`info | success | warning | danger`), `message`, `caption`, `icon`, `showClose`, `showTimer`, `close`/`onClose`, `position` соответствуют таблицам выше один в один; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
