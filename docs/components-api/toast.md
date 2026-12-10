@@ -69,10 +69,8 @@ toast.add({ severity: 'success', message: 'Готово', caption: 'Операц
 | -------------------- | ---------- | ------- |
 | контейнер `key` | проп `group` | `key` во Vue — зарезервированный атрибут |
 | контейнер `life` (дефолт 5000) | дефолт `life` применяется к сообщению в `useExtraToast().add()` | PrimeVue Toast не имеет контейнерного пропа `life` |
-| `showTimer` | `showTimer` (upstream `timer` PrimeVue принимается молча) | |
 | слоты `content`/`footer` (`TemplateRef`) | поля `content`/`footer` объекта сообщения: `VNode` или `() => VNode` | во Vue нет `TemplateRef`, контент передаётся данными |
-| `severity` `info \| success \| warning \| danger` | те же значения; upstream-имена `warn`/`error` принимаются молча | |
 | — | проп контейнера `width`: `sm \| md \| lg \| xlg` | расширение vue-ui-kit |
 | — | слоты контейнера `messageicon` / `message` / `container` (переопределение разметки PrimeVue) | расширение vue-ui-kit |
 
-Остальные поля (`message`, `caption`, `icon`, `showClose`, `close`/`onClose`, `position`) соответствуют таблицам выше.
+Поля `severity` (`info | success | warning | danger`), `message`, `caption`, `icon`, `showClose`, `showTimer`, `close`/`onClose`, `position` соответствуют таблицам выше один в один; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
