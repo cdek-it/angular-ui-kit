@@ -8,6 +8,7 @@ import { ExtraInputNumberComponent } from './inputnumber.component';
   template: `
     <extra-input-number
       [formControl]="control"
+      [showButtons]="true"
       [min]="min"
       [max]="max"
       [locale]="locale"
@@ -188,6 +189,31 @@ describe('ExtraInputNumberComponent bounds', () => {
     input.blur();
     expect(input.value).toBe('12');
     expect(host.control.value).toBe(12);
+  });
+
+  it('stops button repeat when the form disables the input during a decrement', async () => {
+    host.control.setValue(1);
+    host.min = 0;
+    await render();
+    const decrement: HTMLButtonElement = fixture.nativeElement.querySelector('.p-inputnumber-decrement-button');
+    host.control.valueChanges.subscribe((value) => {
+      if (value === 0) host.control.disable({ emitEvent: false });
+    });
+
+    jasmine.clock().install();
+    try {
+      decrement.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      expect(host.control.disabled).toBeTrue();
+      decrement.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+      host.control.enable({ emitEvent: false });
+      host.control.setValue(5);
+      fixture.detectChanges();
+      jasmine.clock().tick(1000);
+      expect(host.control.value).toBe(5);
+      expect(input.value).toBe('5');
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 
   it('reflects the disabled state of the outer form control', async () => {

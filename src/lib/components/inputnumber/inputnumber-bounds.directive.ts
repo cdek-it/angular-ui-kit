@@ -56,6 +56,8 @@ export class InputNumberBoundsDirective implements ControlValueAccessor, OnChang
   }
 
   setDisabledState(disabled: boolean): void {
+    // После блокировки PrimeNG уже не останавливает автоповтор по mouseup/keyup.
+    if (disabled) this.inputNumber.clearTimer();
     this.inputNumber.setDisabledState(disabled);
   }
 
