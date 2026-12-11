@@ -68,9 +68,9 @@ toast.add({ severity: 'success', message: 'Готово', caption: 'Операц
 | Спека (таблицы выше) | vue-ui-kit | Причина |
 | -------------------- | ---------- | ------- |
 | проп `key` | проп `group` | `key` во Vue — зарезервированный атрибут |
-| проп `life` — дефолт таймера для сообщений компонента | пропа нет: длительность задаётся полем `life` при показе в `useExtraToast().add()`, при отсутствии — дефолт `5000`. Переопределить длительность для сообщения можно всегда; ограничение одно — дефолт общий для всех вызовов `add()`, разные дефолты разным экземплярам `<ExtraToast>` не задать | в PrimeVue `life` поддерживается только на уровне сообщения (поле `ToastMessageOptions` при показе через сервис); пропа `life` у самого компонента `Toast` нет |
+| проп `life` — дефолт таймера для сообщений компонента | проп `life` есть (дефолт `5000`), применяется к сообщениям без явного `life` через адаптацию `add()` внутреннего `Toast`; поле `life` при показе переопределяет, `showTimer: false` (sticky) дефолта не получает | в PrimeVue `life` есть только у сообщения (`ToastMessageOptions`); пропа у компонента `Toast` нет — дефолт подставляется обёрткой |
 | слоты `content`/`footer` (`TemplateRef`) | поля `content`/`footer` объекта сообщения: `VNode` или `() => VNode` | во Vue нет `TemplateRef`, контент передаётся данными |
 | — | проп `width`: `sm \| md \| lg \| xlg` | расширение vue-ui-kit |
 | — | слоты `messageicon` / `message` / `container` (переопределение разметки PrimeVue) | расширение vue-ui-kit |
 
-Поля `severity` (`info | success | warning | danger`), `message`, `caption`, `icon`, `showClose`, `showTimer`, `close`/`onClose`, `position` соответствуют таблицам выше один в один; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
+Поля `severity` (`info | success | warning | danger`), `message`, `caption`, `icon`, `showClose`, `showTimer`, `life` (проп и поле сообщения), `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
