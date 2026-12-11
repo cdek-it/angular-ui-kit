@@ -1,4 +1,4 @@
-[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v3.0?node-id=15953-4478&m=dev)
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/Extra-UI-Kit--DS---alpha-?node-id=27697-170415&m=dev)
 
 # ExtraToast
 
@@ -20,14 +20,19 @@
 
 # Свойства уведомления (передаются при вызове показа)
 
-| Свойство    | Описание                                                     | Типизация                              | По умолчанию             |
-| ----------- | ------------------------------------------------------------ | -------------------------------------- | ------------------------ |
-| `severity`  | тип сообщения                                                | `info \| success \| warning \| danger` | `info`                   |
-| `showTimer` | таймер автоскрытия                                           | `boolean`                              | `true`                   |
-| `message`   | заголовок сообщения                                          | `string`                               | —                        |
-| `caption`   | подробности сообщения                                        | `string`                               | —                        |
-| `icon`      | класс иконки tabler icon (вместо стандартной для `severity`) | `string`                               | — (иконка по `severity`) |
-| `showClose` | кнопка закрытия                                              | `boolean`                              | `false`                  |
+| Свойство     | Описание                                                     | Типизация                                           | По умолчанию             |
+| ------------ | ------------------------------------------------------------ | --------------------------------------------------- | ------------------------ |
+| `severity`   | тип сообщения                                                | `info \| success \| warning \| danger \| secondary` | `info`                   |
+| `showTimer`  | показывать индикатор таймера внизу тоста                     | `boolean`                                           | `true`                   |
+| `timerFixed` | зафиксировать линию таймера без анимации                     | `boolean`                                           | `false`                  |
+| `showIcon`   | показывать иконку                                            | `boolean`                                           | `true`                   |
+| `message`    | заголовок сообщения                                          | `string`                                            | —                        |
+| `caption`    | подробности сообщения                                        | `string`                                            | —                        |
+| `icon`       | класс иконки tabler icon (вместо стандартной для `severity`) | `string`                                            | — (иконка по `severity`) |
+| `showClose`  | кнопка закрытия                                              | `boolean`                                           | `true`                   |
+| `fluid`      | растянуть тост на всю ширину контейнера                      | `boolean`                                           | `false`                  |
+
+`showTimer` управляет только линией-индикатором; автоскрытие задаётся `timer`/`life`. `timerFixed` фиксирует линию без анимации — для sticky-тостов.
 
 # Слоты (content projection)
 
