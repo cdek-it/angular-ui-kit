@@ -23,7 +23,7 @@
 
 | Свойство    | Описание                                                     | Типизация                              | По умолчанию             |
 | ----------- | ------------------------------------------------------------ | -------------------------------------- | ------------------------ |
-| `severity`  | тип сообщения                                                | `info \| success \| warning \| danger` | `info`                   |
+| `severity`  | тип сообщения (secondary — нейтральное)                     | `secondary \| info \| success \| warning \| danger` | `secondary`              |
 | `showTimer` | таймер автоскрытия                                           | `boolean`                              | `true`                   |
 | `message`   | заголовок сообщения                                          | `string`                               | —                        |
 | `caption`   | подробности сообщения                                        | `string`                               | —                        |
@@ -85,4 +85,4 @@ toast.add({ severity: 'success', message: 'Готово', caption: 'Операц
 
 Визуал приведён к макету от 11.12.2026 (узел `27697-170415`): акцентная линия убрана, полоса таймера 4px внизу сообщения (трек/заливка solid 200/300 по severity, анимация за `life`), кнопка закрытия 18×18, иконка 24×24, тёмная тема — фон 950-ступени и цветной бордер 500.
 
-Поля `severity` (`info | success | warning | danger`), `message`, `caption`, `icon`, `showClose`, `showIcon`, `image`, `showTimer`, `life` (проп и поле сообщения), `fluid`, `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
+Поля `severity` (`secondary | info | success | warning | danger`, по умолчанию `secondary` — по макету от 11.12.2026; ранее в спеке дефолтом был `info`), `message`, `caption`, `icon`, `showClose`, `showIcon`, `image`, `showTimer`, `life` (проп и поле сообщения), `fluid`, `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
