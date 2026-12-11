@@ -70,6 +70,8 @@ toast.add({ severity: 'success', message: 'Готово', caption: 'Операц
 | проп `key` | проп `group` | `key` во Vue — зарезервированный атрибут |
 | проп `life` — дефолт таймера для сообщений компонента | проп `life` есть (дефолт `5000`), применяется к сообщениям без явного `life` через адаптацию `add()` внутреннего `Toast`; поле `life` при показе переопределяет, `showTimer: false` (sticky) дефолта не получает | в PrimeVue `life` есть только у сообщения (`ToastMessageOptions`); пропа у компонента `Toast` нет — дефолт подставляется обёрткой |
 | слоты `content`/`footer` (`TemplateRef`, передаются при показе) | слоты контейнера `#content`/`#footer` (scoped: получают `message`), рендерятся в каждом сообщении контейнера | во Vue нет `TemplateRef`; слот — родной механизм проекции контента |
+| — | методы композабла: `removeGroup(group)` / `removeAllGroups()` / `remove(message)` — программное скрытие (аналог `clear(key)` angular-кита) | расширение vue-ui-kit |
+| — | `styleClass` / `contentStyleClass` в объекте `add()` — CSS-классы сообщения и его контента | стилевые хуки обёртки, вне спеки |
 | — | проп `width`: `sm \| md \| lg \| xlg` | расширение vue-ui-kit |
 | — | слоты `messageicon` / `message` / `container` (переопределение разметки PrimeVue) | расширение vue-ui-kit |
 
