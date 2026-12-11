@@ -16,8 +16,9 @@ const templateFor = (args: MessageArgs, withFooter = false): string => {
     if (args[name]) parts.push(name + '="' + escapeAttribute(args[name]) + '"');
   }
   if (args.icon !== undefined) parts.push('icon="' + escapeAttribute(args.icon) + '"');
-  for (const name of ['showClose', 'showTimer', 'fluid'] as const) {
-    if (args[name]) parts.push('[' + name + ']="true"');
+  const boolDefaults = { showIcon: true, showClose: true, showTimer: false, fluid: false } as const;
+  for (const name of ['showIcon', 'showClose', 'showTimer', 'fluid'] as const) {
+    if (args[name] !== undefined && args[name] !== boolDefaults[name]) parts.push('[' + name + ']="' + args[name] + '"');
   }
   if (args.size && args.size !== 'base') parts.push('size="' + args.size + '"');
   parts.push('(onClose)="onClose()"');
@@ -52,7 +53,7 @@ import { ExtraMessageComponent } from '@cdek-it/angular-ui-kit';
   argTypes: {
     severity: {
       control: 'select',
-      options: ['info', 'success', 'warning', 'danger'],
+      options: ['secondary', 'info', 'success', 'warning', 'danger'],
       description: 'Тип сообщения'
     },
     showTimer: { control: 'boolean', description: 'Таймер автоскрытия (3 секунды)' },
@@ -63,6 +64,7 @@ import { ExtraMessageComponent } from '@cdek-it/angular-ui-kit';
       description:
         'Класс иконки tabler icon (вместо стандартной для severity). Пустая строка скрывает иконку; не задан — стандартная по severity'
     },
+    showIcon: { control: 'boolean', description: 'Иконка сообщения' },
     showClose: { control: 'boolean', description: 'Кнопка закрытия' },
     size: { control: 'select', options: ['small', 'base', 'large', 'xlarge'], description: 'Ширина сообщения' },
     fluid: { control: 'boolean', description: 'Растягивает сообщение на всю ширину контейнера' },
@@ -71,10 +73,11 @@ import { ExtraMessageComponent } from '@cdek-it/angular-ui-kit';
   args: {
     severity: 'info',
     showTimer: false,
-    message: 'Message',
-    caption: '',
+    message: 'Сообщение',
+    caption: 'Дополнительный текст',
     icon: undefined,
-    showClose: false,
+    showIcon: true,
+    showClose: true,
     size: 'base',
     fluid: false,
     onClose: fn()
@@ -108,6 +111,11 @@ export const Warning: Story = {
 
 export const Danger: Story = {
   args: { severity: 'danger', message: 'Не удалось сохранить' },
+  render: (args) => ({ props: args, template: templateFor(args) })
+};
+
+export const Secondary: Story = {
+  args: { severity: 'secondary' },
   render: (args) => ({ props: args, template: templateFor(args) })
 };
 
@@ -160,4 +168,10 @@ export const Slots: Story = {
       }
     }
   }
+};
+
+export const Fluid: Story = {
+  args: { fluid: true },
+  render: (args) => ({ props: args, template: templateFor(args) }),
+  parameters: { layout: 'padded' }
 };

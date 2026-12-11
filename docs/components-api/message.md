@@ -1,4 +1,4 @@
-[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v3.0?node-id=15963-3163)
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=27679-153421&m=dev)
 
 # ExtraMessage
 
@@ -8,12 +8,13 @@
 
 | Свойство    | Описание                                                                                    | Типизация                              | По умолчанию             |
 | ----------- | ------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------ |
-| `severity`  | тип сообщения                                                                               | `info \| success \| warning \| danger` | `info`                   |
+| `severity`  | тип сообщения                                                                               | `secondary \| info \| success \| warning \| danger` | `info`                   |
 | `showTimer` | таймер автоскрытия                                                                          | `boolean`                              | `false`                  |
 | `message`   | заголовок сообщения                                                                         | `string`                               | `''`                     |
 | `caption`   | пояснение сообщения                                                                         | `string`                               | `''`                     |
 | `icon`      | класс иконки tabler icon (вместо стандартной для `severity`); пустая строка скрывает иконку | `string`                               | — (иконка по `severity`) |
-| `showClose` | кнопка закрытия                                                                             | `boolean`                              | `false`                  |
+| `showIcon`  | показывать иконку                                                                           | `boolean`                              | `true`                   |
+| `showClose` | кнопка закрытия                                                                             | `boolean`                              | `true`                   |
 | `size`      | ширина сообщения                                                                            | `small \| base \| large \| xlarge`     | `base`                   |
 | `fluid`     | растягивает сообщение на всю ширину контейнера                                              | `boolean`                              | `false`                  |
 
