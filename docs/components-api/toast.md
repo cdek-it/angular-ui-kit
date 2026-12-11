@@ -1,4 +1,4 @@
-[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=15953-4475&m=dev)
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/Extra-UI-Kit--DS---alpha-?node-id=27697-170415&m=dev)
 
 # ExtraToast
 
@@ -17,6 +17,7 @@
 | `position` | позиция группы уведомлений на экране                                                           | `top-right \| top-left \| top-center \| bottom-right \| bottom-left \| bottom-center \| center` | `top-right`  |
 | `key`      | ключ контейнера; показывает только уведомления с тем же `key` (несколько независимых очередей) | `string`                                                                                        | —            |
 | `life`     | время автозакрытия по умолчанию (мс) для уведомлений этого контейнера                          | `number`                                                                                        | `5000`       |
+| `fluid`    | растянуть уведомление на всю ширину контейнера вместо фиксированной (макет: fluid)              | `boolean`                                                                                       | `false`      |
 
 # Свойства уведомления (передаются при вызове показа)
 
@@ -28,6 +29,8 @@
 | `caption`   | подробности сообщения                                        | `string`                               | —                        |
 | `icon`      | класс иконки tabler icon (вместо стандартной для `severity`) | `string`                               | — (иконка по `severity`) |
 | `showClose` | кнопка закрытия                                              | `boolean`                              | `false`                  |
+| `showIcon`  | показывать медиа-слот (иконку/изображение)                   | `boolean`                              | `true`                   |
+| `image`     | URL изображения 32×32 вместо иконки (макет: media)           | `string`                               | — (иконка по `severity`) |
 
 # Слоты (content projection)
 
@@ -80,4 +83,6 @@ toast.add({ severity: 'success', message: 'Готово', caption: 'Операц
 | проп контейнера `width`: `sm \| md \| lg \| xlg` | ширина уведомления |
 | слоты контейнера `messageicon` / `message` / `container` | замена иконки стандартного сообщения / полный override разметки (escape hatch) |
 
-Поля `severity` (`info | success | warning | danger`), `message`, `caption`, `icon`, `showClose`, `showTimer`, `life` (проп и поле сообщения), `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
+Визуал приведён к макету от 11.12.2026 (узел `27697-170415`): акцентная линия убрана, полоса таймера 4px внизу сообщения (трек/заливка solid 200/300 по severity, анимация за `life`), кнопка закрытия 18×18, иконка 24×24, тёмная тема — фон 950-ступени и цветной бордер 500.
+
+Поля `severity` (`info | success | warning | danger`), `message`, `caption`, `icon`, `showClose`, `showIcon`, `image`, `showTimer`, `life` (проп и поле сообщения), `fluid`, `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
