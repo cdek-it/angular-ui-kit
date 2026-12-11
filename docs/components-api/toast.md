@@ -18,7 +18,6 @@
 | `key`      | ключ контейнера; показывает только уведомления с тем же `key` (несколько независимых очередей) | `string`                                                                                        | —            |
 | `life`     | время автозакрытия по умолчанию (мс) для уведомлений этого контейнера                          | `number`                                                                                        | `5000`       |
 | `size`     | размер (ширина) уведомления по макету: small 272px, base 304px, large 336px, xlarge 400px     | `small \| base \| large \| xlarge`                                                              | `base`       |
-| `fluid`    | растянуть уведомление на всю ширину экрана (вьюпорта минус отступы позиции) вместо фиксированной (макет: fluid) | `boolean`                                                                                       | `false`      |
 
 # Свойства уведомления (передаются при вызове показа)
 
@@ -88,4 +87,4 @@ toast.add({ severity: 'success', message: 'Готово', caption: 'Операц
 
 Проп `size` (small 272 / base 304 / large 336 / xlarge 400, по умолчанию `base`) — лестница из узла `sizes` (27722:152848) макета от 11.12.2026.
 
-Поля `severity` (`secondary | info | success | warning | danger`, по умолчанию `secondary` — по макету от 11.12.2026; ранее в спеке дефолтом был `info`), `message`, `caption`, `icon`, `showClose`, `showIcon`, `image`, `showTimer`, `life` (проп и поле сообщения), `fluid`, `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
+Поля `severity` (`secondary | info | success | warning | danger`, по умолчанию `secondary` — по макету от 11.12.2026; ранее в спеке дефолтом был `info`), `message`, `caption`, `icon`, `showClose`, `showIcon`, `image`, `showTimer`, `life` (проп и поле сообщения), `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
