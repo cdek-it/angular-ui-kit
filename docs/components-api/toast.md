@@ -17,6 +17,7 @@
 | `position` | позиция группы уведомлений на экране                                                           | `top-right \| top-left \| top-center \| bottom-right \| bottom-left \| bottom-center \| center` | `top-right`  |
 | `key`      | ключ контейнера; показывает только уведомления с тем же `key` (несколько независимых очередей) | `string`                                                                                        | —            |
 | `life`     | время автозакрытия по умолчанию (мс) для уведомлений этого контейнера                          | `number`                                                                                        | `5000`       |
+| `size`     | размер (ширина) уведомления по макету: small 272px, base 304px, large 336px, xlarge 400px     | `small \| base \| large \| xlarge`                                                              | `base`       |
 | `fluid`    | растянуть уведомление на всю ширину экрана (вьюпорта минус отступы позиции) вместо фиксированной (макет: fluid) | `boolean`                                                                                       | `false`      |
 
 # Свойства уведомления (передаются при вызове показа)
@@ -84,5 +85,7 @@ toast.add({ severity: 'success', message: 'Готово', caption: 'Операц
 | слоты контейнера `messageicon` / `message` / `container` | замена иконки стандартного сообщения / полный override разметки (escape hatch) |
 
 Визуал приведён к макету от 11.12.2026 (узел `27697-170415`): акцентная линия убрана, полоса таймера 4px внизу сообщения (трек/заливка solid 200/300 по severity, анимация за `life`), кнопка закрытия 18×18, иконка 24×24, тёмная тема — фон 950-ступени и цветной бордер 500.
+
+Проп `size` (small 272 / base 304 / large 336 / xlarge 400, по умолчанию `base`) — лестница из узла `sizes` (27722:152848) макета от 11.12.2026.
 
 Поля `severity` (`secondary | info | success | warning | danger`, по умолчанию `secondary` — по макету от 11.12.2026; ранее в спеке дефолтом был `info`), `message`, `caption`, `icon`, `showClose`, `showIcon`, `image`, `showTimer`, `life` (проп и поле сообщения), `fluid`, `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
