@@ -1,11 +1,18 @@
-import { Component, EnvironmentProviders, provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Checkbox } from 'primeng/checkbox';
-import { providePrimeNG } from 'primeng/config';
-import Preset from '../../providers/prime-preset/theme.preset';
-import { provideExtraThemes } from '../../providers/theme-preset';
+import { ExtraThemesConfig, provideExtraThemes } from '../../providers/theme-preset';
 import { ExtraCheckboxComponent } from './checkbox.component';
+
+@Component({
+  imports: [ExtraCheckboxComponent, ReactiveFormsModule],
+  template: `<extra-checkbox [formControl]="control()" [indeterminate]="indeterminate()" />`
+})
+class CheckboxHost {
+  readonly control = signal(new FormControl(false, { nonNullable: true }));
+  readonly indeterminate = signal(false);
+}
 
 @Component({
   imports: [Checkbox, FormsModule],
@@ -35,19 +42,20 @@ interface CheckboxState {
   disabled?: boolean;
 }
 
-const configure = (...providers: EnvironmentProviders[]): void => {
+const configure = (themeConfig?: ExtraThemesConfig): void => {
   TestBed.configureTestingModule({
-    imports: [ExtraCheckboxComponent],
-    providers: [provideZonelessChangeDetection(), provideExtraThemes(), ...providers]
+    imports: [CheckboxHost, CustomIconCheckbox],
+    providers: [provideZonelessChangeDetection(), provideExtraThemes(themeConfig)]
   });
 };
 
-/** Рендерит чекбокс в заданном состоянии и возвращает его бокс */
+/** Рендерит чекбокс через реактивную форму в заданном состоянии и возвращает его бокс */
 const renderBox = async (state: CheckboxState = {}): Promise<HTMLElement> => {
-  const fixture = TestBed.createComponent(ExtraCheckboxComponent);
-  fixture.componentInstance.writeValue(!!state.checked);
-  fixture.componentInstance.setDisabledState(!!state.disabled);
-  fixture.componentRef.setInput('indeterminate', !!state.indeterminate);
+  const fixture = TestBed.createComponent(CheckboxHost);
+  fixture.componentInstance.control.set(
+    new FormControl({ value: !!state.checked, disabled: !!state.disabled }, { nonNullable: true })
+  );
+  fixture.componentInstance.indeterminate.set(!!state.indeterminate);
   await fixture.whenStable();
   return fixture.nativeElement.querySelector('.p-checkbox-box');
 };
@@ -119,11 +127,11 @@ describe('ExtraCheckboxComponent: иконка в боксе', () => {
 });
 
 describe('ExtraCheckboxComponent: иконка в тёмной теме', () => {
-  // provideExtraThemes выключает тёмную тему (darkModeSelector: false) — включаем её
-  // так же, как Storybook: классом .dark на <html>
+  // По умолчанию provideExtraThemes выключает тёмную тему (darkModeSelector: false) —
+  // включаем её так же, как Storybook: классом .dark на <html>
   beforeEach(() => {
     document.documentElement.classList.add('dark');
-    configure(providePrimeNG({ theme: { preset: Preset, options: { darkModeSelector: '.dark', cssLayer: false } } }));
+    configure({ options: { darkModeSelector: '.dark' } });
   });
 
   afterEach(() => document.documentElement.classList.remove('dark'));

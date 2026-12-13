@@ -10,7 +10,7 @@ figma:
   componentKey: 'ce267dfcda08b2861c4aa2aea4af70194735c9f0'
   name: '<Checkbox>'
 status: stable
-updated: '2026-11-11'
+updated: '2026-12-14'
 ---
 
 ## Overview
@@ -28,7 +28,7 @@ updated: '2026-11-11'
 | `caption` | `string` | `''` | Текст пояснения под лейблом |
 | `indeterminate` | `boolean` | `false` | Третье состояние «частично выбрано» — Figma `indeterminate=true` |
 | `readonly` | `boolean` | `false` | Режим только для чтения: значение не меняется по клику |
-| `required` | `boolean` | `false` | Поле обязательно: контрол невалиден, пока чекбокс не отмечен; работает как NG_VALIDATORS-валидатор |
+| `required` | `boolean` | `false` | Поле обязательно: контрол невалиден, пока чекбокс не отмечен |
 | `ariaLabel` | `string \| undefined` | `undefined` | Метка для программ экранного доступа |
 | `ariaLabelledBy` | `string \| undefined` | `undefined` | Идентификатор элемента с меткой для доступности |
 | `tabindex` | `number \| undefined` | `undefined` | Порядок перехода по Tab |
@@ -40,9 +40,7 @@ updated: '2026-11-11'
 
 Состояние «отмечен» (Figma `checked`) задаётся моделью: `[(ngModel)]`, `formControl` или `formControlName`; значение — `true`/`false`.
 
-`disabled` и `invalid` в спеке не описаны (форма/состояния стек-зависимы, см. `common-info.md`) — управляются через Angular-формы: `disabled` (Figma `state=disabled`) — `FormControl.disable()` или `[disabled]` при `ngModel`, `invalid` (Figma `state=danger`) — вычисляется из `NgControl` (`Validators`).
-
-`id` внутреннего `input` генерируется компонентом (`extra-checkbox-N`) и связан с `label`, задавать его не нужно.
+Состояния `disabled` (Figma `state=disabled`) и ошибки (Figma `state=danger`) отдельных инпутов не имеют и задаются через Angular-формы: `FormControl.disable()` (или `[disabled]` с `ngModel`) и валидаторы на контроле (`Validators`). Подпись `label` связывается с полем самим компонентом — внешний `<label>` и отдельный `inputId` не нужны.
 
 ## Variants
 
