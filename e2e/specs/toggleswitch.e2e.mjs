@@ -7,7 +7,8 @@ const STORIES = [
   { id: 'components-form-toggleswitch--checked', name: 'Checked' },
   { id: 'components-form-toggleswitch--danger', name: 'Danger' },
   { id: 'components-form-toggleswitch--disabled', name: 'Disabled' },
-  { id: 'components-form-toggleswitch--label-left', name: 'LabelLeft' }
+  { id: 'components-form-toggleswitch--label-left', name: 'LabelLeft' },
+  { id: 'components-form-toggleswitch--loading', name: 'Loading' }
 ];
 
 const smoke = (story) => ({
@@ -182,6 +183,21 @@ export default {
         } catch {
           /* disabled-элемент может не принимать клик — это ожидаемо */
         }
+        expect(await input.isChecked(), 'не переключён').toBe(false);
+      }
+    },
+    {
+      name: 'Loading: aria-busy, индикатор и блокировка',
+      story: 'components-form-toggleswitch--loading',
+      run: async ({ page, expect }) => {
+        const sw = page.locator('.p-toggleswitch').first();
+        const input = page.locator('.p-toggleswitch-input').first();
+        expect(await sw.getAttribute('aria-busy'), 'aria-busy').toBe('true');
+        expect(await page.locator('.extra-toggleswitch-spinner').count(), 'индикатор').toBe(1);
+        await sw.click({ force: true });
+        await input.focus();
+        await page.keyboard.press('Space');
+        await page.waitForTimeout(200);
         expect(await input.isChecked(), 'не переключён').toBe(false);
       }
     },

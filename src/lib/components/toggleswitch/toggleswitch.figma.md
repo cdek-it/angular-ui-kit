@@ -9,13 +9,13 @@ figma:
   nodeId: '19:13673'
   name: '<ToggleSwitch>'
 status: stable
-updated: '2026-11-17'
+updated: '2026-12-14'
 ---
 
 # ToggleSwitch
 
-Live Figma UI Kit DS v3.0: страница ToggleSwitch 📱, набор `19:13673` — 10 вариантов (`state` default/focus/hover/danger/disabled × `checked` false/true),
-props `show-label`, `text-label`, `show-caption`, `text-caption`.
+Live Figma Extra UI Kit (DS) alpha: страница ToggleSwitch 📱, набор `19:13673` — 12 вариантов
+(`state` default/focus/hover/danger/disabled/loading × `checked` false/true), props `show-label`, `text-label`, `show-caption`, `text-caption`.
 
 | Figma | API | Геометрия |
 |---|---|---|
@@ -25,6 +25,7 @@ props `show-label`, `text-label`, `show-caption`, `text-caption`.
 | `state=focus` | фокус клавиатурой | Focus ring 2 px `color.border.focus` через box-shadow |
 | `state=danger` | `invalid` из NgControl | Рамка `invalidBorderColor` (`danger.strong`), `p-invalid` на корпусе |
 | `state=disabled` | `FormControl.disable()` | `disabledBackground` / `disabledBackground` бегунка, ввод заблокирован |
+| `state=loading` | `loading` | Ручка остаётся, рядом дуга 12×12 (270°, 1,5 px) в 2 px от неё; переключение заблокировано |
 | `show-label` / `text-label` | `label` | Noto Sans 400 14/20, `color.fg.default`; `labelPosition` меняет сторону |
 | `show-caption` / `text-caption` | `caption` | Noto Sans 400 14/18, letter-spacing −0.32, `color.fg.muted`; отступ 12 от свитча |
 
@@ -34,6 +35,7 @@ disabled в обеих темах #e2e2e4 / #85888e; danger-рамка #db3424 (
 ## Отличия и ограничения
 
 - `readonly` — расширение кита: состояние блокирует ввод без disabled-стилей, в Figma его нет.
+- `loading` — блокирует ввод через readonly, сохраняя обычные цвета; индикатор — псевдоэлемент `::after` на ручке.
 - Figma `state=focus` описан статически; в коде кольцо появляется только на `:focus-visible`.
 - `tabindex` без значения теперь уходит как `0` (PrimeNG 20 иначе получал `NaN` в атрибуте).
 - Caption в Figma использует Noto Sans; в ките до синхронизации был TT Fellows — приведено к макету.

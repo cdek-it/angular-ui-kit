@@ -51,4 +51,34 @@ export const toggleswitchCss = ({ dt }: { dt: (token: string) => string }): stri
   .p-toggleswitch.p-invalid:not(.p-disabled):has(.p-toggleswitch-input:focus-visible) .p-toggleswitch-slider {
     box-shadow: 0 0 0 ${dt('dimension.space.100')} ${dt('color.bg.status.danger.weak.active')};
   }
+
+  /* Loading: дуга 12×12 в 2 px от ручки, толщина 1,5 px */
+  .extra-toggleswitch-spinner {
+    position: absolute;
+    inset-block-start: ${dt('dimension.space.50')};
+    inset-inline-start: calc(${dt('dimension.size.450')} + ${dt('dimension.space.50')});
+    width: ${dt('dimension.size.350')};
+    height: ${dt('dimension.size.350')};
+    animation: extra-toggleswitch-spin calc(${dt('effects.transition.duration.500')} * 2) linear infinite;
+    pointer-events: none;
+  }
+
+  .extra-toggleswitch-spinner circle {
+    fill: none;
+    stroke: ${dt('toggleswitch.colorScheme.light.handle.background')};
+    stroke-width: calc(${dt('dimension.borderWidth.100')} * 1.5);
+    stroke-linecap: round;
+    /* 270° дуги из 360° */
+    stroke-dasharray: 75 25;
+  }
+
+  .p-toggleswitch-checked .extra-toggleswitch-spinner {
+    inset-inline-start: calc(-1 * (${dt('dimension.size.350')} + ${dt('dimension.space.50')}));
+  }
+
+  @keyframes extra-toggleswitch-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 `;

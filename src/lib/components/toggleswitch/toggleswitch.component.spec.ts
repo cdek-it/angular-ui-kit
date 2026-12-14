@@ -14,6 +14,7 @@ import { ExtraToggleSwitchComponent } from './toggleswitch.component';
     [readonly]="readonly"
     [required]="required"
     [tabindex]="tabindex"
+    [loading]="loading"
   />`
 })
 class Host {
@@ -23,6 +24,7 @@ class Host {
   labelPosition: 'right' | 'left' = 'right';
   readonly = false;
   required = false;
+  loading = false;
   tabindex: number | undefined = undefined;
 }
 
@@ -98,6 +100,19 @@ describe('ExtraToggleSwitchComponent: формы и подписи', () => {
         'extra-toggleswitch--left'
       )
     ).toBeTrue();
+  });
+
+  it('loading блокирует переключение, помечает хост и input как busy', async () => {
+    const fixture = await make((host) => (host.loading = true));
+    const hostEl = fixture.nativeElement.querySelector('extra-toggleswitch') as HTMLElement;
+    const sw = switchEl(fixture.nativeElement);
+    expect(hostEl.classList.contains('extra-toggleswitch-loading')).toBeTrue();
+    expect(sw.getAttribute('aria-busy')).toBe('true');
+    expect(sw.classList.contains('p-disabled')).toBeFalse();
+    expect(fixture.nativeElement.querySelector('.extra-toggleswitch-spinner')).toBeTruthy();
+    sw.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.control.value).toBeFalse();
   });
 
   it('tabindex без значения не превращается в NaN', async () => {

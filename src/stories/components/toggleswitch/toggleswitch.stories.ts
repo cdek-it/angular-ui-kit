@@ -28,7 +28,7 @@ const templateFor = (args: ToggleSwitchArgs): string => {
   }
   if (args.labelPosition && args.labelPosition !== 'right') parts.push('labelPosition="' + args.labelPosition + '"');
   // disabled и invalid живут в FormControl: invalid — геттер без сеттера, disabled — состояние CVA
-  for (const name of ['autofocus', 'readonly', 'required'] as const) {
+  for (const name of ['autofocus', 'readonly', 'required', 'loading'] as const) {
     if (args[name]) parts.push('[' + name + ']="' + args[name] + '"');
   }
   if (args.tabindex != null) parts.push('[tabindex]="' + args.tabindex + '"');
@@ -85,6 +85,10 @@ import { ExtraToggleSwitchComponent } from '@cdek-it/angular-ui-kit/components/t
     tabindex: { control: 'number' },
     readonly: { control: 'boolean' },
     required: { control: 'boolean' },
+    loading: {
+      control: 'boolean',
+      description: 'Состояние загрузки: переключение заблокировано, рядом с ручкой индикатор'
+    },
     disabled: { control: 'boolean', description: 'Отключённое состояние — управляется через FormControl' },
     invalid: { control: 'boolean', description: 'Невалидное состояние — вычисляется из NgControl (Validators)' },
     value: { control: 'boolean' },
@@ -102,6 +106,7 @@ import { ExtraToggleSwitchComponent } from '@cdek-it/angular-ui-kit/components/t
     tabindex: undefined,
     readonly: false,
     required: false,
+    loading: false,
     disabled: false,
     invalid: false,
     value: false,
@@ -139,4 +144,8 @@ export const Disabled: Story = {
 
 export const LabelLeft: Story = {
   args: { labelPosition: 'left', caption: 'Подпись слева от свитча' }
+};
+
+export const Loading: Story = {
+  args: { loading: true, caption: 'Загрузка…' }
 };

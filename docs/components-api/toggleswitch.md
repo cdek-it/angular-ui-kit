@@ -1,4 +1,4 @@
-[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v3.0?node-id=19-13673)
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/Extra-UI-Kit--DS---alpha-?node-id=19-13673)
 
 # ExtraToggleSwitch
 
@@ -10,6 +10,7 @@
 | `labelPosition`  | положение лейбла                             | `left \| right` | `right`      |
 | `caption`        | текст пояснения под лейблом                  | `string`        | `''`         |
 | `readonly`       | только для чтения                            | `boolean`       | `false`      |
+| `loading`        | состояние загрузки; переключение заблокировано, рядом с ручкой индикатор | `boolean`       | `false`      |
 | `required`       | поле обязательно для заполнения              | `boolean`       | `false`      |
 | `ariaLabel`      | метка для программ экранного доступа         | `string`        | —            |
 | `ariaLabelledBy` | `id` внешнего элемента-метки для доступности | `string`        | —            |
