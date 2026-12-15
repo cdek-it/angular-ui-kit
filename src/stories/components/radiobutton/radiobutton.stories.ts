@@ -2,6 +2,11 @@ import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { fn } from 'storybook/test';
 import { ExtraRadiobuttonComponent } from '../../../lib/components/radiobutton/radiobutton.component';
+import { RadiobuttonGroupComponent, Group } from './examples/radiobutton-group.component';
+import { RadiobuttonDisabledComponent, Disabled as DisabledGroup } from './examples/radiobutton-disabled.component';
+import { RadiobuttonInvalidComponent, Invalid } from './examples/radiobutton-invalid.component';
+import { RadiobuttonLabelPositionComponent, LabelPosition } from './examples/radiobutton-labelposition.component';
+import { RadiobuttonCaptionComponent, Caption } from './examples/radiobutton-caption.component';
 const INPUTS = [
   'label',
   'labelPosition',
@@ -34,7 +39,19 @@ const meta: Meta<RadioArgs> = {
   title: 'Components/Form/RadioButton',
   component: ExtraRadiobuttonComponent,
   tags: ['autodocs', 'radiobutton'],
-  decorators: [moduleMetadata({ imports: [ExtraRadiobuttonComponent, ReactiveFormsModule] })],
+  decorators: [
+    moduleMetadata({
+      imports: [
+        ExtraRadiobuttonComponent,
+        ReactiveFormsModule,
+        RadiobuttonGroupComponent,
+        RadiobuttonDisabledComponent,
+        RadiobuttonInvalidComponent,
+        RadiobuttonLabelPositionComponent,
+        RadiobuttonCaptionComponent
+      ]
+    })
+  ],
   render: (args) => {
     const control = new FormControl(
       { value: args.checked ? args.value : undefined, disabled: !!args.disabled },
@@ -239,3 +256,6 @@ export const LabelLeft: Story = {
     }
   }
 };
+
+// Исходные примеры из examples/* остаются отдельными story, как в main.
+export { Group, Invalid, LabelPosition, Caption, DisabledGroup };
