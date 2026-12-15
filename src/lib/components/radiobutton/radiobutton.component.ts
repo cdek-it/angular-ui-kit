@@ -27,6 +27,7 @@ import {
 } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { RadioButton, RadioButtonClickEvent } from 'primeng/radiobutton';
+import { PrimeNG } from 'primeng/config';
 import { Subscription } from 'rxjs';
 import { ExtraCaptionComponent } from '@cdek-it/angular-ui-kit/components/caption';
 
@@ -82,7 +83,7 @@ let nextInputId = 0;
         [disabled]="disabled"
         [invalid]="invalid"
         [inputId]="inputId"
-        [ariaLabel]="ariaLabel || (!label ? 'Выбор' : undefined)"
+        [ariaLabel]="resolvedAriaLabel"
         [pt]="{ input: { 'aria-describedby': caption ? inputId + '-caption' : undefined } }"
         [ariaLabelledBy]="ariaLabelledBy"
         [autofocus]="autofocus && !disabled"
@@ -96,6 +97,7 @@ let nextInputId = 0;
 })
 export class ExtraRadiobuttonComponent implements ControlValueAccessor, OnInit, OnChanges, OnDestroy, Validator {
   private readonly _injector = inject(Injector);
+  private readonly _primeng = inject(PrimeNG);
   private readonly _cdr = inject(ChangeDetectorRef);
   private _ngControl: NgControl | null = null;
   private _statusSub?: Subscription;
@@ -167,6 +169,13 @@ export class ExtraRadiobuttonComponent implements ControlValueAccessor, OnInit, 
 
   get invalid(): boolean {
     return !!(this._ngControl?.invalid && (this._ngControl.touched || this._ngControl.dirty));
+  }
+
+  /** Доступное имя по умолчанию — из словаря переводов, а не строка в шаблоне. */
+  get resolvedAriaLabel(): string | undefined {
+    if (this.ariaLabel) return this.ariaLabel;
+    if (this.label) return undefined;
+    return (this._primeng.translation?.aria as { select?: string } | undefined)?.select;
   }
 
   private _onChange: (value: any) => void = () => {};

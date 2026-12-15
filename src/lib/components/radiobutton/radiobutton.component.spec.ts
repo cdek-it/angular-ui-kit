@@ -42,6 +42,14 @@ class NamedHost {
   form = new FormGroup({ delivery: new FormControl('pickup') });
 }
 
+@Component({
+  imports: [ReactiveFormsModule, ExtraRadiobuttonComponent],
+  template: `<extra-radiobutton [formControl]="choice" value="a" />`
+})
+class UnlabeledHost {
+  choice = new FormControl(null);
+}
+
 const inputs = (element: HTMLElement): HTMLInputElement[] => [...element.querySelectorAll<HTMLInputElement>('input')];
 const checked = (element: HTMLElement): boolean[] => inputs(element).map((input) => input.checked);
 
@@ -150,5 +158,19 @@ describe('ExtraRadiobuttonComponent: forms', () => {
     await fixture.whenStable();
     expect(events).toEqual([value]);
     expect(clicked).toEqual([value]);
+  });
+});
+
+describe('ExtraRadiobuttonComponent: доступность', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection(), provideExtraThemes()]
+    });
+  });
+
+  it('без label доступное имя берётся из словаря переводов', async () => {
+    const fixture = TestBed.createComponent(UnlabeledHost);
+    await fixture.whenStable();
+    expect(inputs(fixture.nativeElement)[0].getAttribute('aria-label')).toBe('Выбор');
   });
 });
