@@ -27,9 +27,9 @@
 
 | Событие   | Описание                         | Типизация                                     |
 | --------- | -------------------------------- | --------------------------------------------- |
-| `onClick` | срабатывает при выборе опции     | `(event: ExtraRadioButtonClickEvent) => void` |
-| `onFocus` | срабатывает при получении фокуса | `(event: Event) => void`                      |
-| `onBlur`  | срабатывает при потере фокуса    | `(event: Event) => void`                      |
+| `click`   | срабатывает при выборе опции     | `(event: ExtraRadioButtonClickEvent) => void` |
+| `focus`   | срабатывает при получении фокуса | `(event: Event) => void`                      |
+| `blur`    | срабатывает при потере фокуса    | `(event: Event) => void`                      |
 
 # ExtraRadioButtonClickEvent
 
