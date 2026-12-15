@@ -11,8 +11,14 @@ import {
   AlignBottom as AlignBottomStory,
   DividerAlignBottomComponent
 } from './examples/divider-align-bottom.component';
+import { dividerHtml } from './examples/divider-html';
 
-type DividerArgs = DividerComponent & { horizontalAlign: string; verticalAlign: string; content: string; icon?: string };
+type DividerArgs = DividerComponent & {
+  horizontalAlign: string;
+  verticalAlign: string;
+  content: string;
+  icon?: string;
+};
 
 const meta: Meta<DividerArgs> = {
   title: 'Components/Panel/Divider',
@@ -110,22 +116,6 @@ const commonTemplate = `
 ></extra-divider>
 `;
 
-const dividerHtml = (args: Record<string, unknown>, content = ''): string => {
-  const layout = (args['layout'] as string | undefined) ?? 'horizontal';
-  const type = (args['type'] as string | undefined) ?? 'solid';
-  const align =
-    (layout === 'vertical'
-      ? (args['verticalAlign'] as string | undefined)
-      : (args['horizontalAlign'] as string | undefined)) ?? 'center';
-  const attrs = [
-    layout !== 'horizontal' ? `layout="${layout}"` : '',
-    type !== 'solid' ? `type="${type}"` : '',
-    align !== 'center' ? `align="${align}"` : ''
-  ].filter(Boolean);
-
-  return `<extra-divider${attrs.length ? ` ${attrs.join(' ')}` : ''}>${content ? `\n  ${content}\n` : ''}</extra-divider>`;
-};
-
 export default meta;
 type Story = StoryObj<DividerArgs>;
 
@@ -179,44 +169,11 @@ export const Default: Story = {
 
 // ── WithContent ───────────────────────────────────────────────────────────────
 
-export const WithContent: Story = {
-  ...(WithContentStory as Story),
-  parameters: {
-    ...(WithContentStory as Story).parameters,
-    docs: {
-      ...((WithContentStory as Story).parameters?.['docs'] ?? {}),
-      description: { story: 'Разделитель с текстовым контентом по центру.' },
-      source: {
-        language: 'html',
-        transform: (_code: string, context: StoryContext) => {
-          const args = context.args as Record<string, unknown>;
-          return dividerHtml(args, `<span>${args['content'] ?? 'Москва → Новосибирск'}</span>`);
-        }
-      }
-    }
-  }
-};
+export const WithContent: Story = WithContentStory as Story;
 
 // ── WithIcon ──────────────────────────────────────────────────────────────────
 
-export const WithIcon: Story = {
-  ...(WithIconStory as Story),
-  argTypes: { icon: { control: 'text', description: 'Класс иконки tabler icon' } },
-  parameters: {
-    ...(WithIconStory as Story).parameters,
-    docs: {
-      ...((WithIconStory as Story).parameters?.['docs'] ?? {}),
-      description: { story: 'Разделитель с иконкой.' },
-      source: {
-        language: 'html',
-        transform: (_code: string, context: StoryContext) => {
-          const args = context.args as Record<string, unknown>;
-          return dividerHtml(args, `<i class="${args['icon'] ?? 'ti ti-map-pin'}"></i>`);
-        }
-      }
-    }
-  }
-};
+export const WithIcon: Story = WithIconStory as Story;
 
 // ── Vertical ──────────────────────────────────────────────────────────────────
 
@@ -271,24 +228,6 @@ export const TypeDashed: Story = {
 
 // ── Align ─────────────────────────────────────────────────────────────────────
 
-export const AlignLeft: Story = {
-  ...(AlignLeftStory as Story),
-  parameters: {
-    ...(AlignLeftStory as Story).parameters,
-    docs: {
-      ...((AlignLeftStory as Story).parameters?.['docs'] ?? {}),
-      description: { story: 'Контент разделителя выровнен по левому краю.' }
-    }
-  }
-};
+export const AlignLeft: Story = AlignLeftStory as Story;
 
-export const AlignBottom: Story = {
-  ...(AlignBottomStory as Story),
-  parameters: {
-    ...(AlignBottomStory as Story).parameters,
-    docs: {
-      ...((AlignBottomStory as Story).parameters?.['docs'] ?? {}),
-      description: { story: 'Контент вертикального разделителя выровнен по нижнему краю.' }
-    }
-  }
-};
+export const AlignBottom: Story = AlignBottomStory as Story;
