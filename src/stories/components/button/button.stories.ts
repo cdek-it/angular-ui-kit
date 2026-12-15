@@ -1,11 +1,14 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { ExtraButtonComponent } from '../../../lib/components/button/button.component';
-
-type ButtonArgs = ExtraButtonComponent & {
-  onClick?: (event: MouseEvent) => void;
-  onFocus?: (event: FocusEvent) => void;
-  onBlur?: (event: FocusEvent) => void;
-};
+import { ButtonArgs, ButtonRenderArgs, buttonSource, renderButton } from './examples/button-example';
+import { Sizes } from './examples/button-sizes.component';
+import { Variants } from './examples/button-variants.component';
+import { Icons } from './examples/button-icons.component';
+import { States } from './examples/button-states.component';
+import { Events } from './examples/button-events.component';
+import { Rounded } from './examples/button-rounded.component';
+import { Badge } from './examples/button-badge.component';
+import { Fluid } from './examples/button-fluid.component';
 
 const meta: Meta<ButtonArgs> = {
   title: 'Components/Button',
@@ -244,61 +247,6 @@ import { ExtraButtonComponent } from '@cdek-it/angular-ui-kit';
 export default meta;
 type Story = StoryObj<ButtonArgs>;
 
-const BUTTON_INPUTS = [
-  'label',
-  'severity',
-  'variant',
-  'size',
-  'icon',
-  'iconPosition',
-  'iconOnly',
-  'rounded',
-  'fluid',
-  'disabled',
-  'loading',
-  'showBadge',
-  'badge',
-  'badgeSeverity',
-  'ariaLabel',
-  'autofocus',
-  'tabindex'
-] as const;
-type ButtonRenderArgs = Partial<Pick<ButtonArgs, (typeof BUTTON_INPUTS)[number]>>;
-const BUTTON_DEFAULTS: ButtonRenderArgs = {
-  label: '',
-  severity: 'base',
-  variant: 'primary',
-  size: 'base',
-  icon: '',
-  iconPosition: 'left',
-  iconOnly: false,
-  rounded: false,
-  fluid: false,
-  disabled: false,
-  loading: false,
-  showBadge: false,
-  badge: '',
-  badgeSeverity: null,
-  autofocus: false
-};
-const buttonSource = (args: ButtonRenderArgs): string => {
-  const parts: string[] = [];
-  for (const key of BUTTON_INPUTS) {
-    const value = args[key] ?? BUTTON_DEFAULTS[key];
-    if (value === undefined || value === BUTTON_DEFAULTS[key]) continue;
-    if (typeof value === 'boolean' || typeof value === 'number') parts.push('[' + key + ']="' + value + '"');
-    else
-      parts.push(
-        key + '="' + String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;') + '"'
-      );
-  }
-  return '<extra-button' + (parts.length ? '\n  ' + parts.join('\n  ') : '') + '\n></extra-button>';
-};
-const renderButton = (args: ButtonRenderArgs) => ({
-  props: { ...args, ...Object.fromEntries(BUTTON_INPUTS.map((key) => [key, args[key] ?? BUTTON_DEFAULTS[key]])) },
-  template: '<extra-button ' + BUTTON_INPUTS.map((key) => '[' + key + ']="' + key + '"').join(' ') + '></extra-button>'
-});
-
 export const Default: Story = {
   args: {},
   parameters: {
@@ -312,43 +260,11 @@ export const Disabled: Story = { args: { disabled: true } };
 
 export const Loading: Story = { args: { loading: true } };
 
-export const Rounded: Story = {
-  args: { rounded: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Скруглённая форма (rounded): варианты отображения при severity="base", семантические состояния (severity, variant="primary") и variant="outlined" × severity (контурная скруглённая кнопка).'
-      }
-    }
-  }
-};
-
 export const Icon: Story = { args: { icon: 'ti ti-check' } };
 
 export const IconRight: Story = { args: { icon: 'ti ti-check', iconPosition: 'right' } };
 
 export const IconOnly: Story = { args: { icon: 'ti ti-check', iconOnly: true, ariaLabel: 'Button' } };
 
-export const Badge: Story = {
-  args: { showBadge: true, badge: '2' },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Бейдж поверх кнопки (`showBadge` + `badge` + `badgeSeverity`) — например, для счётчиков уведомлений.'
-      }
-    }
-  }
-};
-
-export const Fluid: Story = {
-  args: { fluid: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Растягивание на всю ширину контейнера (fluid). При `[fluid]="true"` кнопка занимает 100% ширины родителя — удобно для форм и мобильных раскладок. Контейнер в примере ограничен шириной 320px, чтобы эффект был нагляден.'
-      }
-    }
-  }
-};
+// Исходные примеры examples/* переписаны под текущие сторис и импортируются сюда.
+export { Sizes, Variants, Icons, States, Events, Rounded, Badge, Fluid };
