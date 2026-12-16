@@ -19,6 +19,7 @@
 | `showCheckbox`        | отображать чекбокс у option                                                   | `boolean`                                                        | `false`      |
 | `clearable`           | отображение иконки для очистки поля                                           | `boolean`                                                        | `false`      |
 | `caption`             | текст пояснения под полем                                                     | `string`                                                         | `''`         |
+| `captionSeverity`     | вариант extra-caption: цвет и иконка пояснения                                | `ExtraCaptionSeverity`                                           | `'base'`     |
 | `info`                | текст с доп. информацией (показывается в тултипе иконки ti-info-circle)       | `string`                                                         | `''`         |
 | `size`                | размер поля                                                                   | `small \| base \| large \| xlarge`                               | `base`       |
 | `fluid`               | растягивает поле на всю ширину контейнера                                     | `boolean`                                                        | `false`      |
