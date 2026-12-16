@@ -32,15 +32,12 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
   /* Поле (или его p-floatlabel-обёртка) не должно вылезать за пределы фиксированного
      родителя: inline-flex с min-width:auto у flex-ребёнка пускает контент шире контейнера. */
   .extra-multiselect-body > :is(.p-multiselect, .p-floatlabel) {
+    width: 100%;
     max-width: 100%;
   }
 
   .extra-multiselect--left > .extra-multiselect-body {
     flex: 1 1 auto;
-  }
-
-  .extra-multiselect-body > .p-floatlabel:has(.p-multiselect-fluid) {
-    width: 100%;
   }
 
   /* ─── Label ─── */
@@ -68,15 +65,21 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
 
   /* ─── Поле ─── */
   .p-multiselect.p-component {
-    min-width: ${dt('multiselect.extend.width')};
+    width: 100%;
     border-width: ${dt('multiselect.extend.borderWidth')};
-    line-height: ${dt('fonts.lineHeight.250')};
+    line-height: ${dt('multiselect.root.lineHeight')};
 
     /* multiselect.dropdown.width приходит из DS как {dimension.size.1700} = 17rem (272px):
        зона chevron съедает почти всю ширину поля и выдавливает подпись в многоточие,
        а .p-multiselect-clear-icon позиционируется от этой же переменной и уезжает к середине.
        Переопределяем саму переменную — за ней следуют обе точки использования. */
-    --p-multiselect-dropdown-width: calc(${dt('multiselect.root.paddingX')} * 2 + ${dt('multiselect.extend.iconSize')});
+    --p-multiselect-dropdown-width: calc(${dt('multiselect.root.paddingX')} * 2 + ${dt('multiselect.root.iconSize')});
+  }
+
+  /* Референсная ширина поля не должна запрещать сжатие: в контейнере уже 272px
+     безусловный min-width выталкивал поле за границы (fluid в узкой колонке). */
+  .p-multiselect.p-component:not(.p-multiselect-fluid) {
+    min-width: min(${dt('multiselect.root.width')}, 100%);
   }
 
   .p-multiselect.p-component .p-multiselect-label {
@@ -84,34 +87,56 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
   }
 
   .p-multiselect.p-component.p-multiselect-sm {
-    line-height: ${dt('fonts.lineHeight.200')};
+    line-height: ${dt('multiselect.root.sm.lineHeight')};
+    --p-multiselect-dropdown-width: calc(${dt('multiselect.root.sm.paddingX')} * 2 + ${dt('multiselect.root.sm.iconSize')});
+  }
+
+  .p-multiselect.p-component.p-multiselect-sm:not(.p-multiselect-fluid) {
+    min-width: min(${dt('multiselect.root.sm.width')}, 100%);
+  }
+
+  .p-multiselect.p-component.p-multiselect-sm :is(.p-multiselect-dropdown .p-icon, .p-multiselect-clear-icon, .p-multiselect-loading-icon) {
+    font-size: ${dt('multiselect.root.sm.iconSize')};
+    width: ${dt('multiselect.root.sm.iconSize')};
+    height: ${dt('multiselect.root.sm.iconSize')};
   }
 
   .p-multiselect.p-component.p-multiselect-lg {
-    line-height: ${dt('fonts.lineHeight.400')};
+    line-height: ${dt('multiselect.root.lg.lineHeight')};
+    --p-multiselect-dropdown-width: calc(${dt('multiselect.root.lg.paddingX')} * 2 + ${dt('multiselect.root.lg.iconSize')});
+  }
+
+  .p-multiselect.p-component.p-multiselect-lg:not(.p-multiselect-fluid) {
+    min-width: min(${dt('multiselect.root.lg.width')}, 100%);
+  }
+
+  .p-multiselect.p-component.p-multiselect-lg :is(.p-multiselect-dropdown .p-icon, .p-multiselect-clear-icon, .p-multiselect-loading-icon) {
+    font-size: ${dt('multiselect.root.lg.iconSize')};
+    width: ${dt('multiselect.root.lg.iconSize')};
+    height: ${dt('multiselect.root.lg.iconSize')};
   }
 
   /* xlarge PrimeNG не знает: обёртка ставит p-multiselect-xlg поверх large.
-     Мода xlarge DS (form/*): font 20, paddingX 12, paddingY 14, lineHeight 26, icon 20. */
+     Мода xlarge DS (form/*): font 16, paddingX 12, paddingY 14, lineHeight 26, icon 20. */
   .p-multiselect.p-component.p-multiselect-xlg {
-    line-height: ${dt('fonts.lineHeight.550')};
-    --p-multiselect-dropdown-width: calc(${dt('multiselect.root.paddingX')} * 2 + ${dt('dimension.size.600')});
+    line-height: ${dt('multiselect.extend.extXlg.lineHeight')};
+    --p-multiselect-dropdown-width: calc(${dt('multiselect.extend.extXlg.paddingX')} * 2 + ${dt('multiselect.extend.extXlg.iconSize')});
+  }
+
+  .p-multiselect.p-component.p-multiselect-xlg:not(.p-multiselect-fluid) {
+    min-width: min(${dt('multiselect.extend.extXlg.width')}, 100%);
   }
 
   .p-multiselect.p-component.p-multiselect-xlg .p-multiselect-label {
-    font-size: ${dt('fonts.fontSize.500')};
-    padding-block: ${dt('dimension.space.400')};
-    padding-inline: ${dt('multiselect.root.paddingX')};
+    font-size: ${dt('multiselect.extend.extXlg.fontSize')};
+    padding-block: ${dt('multiselect.extend.extXlg.paddingY')};
+    padding-inline: ${dt('multiselect.extend.extXlg.paddingX')};
   }
 
   .p-multiselect.p-component.p-multiselect-xlg :is(.p-multiselect-dropdown .p-icon, .p-multiselect-clear-icon, .p-multiselect-loading-icon) {
-    font-size: ${dt('dimension.size.600')};
-    width: ${dt('dimension.size.600')};
-    height: ${dt('dimension.size.600')};
-  }
-
-  .p-multiselect.p-component .p-multiselect-label.p-multiselect-label-empty {
-    padding: 0;
+    font-size: ${dt('multiselect.extend.extXlg.iconSize')};
+    width: ${dt('multiselect.extend.extXlg.iconSize')};
+    height: ${dt('multiselect.extend.extXlg.iconSize')};
   }
 
   /* ─── Focus ─── */
@@ -165,8 +190,14 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
   }
 
   .p-floatlabel-in:has(.p-multiselect.p-component) label .extra-multiselect-label-icon {
-    font-size: ${dt('fonts.fontSize.100')};
+    font-size: ${dt('multiselect.root.iconSize')};
+    line-height: 1;
     pointer-events: auto;
+  }
+
+  .p-floatlabel-in:has(.p-multiselect.p-inputwrapper-focus) label .extra-multiselect-label-icon,
+  .p-floatlabel-in:has(.p-multiselect.p-inputwrapper-filled) label .extra-multiselect-label-icon {
+    font-size: ${dt('fonts.fontSize.100')};
   }
 
   .p-floatlabel-in .p-multiselect.p-component .p-multiselect-label {
