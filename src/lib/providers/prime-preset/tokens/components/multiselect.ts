@@ -170,7 +170,7 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
 
   .p-multiselect-option-group {
     font-size: ${dt('fonts.fontSize.100')};
-    text-transform: uppercase;
+    line-height: ${dt('fonts.lineHeight.200')};
   }
 
   .p-multiselect-empty-message {
