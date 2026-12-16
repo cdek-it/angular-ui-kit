@@ -6,7 +6,6 @@ import {
   ReactiveForms as ReactiveFormsStory
 } from './examples/inputtext-reactive-forms.component';
 import { InputTextLabelsComponent, Labels, LabelLeft } from './examples/inputtext-labels.component';
-import { InputTextTypesComponent, TypePassword } from './examples/inputtext-types.component';
 
 type InputTextArgs = ExtraInputTextComponent & { disabled: boolean; invalid: boolean; value: string };
 
@@ -16,13 +15,7 @@ const meta: Meta<InputTextArgs> = {
   tags: ['autodocs', 'inputtext'],
   decorators: [
     moduleMetadata({
-      imports: [
-        ExtraInputTextComponent,
-        ReactiveFormsModule,
-        InputTextReactiveFormsComponent,
-        InputTextLabelsComponent,
-        InputTextTypesComponent
-      ]
+      imports: [ExtraInputTextComponent, ReactiveFormsModule, InputTextReactiveFormsComponent, InputTextLabelsComponent]
     })
   ],
   parameters: {
@@ -413,4 +406,4 @@ export const ReactiveForms: Story = {
 };
 
 // ── Примеры: по одному виду на story ────────────────────────────────────────
-export { Labels, LabelLeft, TypePassword };
+export { Labels, LabelLeft };
