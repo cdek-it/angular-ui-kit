@@ -33,15 +33,12 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
   /* Поле (или его p-floatlabel-обёртка) не должно вылезать за пределы фиксированного
      родителя: inline-flex с min-width:auto у flex-ребёнка пускает контент шире контейнера. */
   .extra-select-body > :is(.p-select, .p-floatlabel) {
+    width: 100%;
     max-width: 100%;
   }
 
   .extra-select--left > .extra-select-body {
     flex: 1 1 auto;
-  }
-
-  .extra-select-body > .p-floatlabel:has(.p-select-fluid) {
-    width: 100%;
   }
 
   /* ─── Label ─── */
@@ -74,9 +71,11 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
 
   /* ─── Поле ─── */
   .p-select.p-component {
-    min-width: ${dt('select.extend.width')};
+    width: 100%;
     border-width: ${dt('select.extend.borderWidth')};
-    line-height: ${dt('fonts.lineHeight.250')};
+    /* Типографика по размерам из Figma (sizes panel): small 14/18, base 16/20,
+       large 16/22, xlarge 16/26. line-height задаёт высоту поля вместе с paddingY. */
+    line-height: ${dt('fonts.lineHeight.400')};
 
     /* select.dropdown.width приходит из DS как {dimension.size.1700} = 17rem (272px):
        зона chevron съедает почти всю строку и выдавливает подпись поля в многоточие,
@@ -88,21 +87,27 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     --p-select-dropdown-width: calc(${dt('select.root.paddingX')} * 2 + ${dt('select.extend.iconSize')});
   }
 
+  /* Референсная ширина поля не должна запрещать сжатие: в контейнере уже 272px
+     безусловный min-width выталкивал поле за границы (fluid в узкой колонке). */
+  .p-select.p-component:not(.p-select-fluid) {
+    min-width: min(${dt('select.extend.width')}, 100%);
+  }
+
   .p-select.p-component .p-select-label,
   .p-select-option {
     font-family: ${dt('fonts.fontFamily.base')};
   }
 
   .p-select.p-component.p-select-sm {
-    line-height: ${dt('fonts.lineHeight.200')};
+    line-height: ${dt('fonts.lineHeight.300')};
   }
 
   .p-select.p-component.p-select-lg {
-    line-height: ${dt('fonts.lineHeight.400')};
+    line-height: ${dt('fonts.lineHeight.450')};
   }
 
   /* xlarge PrimeNG не знает: обёртка ставит p-select-xlg поверх large.
-     Мода xlarge DS (form/*): font 20, paddingX 12, paddingY 14, lineHeight 26, icon 20. */
+     Мода xlarge DS (form/*): font 16, paddingX 12, paddingY 14, lineHeight 26, icon 20. */
   .p-select.p-component.p-select-xlg {
     line-height: ${dt('fonts.lineHeight.550')};
     --p-select-dropdown-width: calc(${dt('select.extend.extXlg.paddingX')} * 2 + ${dt('dimension.size.600')});
@@ -118,10 +123,6 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     font-size: ${dt('dimension.size.600')};
     width: ${dt('dimension.size.600')};
     height: ${dt('dimension.size.600')};
-  }
-
-  .p-select.p-component .p-select-label.p-select-label-empty {
-    padding: 0;
   }
 
   .p-select-option {
@@ -199,7 +200,8 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     font-family: ${dt('fonts.fontFamily.base')};
     font-size: ${dt('fonts.fontSize.200')};
     line-height: ${dt('fonts.lineHeight.200')};
-    min-height: 3.375rem;
+    /* высота float-поля по Figma — 56px (dimension.size.1300) минус рамки поля */
+    min-height: calc(${dt('dimension.size.1300')} - 2 * ${dt('select.extend.borderWidth')});
     padding-block-start: ${dt('floatlabel.in.input.paddingTop')};
     padding-block-end: ${dt('floatlabel.in.input.paddingBottom')};
   }
