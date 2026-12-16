@@ -197,13 +197,13 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
   .p-floatlabel-in:has(.p-select.p-component) label {
     font-family: ${dt('fonts.fontFamily.base')};
     font-weight: ${dt('fonts.fontWeight.regular')};
-    line-height: ${dt('fonts.lineHeight.250')};
-    color: ${dt('floatlabel.color')};
+    line-height: ${dt('fonts.lineHeight.200')};
+    color: ${dt('floatlabel.root.color')};
   }
 
   .p-floatlabel-in:has(.p-select.p-inputwrapper-focus) label,
   .p-floatlabel-in:has(.p-select.p-inputwrapper-filled) label {
-    top: ${dt('floatlabel.in.active.top')};
+    top: calc(${dt('floatlabel.in.active.top')} + ${dt('select.extend.borderWidth')});
   }
 
   .p-floatlabel-in:has(.p-select.p-component) label .extra-select-label-icon {
@@ -217,16 +217,13 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     font-size: ${dt('fonts.fontSize.100')};
   }
 
+  /* Геометрия Figma: значение 14/18 на 27px от верха, поле 56px */
   .p-floatlabel-in .p-select.p-component .p-select-label {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     font-family: ${dt('fonts.fontFamily.base')};
     font-size: ${dt('fonts.fontSize.200')};
-    line-height: ${dt('fonts.lineHeight.200')};
-    /* высота float-поля по Figma — 56px (dimension.size.1300) минус рамки поля */
+    line-height: ${dt('fonts.lineHeight.300')};
     min-height: calc(${dt('dimension.size.1300')} - 2 * ${dt('select.extend.borderWidth')});
-    padding-block-start: ${dt('floatlabel.in.input.paddingTop')};
+    padding-block-start: calc(${dt('floatlabel.in.active.top')} + ${dt('fonts.lineHeight.200')});
     padding-block-end: ${dt('floatlabel.in.input.paddingBottom')};
   }
 
