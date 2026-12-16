@@ -2,6 +2,9 @@ import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { fn } from 'storybook/test';
 import { ExtraCheckboxComponent } from '../../../lib/components/checkbox/checkbox.component';
+import { Labels, LabelLeft, CheckboxLabelsComponent } from './examples/checkbox-labels.component';
+import { Disabled, Error, CheckboxStatesComponent } from './examples/checkbox-states.component';
+import { IndeterminateTree, CheckboxIndeterminateComponent } from './examples/checkbox-indeterminate.component';
 const INPUTS = [
   'label',
   'labelPosition',
@@ -35,7 +38,17 @@ const meta: Meta<CheckboxArgs> = {
   title: 'Components/Form/Checkbox',
   component: ExtraCheckboxComponent,
   tags: ['autodocs', 'checkbox'],
-  decorators: [moduleMetadata({ imports: [ExtraCheckboxComponent, ReactiveFormsModule] })],
+  decorators: [
+    moduleMetadata({
+      imports: [
+        ExtraCheckboxComponent,
+        ReactiveFormsModule,
+        CheckboxLabelsComponent,
+        CheckboxStatesComponent,
+        CheckboxIndeterminateComponent
+      ]
+    })
+  ],
   render: (args) => {
     const control = new FormControl(
       { value: !!args.checked, disabled: !!args.disabled },
@@ -204,10 +217,6 @@ export const Default: Story = {
   }
 };
 
-export const Error: Story = { name: 'Error', args: { invalid: true } };
-
-export const Disabled: Story = { name: 'Disabled', args: { disabled: true } };
-
 export const Readonly: Story = { name: 'Readonly', args: { readonly: true } };
 
 export const Indeterminate: Story = {
@@ -226,4 +235,5 @@ export const WithoutLabel: Story = { name: 'WithoutLabel', args: { label: '', ca
 
 export const WithoutCaption: Story = { name: 'WithoutCaption', args: { caption: '' } };
 
-export const LabelLeft: Story = { name: 'LabelLeft', args: { labelPosition: 'left' } };
+// ── Примеры: по одному виду на story ────────────────────────────────────────
+export { Labels, LabelLeft, Disabled, Error, IndeterminateTree };
