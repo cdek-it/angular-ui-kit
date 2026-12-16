@@ -4,10 +4,12 @@ import { StoryObj } from '@storybook/angular';
 import { ExtraInputTextComponent } from '../../../../lib/components/inputtext/inputtext.component';
 
 const template = `
-<div class="flex flex-col gap-4">
-  <extra-input-text [formControl]="text" label="Text" placeholder="Обычный текст"></extra-input-text>
-  <extra-input-text [formControl]="password" type="password" label="Password" placeholder="Пароль"></extra-input-text>
-</div>
+<extra-input-text
+  [formControl]="control"
+  type="password"
+  label="Password"
+  placeholder="Пароль"
+></extra-input-text>
 `;
 
 @Component({
@@ -18,36 +20,34 @@ const template = `
   template
 })
 export class InputTextTypesComponent {
-  text = new FormControl('');
-  password = new FormControl('');
+  control = new FormControl('');
 }
 
-export const Types: StoryObj = {
+export const TypePassword: StoryObj = {
+  name: 'Type password',
   render: () => ({
     template: `<app-inputtext-types></app-inputtext-types>`
   }),
   parameters: {
     controls: { disable: true },
     docs: {
-      description: {
-        story: 'Типы поля: text (по умолчанию) и password.'
-      },
       source: {
         language: 'ts',
         code: `
 import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ExtraInputTextComponent } from '@cdek-it/angular-ui-kit';
 
 @Component({
-  selector: 'app-inputtext-types',
   standalone: true,
-  imports: [ExtraInputTextComponent],
+  imports: [ExtraInputTextComponent, ReactiveFormsModule],
   template: \`
-    <extra-input-text label="Text" placeholder="Обычный текст"></extra-input-text>
-    <extra-input-text type="password" label="Password" placeholder="Пароль"></extra-input-text>
+    <extra-input-text [formControl]="control" type="password" label="Password" placeholder="Пароль"></extra-input-text>
   \`,
 })
-export class InputTextTypesComponent {}
+export class InputTextPasswordExample {
+  control = new FormControl('');
+}
         `
       }
     }

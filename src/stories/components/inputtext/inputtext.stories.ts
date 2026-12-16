@@ -5,6 +5,8 @@ import {
   InputTextReactiveFormsComponent,
   ReactiveForms as ReactiveFormsStory
 } from './examples/inputtext-reactive-forms.component';
+import { InputTextLabelsComponent, Labels, LabelLeft } from './examples/inputtext-labels.component';
+import { InputTextTypesComponent, TypePassword } from './examples/inputtext-types.component';
 
 type InputTextArgs = ExtraInputTextComponent & { disabled: boolean; invalid: boolean; value: string };
 
@@ -14,7 +16,13 @@ const meta: Meta<InputTextArgs> = {
   tags: ['autodocs', 'inputtext'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraInputTextComponent, ReactiveFormsModule, InputTextReactiveFormsComponent]
+      imports: [
+        ExtraInputTextComponent,
+        ReactiveFormsModule,
+        InputTextReactiveFormsComponent,
+        InputTextLabelsComponent,
+        InputTextTypesComponent
+      ]
     })
   ],
   parameters: {
@@ -283,8 +291,7 @@ const renderInputText = (args: Partial<Omit<InputTextArgs, 'onClear'>>) => {
 
   if (args.placeholder) parts.push(`placeholder="${escape(args.placeholder)}"`);
   if (args.label) parts.push(`label="${escape(args.label)}"`);
-  if (args.labelPosition && args.labelPosition !== 'top')
-    parts.push(`labelPosition="${escape(args.labelPosition)}"`);
+  if (args.labelPosition && args.labelPosition !== 'top') parts.push(`labelPosition="${escape(args.labelPosition)}"`);
   if (args.floatLabel) parts.push(`[floatLabel]="true"`);
   if (args.requiredMark) parts.push(`[requiredMark]="true"`);
   if (args.clearable) parts.push(`[clearable]="true"`);
@@ -403,3 +410,6 @@ export const ReactiveForms: Story = {
     }
   }
 };
+
+// ── Примеры: по одному виду на story ────────────────────────────────────────
+export { Labels, LabelLeft, TypePassword };
