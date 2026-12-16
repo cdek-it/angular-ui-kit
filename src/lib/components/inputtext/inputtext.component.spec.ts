@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -18,7 +18,10 @@ describe('ExtraInputTextComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [HostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [HostComponent],
+      providers: [provideZonelessChangeDetection()]
+    }).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
   });
@@ -49,7 +52,10 @@ describe('ExtraInputTextComponent — invalid до touched', () => {
   let fixture: ComponentFixture<RequiredHostComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [RequiredHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [RequiredHostComponent],
+      providers: [provideZonelessChangeDetection()]
+    }).compileComponents();
     fixture = TestBed.createComponent(RequiredHostComponent);
     fixture.detectChanges();
   });
@@ -89,7 +95,10 @@ describe('ExtraInputTextComponent — канонический API лейбла'
   let fixture: ComponentFixture<FloatLabelHostComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [FloatLabelHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [FloatLabelHostComponent],
+      providers: [provideZonelessChangeDetection()]
+    }).compileComponents();
     fixture = TestBed.createComponent(FloatLabelHostComponent);
     fixture.detectChanges();
   });
