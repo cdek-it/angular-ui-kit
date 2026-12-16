@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
 import { ExtraSelectComponent } from '../../../lib/components/select/select.component';
+import { Filter, SelectFilterComponent } from './examples/select-filter.component';
+import { Grouped, SelectGroupedComponent } from './examples/select-grouped.component';
+import { Custom, SelectCustomComponent } from './examples/select-custom.component';
+import { SelectedItem, SelectSelectedItemComponent } from './examples/select-selected-item.component';
+import { Editable, SelectEditableComponent } from './examples/select-editable.component';
 
 /** Хост-обёртка сториса: фиксирует ширину поля шириной референса Figma (272px).
  *  encapsulation: None — стили должны действовать на PrimeNG-разметку внутри extra-select,
@@ -16,6 +21,7 @@ import { ExtraSelectComponent } from '../../../lib/components/select/select.comp
   styles: `
     .select-story-fix {
       width: 272px;
+      max-width: 100%;
     }
 
     .select-story-fix .p-select {
@@ -45,7 +51,16 @@ const meta: Meta<SelectArgs> = {
   tags: ['autodocs'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraSelectComponent, ReactiveFormsModule, SelectStoryHostComponent]
+      imports: [
+        ExtraSelectComponent,
+        ReactiveFormsModule,
+        SelectStoryHostComponent,
+        SelectFilterComponent,
+        SelectGroupedComponent,
+        SelectCustomComponent,
+        SelectSelectedItemComponent,
+        SelectEditableComponent
+      ]
     })
   ],
   parameters: {
@@ -424,6 +439,10 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
 export default meta;
 type Story = StoryObj<SelectArgs>;
 
+/** `invalid` показывает визуальное состояние, а не результат правила: с Validators.required
+ *  поле становится валидным сразу после выбора и переключатель перестаёт что-либо менять. */
+const alwaysInvalid = (): ValidationErrors => ({ invalid: true });
+
 // ── Один рендер компонента: все свойства настраиваются в Controls ────────────
 type RenderArgs = Partial<
   Omit<SelectArgs, 'onChange' | 'onFilter' | 'onClear' | 'onShow' | 'onHide' | 'onFocus' | 'onBlur'>
@@ -465,39 +484,56 @@ const selectSource = (args: RenderArgs): string => {
 ></extra-select>`;
 };
 
-const renderSelect = (args: RenderArgs) => {
-  const inputs = selectInputs(args);
-  const bindings = Object.keys(inputs).map((key) => `[${key}]="${key}"`);
-  const validators = args.invalid ? [Validators.required] : [];
-  const control = new FormControl({ value: args.value ?? null, disabled: !!args.disabled }, validators);
-  if (args.invalid) control.markAsTouched();
+/** Свой контрол на каждую story: на странице Docs они рендерятся одновременно и с общим
+ *  контролом делили бы значение и валидность. Внутри story контрол живёт между рендерами —
+ *  Storybook вызывает render() на каждое изменение args, и пересоздание FormControl
+ *  сбрасывало выбранное значение вместе с иконкой очистки и выбранным пунктом. */
+const createRenderSelect = () => {
+  const control = new FormControl<SelectArgs['value']>(null);
+  let appliedValue: SelectArgs['value'] | undefined;
 
-  const source = args.options ?? OPTIONS;
-  const children = args.optionGroupChildren ?? 'items';
-  const groupLabel = args.optionGroupLabel ?? 'name';
-  const options =
-    args.group && source.length > 0 && !source.every((option) => Array.isArray(option?.[children]))
-      ? [
-          { [groupLabel]: 'Группа 1', [children]: source.slice(0, 2) },
-          { [groupLabel]: 'Группа 2', [children]: source.slice(2) }
-        ]
-      : source;
+  return (args: RenderArgs) => {
+    const inputs = selectInputs(args);
+    const bindings = Object.keys(inputs).map((key) => `[${key}]="${key}"`);
 
-  const field = `<extra-select
+    // Значение из Controls применяем только при смене самого arg, иначе выбор пользователя теряется
+    if (args.value !== appliedValue) {
+      control.setValue(args.value ?? null);
+      appliedValue = args.value;
+    }
+    // disabled и invalid — не входы компонента: они задаются состоянием контрола
+    args.disabled ? control.disable() : control.enable();
+    control.setValidators(args.invalid ? [alwaysInvalid] : []);
+    control.updateValueAndValidity({ emitEvent: false });
+    args.invalid ? control.markAsTouched() : control.markAsUntouched();
+
+    const source = args.options ?? OPTIONS;
+    const children = args.optionGroupChildren ?? 'items';
+    const groupLabel = args.optionGroupLabel ?? 'name';
+    const options =
+      args.group && source.length > 0 && !source.every((option) => Array.isArray(option?.[children]))
+        ? [
+            { [groupLabel]: 'Группа 1', [children]: source.slice(0, 2) },
+            { [groupLabel]: 'Группа 2', [children]: source.slice(2) }
+          ]
+        : source;
+
+    const field = `<extra-select
   [formControl]="control"
   [options]="options"
   ${bindings.join('\n  ')}
 ></extra-select>`;
-  return {
-    props: { ...inputs, control, options },
-    template: args.fluid ? field : `<select-story-host>${field}</select-story-host>`
+    return {
+      props: { ...inputs, control, options },
+      template: args.fluid ? field : `<select-story-host>${field}</select-story-host>`
+    };
   };
 };
 
 // ── Default ──────────────────────────────────────────────────────────────────
 export const Default: Story = {
   name: 'Default',
-  render: (args) => renderSelect(args),
+  render: createRenderSelect(),
   parameters: {
     docs: {
       description: {
@@ -512,13 +548,13 @@ export const Default: Story = {
 export const Error: Story = {
   name: 'Error',
   args: { invalid: true },
-  render: (args) => renderSelect(args)
+  render: createRenderSelect()
 };
 
 export const Disabled: Story = {
   name: 'Disabled',
   args: { disabled: true },
-  render: (args) => renderSelect(args),
+  render: createRenderSelect(),
   parameters: {
     docs: {
       description: { story: 'Отключённое состояние — управляется через FormControl.' }
@@ -529,19 +565,23 @@ export const Disabled: Story = {
 export const Readonly: Story = {
   name: 'Readonly',
   args: { readonly: true, value: OPTIONS[0] },
-  render: (args) => renderSelect(args),
+  render: createRenderSelect(),
   parameters: { controls: { exclude: ['clearable'] } }
 };
 
 export const Fluid: Story = {
   name: 'Fluid',
   args: { fluid: true },
-  render: (args) => renderSelect(args)
+  render: createRenderSelect()
 };
 
 // ── FloatLabel: плавающий лейбл внутри поля ──────────────────────────────────
 export const FloatLabel: Story = {
   name: 'FloatLabel',
   args: { floatLabel: true, label: 'FloatLabel' },
-  render: (args) => renderSelect(args)
+  render: createRenderSelect(),
+  parameters: { controls: { exclude: ['size'] } }
 };
+
+// ── Комбинаторные истории ────────────────────────────────────────────────────
+export { Filter, Grouped, Custom, SelectedItem, Editable };
