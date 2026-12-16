@@ -25,7 +25,7 @@ import {
   Validators
 } from '@angular/forms';
 import { FloatLabel } from 'primeng/floatlabel';
-import { Checkbox } from 'primeng/checkbox';
+import { ExtraCheckboxComponent } from '@cdek-it/angular-ui-kit/components/checkbox';
 import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/tooltip';
 import { ExtraCaptionComponent, ExtraCaptionSeverity } from '@cdek-it/angular-ui-kit/components/caption';
 import {
@@ -66,7 +66,7 @@ let nextInputId = 0;
     FloatLabel,
     NgTemplateOutlet,
     ExtraTooltipDirective,
-    Checkbox,
+    ExtraCheckboxComponent,
     ExtraCaptionComponent
   ],
   providers: [
@@ -185,14 +185,13 @@ let nextInputId = 0;
         @if (showCheckbox) {
           <ng-template #item let-item>
             <div class="flex items-center gap-2">
-              <p-checkbox
+              <extra-checkbox
                 [ngModel]="isOptionSelected(item)"
-                [binary]="true"
                 [readonly]="true"
                 [tabindex]="-1"
                 [ariaLabel]="getOptionLabel(item)"
                 [ngModelOptions]="{ standalone: true }"
-              />
+              ></extra-checkbox>
               <span>{{ getOptionLabel(item) }}</span>
             </div>
           </ng-template>
