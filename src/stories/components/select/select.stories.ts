@@ -7,6 +7,7 @@ import { Grouped, SelectGroupedComponent } from './examples/select-grouped.compo
 import { Custom, SelectCustomComponent } from './examples/select-custom.component';
 import { SelectedItem, SelectSelectedItemComponent } from './examples/select-selected-item.component';
 import { Editable, SelectEditableComponent } from './examples/select-editable.component';
+import { Disabled } from './examples/select-disabled.component';
 
 /** Хост-обёртка сториса: фиксирует ширину поля шириной референса Figma (272px).
  *  encapsulation: None — стили должны действовать на PrimeNG-разметку внутри extra-select,
@@ -551,16 +552,8 @@ export const Error: Story = {
   render: createRenderSelect()
 };
 
-export const Disabled: Story = {
-  name: 'Disabled',
-  args: { disabled: true },
-  render: createRenderSelect(),
-  parameters: {
-    docs: {
-      description: { story: 'Отключённое состояние — управляется через FormControl.' }
-    }
-  }
-};
+// Отключённое состояние — example-сторис с FormControl({ disabled: true })
+export { Disabled };
 
 export const Readonly: Story = {
   name: 'Readonly',
