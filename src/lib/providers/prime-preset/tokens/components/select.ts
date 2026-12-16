@@ -60,7 +60,7 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
 
   .extra-select-label-icon {
     color: ${dt('color.fg.subtle')};
-    font-size: ${dt('select.extend.iconSize')};
+    font-size: ${dt('select.root.iconSize')};
     cursor: help;
   }
 
@@ -75,7 +75,7 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     border-width: ${dt('select.extend.borderWidth')};
     /* Типографика по размерам из Figma (sizes panel): small 14/18, base 16/20,
        large 16/22, xlarge 16/26. line-height задаёт высоту поля вместе с paddingY. */
-    line-height: ${dt('fonts.lineHeight.400')};
+    line-height: ${dt('select.root.lineHeight')};
 
     /* select.dropdown.width приходит из DS как {dimension.size.1700} = 17rem (272px):
        зона chevron съедает почти всю строку и выдавливает подпись поля в многоточие,
@@ -84,13 +84,13 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
        min-width берём из extend.width, а не из dropdown.width: значение токена в CSS
        разворачивается в переменную --p-select-dropdown-width, и её переопределение
        (40px) превращало поле в карлик во float-режиме. */
-    --p-select-dropdown-width: calc(${dt('select.root.paddingX')} * 2 + ${dt('select.extend.iconSize')});
+    --p-select-dropdown-width: calc(${dt('select.root.paddingX')} * 2 + ${dt('select.root.iconSize')});
   }
 
   /* Референсная ширина поля не должна запрещать сжатие: в контейнере уже 272px
      безусловный min-width выталкивал поле за границы (fluid в узкой колонке). */
   .p-select.p-component:not(.p-select-fluid) {
-    min-width: min(${dt('select.extend.width')}, 100%);
+    min-width: min(${dt('select.root.width')}, 100%);
   }
 
   .p-select.p-component .p-select-label,
@@ -99,18 +99,44 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
   }
 
   .p-select.p-component.p-select-sm {
-    line-height: ${dt('fonts.lineHeight.300')};
+    line-height: ${dt('select.root.sm.lineHeight')};
+    --p-select-dropdown-width: calc(${dt('select.root.sm.paddingX')} * 2 + ${dt('select.root.sm.iconSize')});
+  }
+
+  .p-select.p-component.p-select-sm:not(.p-select-fluid) {
+    min-width: min(${dt('select.root.sm.width')}, 100%);
+  }
+
+  .p-select.p-component.p-select-sm :is(.p-select-dropdown .p-icon, .p-select-clear-icon, .p-select-loading-icon) {
+    font-size: ${dt('select.root.sm.iconSize')};
+    width: ${dt('select.root.sm.iconSize')};
+    height: ${dt('select.root.sm.iconSize')};
   }
 
   .p-select.p-component.p-select-lg {
-    line-height: ${dt('fonts.lineHeight.450')};
+    line-height: ${dt('select.root.lg.lineHeight')};
+    --p-select-dropdown-width: calc(${dt('select.root.lg.paddingX')} * 2 + ${dt('select.root.lg.iconSize')});
+  }
+
+  .p-select.p-component.p-select-lg:not(.p-select-fluid) {
+    min-width: min(${dt('select.root.lg.width')}, 100%);
+  }
+
+  .p-select.p-component.p-select-lg :is(.p-select-dropdown .p-icon, .p-select-clear-icon, .p-select-loading-icon) {
+    font-size: ${dt('select.root.lg.iconSize')};
+    width: ${dt('select.root.lg.iconSize')};
+    height: ${dt('select.root.lg.iconSize')};
   }
 
   /* xlarge PrimeNG не знает: обёртка ставит p-select-xlg поверх large.
      Мода xlarge DS (form/*): font 16, paddingX 12, paddingY 14, lineHeight 26, icon 20. */
   .p-select.p-component.p-select-xlg {
-    line-height: ${dt('fonts.lineHeight.550')};
-    --p-select-dropdown-width: calc(${dt('select.extend.extXlg.paddingX')} * 2 + ${dt('dimension.size.600')});
+    line-height: ${dt('select.extend.extXlg.lineHeight')};
+    --p-select-dropdown-width: calc(${dt('select.extend.extXlg.paddingX')} * 2 + ${dt('select.extend.extXlg.iconSize')});
+  }
+
+  .p-select.p-component.p-select-xlg:not(.p-select-fluid) {
+    min-width: min(${dt('select.extend.extXlg.width')}, 100%);
   }
 
   .p-select.p-component.p-select-xlg .p-select-label {
@@ -120,9 +146,9 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
   }
 
   .p-select.p-component.p-select-xlg :is(.p-select-dropdown .p-icon, .p-select-clear-icon, .p-select-loading-icon) {
-    font-size: ${dt('dimension.size.600')};
-    width: ${dt('dimension.size.600')};
-    height: ${dt('dimension.size.600')};
+    font-size: ${dt('select.extend.extXlg.iconSize')};
+    width: ${dt('select.extend.extXlg.iconSize')};
+    height: ${dt('select.extend.extXlg.iconSize')};
   }
 
   .p-select-option {
@@ -183,7 +209,7 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
   }
 
   .p-floatlabel-in:has(.p-select.p-component) label .extra-select-label-icon {
-    font-size: ${dt('select.extend.iconSize')};
+    font-size: ${dt('select.root.iconSize')};
     line-height: 1;
     pointer-events: auto;
   }
@@ -247,9 +273,9 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
 
   /* ─── Иконки поля ─── */
   .p-select.p-component :is(.p-select-dropdown .p-select-dropdown-icon, .p-select-clear-icon, .p-select-loading-icon) {
-    font-size: ${dt('select.extend.iconSize')};
-    width: ${dt('select.extend.iconSize')};
-    height: ${dt('select.extend.iconSize')};
+    font-size: ${dt('select.root.iconSize')};
+    width: ${dt('select.root.iconSize')};
+    height: ${dt('select.root.iconSize')};
     color: ${dt('select.root.placeholderColor')};
   }
 `;
