@@ -55,7 +55,7 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
 
   .extra-multiselect-label-icon {
     color: ${dt('color.fg.subtle')};
-    font-size: ${dt('multiselect.extend.iconSize')};
+    font-size: ${dt('multiselect.root.iconSize')};
     cursor: help;
   }
 
