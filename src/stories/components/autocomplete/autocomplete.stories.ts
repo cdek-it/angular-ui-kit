@@ -3,6 +3,9 @@ import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ExtraAutoCompleteComponent } from '../../../lib/components/autocomplete/autocomplete.component';
+import { AutoCompleteLabelsComponent, Labels, LabelLeft, FloatLabel } from './examples/autocomplete-labels.component';
+import { AutoCompleteClearableComponent, Clearable } from './examples/autocomplete-clearable.component';
+import { AutoCompleteObjectsComponent, Objects } from './examples/autocomplete-objects.component';
 
 /** Хост-обёртка сториса: фиксирует ширину поля шириной референса Figma (272px).
  *  encapsulation: None — стили должны действовать на PrimeNG-разметку внутри extra-autocomplete. */
@@ -52,7 +55,14 @@ const meta: Meta<AutoCompleteArgs> = {
   tags: ['autodocs', 'autocomplete'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraAutoCompleteComponent, ReactiveFormsModule, AutoCompleteStoryHostComponent]
+      imports: [
+        ExtraAutoCompleteComponent,
+        ReactiveFormsModule,
+        AutoCompleteStoryHostComponent,
+        AutoCompleteLabelsComponent,
+        AutoCompleteClearableComponent,
+        AutoCompleteObjectsComponent
+      ]
     })
   ],
   parameters: {
@@ -697,3 +707,6 @@ export const Fluid: Story = {
   args: { fluid: true },
   render: (args) => renderAutoComplete(args)
 };
+
+// ── Примеры: по одному виду на story ────────────────────────────────────────
+export { Labels, LabelLeft, FloatLabel, Clearable, Objects };
