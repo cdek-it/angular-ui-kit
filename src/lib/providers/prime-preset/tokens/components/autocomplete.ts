@@ -112,6 +112,12 @@ export const autocompleteCss = ({ dt }: { dt: (token: string) => string }): stri
     box-shadow: none;
   }
 
+  /* Отдельный отступ под иконку очистки: иначе текст уходит под крестик. */
+  .p-autocomplete.p-component:has(.p-autocomplete-clear-icon) .p-inputtext.p-autocomplete-input,
+  .p-autocomplete.p-component:has(.p-autocomplete-clear-icon) .p-autocomplete-input-multiple {
+    padding-inline-end: calc(var(--extra-autocomplete-padding-x) * 2 + var(--extra-autocomplete-icon-size));
+  }
+
   .p-autocomplete.p-component .p-inputtext.p-autocomplete-input {
     flex: 1 1 auto;
     width: 100%;
@@ -269,7 +275,7 @@ export const autocompleteCss = ({ dt }: { dt: (token: string) => string }): stri
     font-size: ${dt('fonts.fontSize.300')};
     font-weight: ${dt('fonts.fontWeight.regular')};
     line-height: ${dt('fonts.lineHeight.250')};
-    color: ${dt('floatlabel.color')};
+    color: ${dt('floatlabel.root.color')};
   }
 
   .p-floatlabel-in:has(.p-autocomplete:is(.p-inputwrapper-focus, .p-inputwrapper-filled)) label {
