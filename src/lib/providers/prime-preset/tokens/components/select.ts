@@ -159,12 +159,10 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     line-height: ${dt('fonts.lineHeight.300')};
   }
 
-  /* Figma _<Select.Group>: textCase UPPER; токена регистра в базе PrimeUIX нет,
-     зона дизайнера в CSS-слое кита (как у menu/divider). */
   .p-select-option-group {
     font-size: ${dt('fonts.fontSize.100')};
+    line-height: ${dt('fonts.lineHeight.200')};
     gap: ${dt('select.extend.extOptionGroup.gap')};
-    text-transform: uppercase;
   }
 
   /* ─── Focus ─── */
