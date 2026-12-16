@@ -25,31 +25,15 @@
 
 # События
 
-| Событие    | Описание                            | Типизация                                   |
-| ---------- | ----------------------------------- | ------------------------------------------- |
-| `onChange` | срабатывает при изменении состояния | `(event: ExtraCheckboxChangeEvent) => void` |
+| Событие  | Описание                            | Типизация                                   |
+| -------- | ----------------------------------- | ------------------------------------------- |
+| `change` | срабатывает при изменении состояния | `(event: ExtraCheckboxChangeEvent) => void` |
 
 # ExtraCheckboxChangeEvent
 
-Событие изменения состояния, передаётся в `onChange`.
+Событие изменения состояния, передаётся в `change`. В Angular доступно как `(onChange)`.
 
 | Свойство        | Описание           | Типизация |
 | --------------- | ------------------ | --------- |
 | `checked`       | состояние чекбокса | `boolean` |
 | `originalEvent` | исходное событие   | `Event`   |
-
-## Формы и доступность
-
-Компонент работает в бинарном режиме: значение формы — `boolean`. `disabled` управляется через FormControl; невалидное поле подсвечивается после touched или dirty. `[required]="true"` проверяет `Validators.requiredTrue`. Blur отмечает контрол touched; внешние изменения значения и disabled обновляют OnPush-представление.
-
-Label связан с input автоматически; caption отображает общий `ExtraCaptionComponent` и связан через `aria-describedby`. Без label доступное имя по умолчанию — «Выбор». `ariaLabel` и `ariaLabelledBy` позволяют задать собственное имя.
-
-```html
-<extra-checkbox
-  [formControl]="acceptControl"
-  label="Согласен с условиями"
-  caption="Подтвердите согласие"
-  [required]="true"
-  (onChange)="onAcceptChange($event)"
-></extra-checkbox>
-```
