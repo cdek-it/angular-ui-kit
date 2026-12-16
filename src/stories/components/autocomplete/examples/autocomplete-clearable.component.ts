@@ -13,7 +13,7 @@ const template = `
   [clearable]="true"
   label="С очисткой"
   placeholder="Начните ввод..."
-  caption="Иконка × появляется при наличии значения"
+  caption="Caption"
 ></extra-auto-complete>
 `;
 
@@ -63,7 +63,7 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
       [clearable]="true"
       label="С очисткой"
       placeholder="Начните ввод..."
-      caption="Иконка × появляется при наличии значения"
+      caption="Caption"
     ></extra-auto-complete>
   \`,
 })
