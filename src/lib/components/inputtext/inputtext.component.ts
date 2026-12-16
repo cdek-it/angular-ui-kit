@@ -135,17 +135,17 @@ let nextInputId = 0;
             (input)="onInput($event)"
             (blur)="onTouched()"
           />
-          <p-inputicon
-            class="ti ti-x"
-            role="button"
-            aria-label="Очистить поле"
-            tabindex="0"
-            [style.visibility]="modelValue && !readonly && !disabled ? 'visible' : 'hidden'"
-            [style.pointerEvents]="modelValue && !readonly && !disabled ? 'auto' : 'none'"
-            (click)="clearValue()"
-            (keydown.enter)="clearValue()"
-            (keydown.space)="$event.preventDefault(); clearValue()"
-          ></p-inputicon>
+          @if (modelValue && !readonly && !disabled) {
+            <p-inputicon
+              class="ti ti-x"
+              role="button"
+              aria-label="Очистить поле"
+              tabindex="0"
+              (click)="clearValue()"
+              (keydown.enter)="clearValue()"
+              (keydown.space)="$event.preventDefault(); clearValue()"
+            ></p-inputicon>
+          }
         </p-iconfield>
       } @else {
         <input
