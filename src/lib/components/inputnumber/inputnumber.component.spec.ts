@@ -8,6 +8,7 @@ import { ExtraInputNumberComponent } from './inputnumber.component';
   template: `
     <extra-input-number
       [formControl]="control"
+      [label]="label"
       [showButtons]="true"
       [min]="min"
       [max]="max"
@@ -20,6 +21,7 @@ import { ExtraInputNumberComponent } from './inputnumber.component';
 })
 class NumberHost {
   control = new FormControl<number | null>(null);
+  label = '';
   min?: number;
   max?: number;
   locale = 'en-US';
@@ -71,6 +73,41 @@ describe('ExtraInputNumberComponent bounds', () => {
     expect(host.control.value).toBe(12);
     expect(changes.calls.allArgs()).toEqual([[1], [12]]);
     expect(host.onInput.calls.allArgs()).toEqual([[1], [12]]);
+  });
+
+  it('shows a hint when a max is exceeded, keeps the form value and clears the hint', async () => {
+    host.max = 12;
+    host.label = 'Number';
+    await render();
+    type('1');
+    type('2');
+    type('3');
+    fixture.detectChanges();
+
+    expect(input.value).toBe('12');
+    expect(host.control.value).toBe(12);
+    expect(fixture.nativeElement.querySelector('.extra-inputnumber-hint')?.textContent.trim()).toBe(
+      'Максимальное значение 12'
+    );
+
+    host.control.setValue(5);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.extra-inputnumber-hint')).toBeNull();
+  });
+
+  it('rejects a pasted value below min and shows a hint', async () => {
+    host.min = 10;
+    host.label = 'Number';
+    await render();
+    paste('5');
+    fixture.detectChanges();
+
+    expect(input.value).toBe('');
+    expect(host.control.value).toBeNull();
+    expect(fixture.nativeElement.querySelector('.extra-inputnumber-hint')?.textContent.trim()).toBe(
+      'Минимальное значение 10'
+    );
   });
 
   it('checks a localized paste and preserves the selection for the next replacement', async () => {

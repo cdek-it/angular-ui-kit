@@ -31,7 +31,8 @@ import { InputNumber } from 'primeng/inputnumber';
 import { FloatLabel } from 'primeng/floatlabel';
 import { SharedModule } from 'primeng/api';
 import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/tooltip';
-import { InputNumberBoundsDirective } from './inputnumber-bounds.directive';
+import { ExtraCaptionComponent, ExtraCaptionSeverity } from '@cdek-it/angular-ui-kit/components/caption';
+import { InputNumberBoundsDirective, InputNumberRangeState } from './inputnumber-bounds.directive';
 
 export type ExtraInputNumberSize = 'small' | 'base' | 'large' | 'xlarge';
 export type ExtraInputNumberButtonLayout = 'stacked' | 'horizontal' | 'vertical';
@@ -58,10 +59,12 @@ let nextInputId = 0;
     NgClass,
     NgTemplateOutlet,
     FloatLabel,
+    ExtraCaptionComponent,
     ExtraTooltipDirective
   ],
   host: { style: 'display: contents' },
   providers: [
+    InputNumberRangeState,
     {
       provide: NG_VALUE_ACCESSOR,
       useExisting: forwardRef(() => ExtraInputNumberComponent),
@@ -95,8 +98,11 @@ let nextInputId = 0;
           } @else {
             <ng-container [ngTemplateOutlet]="fieldTpl" />
           }
+          @if (rangeState.hint()) {
+            <div class="extra-inputnumber-hint" role="alert">{{ rangeState.hint() }}</div>
+          }
           @if (caption) {
-            <div class="extra-inputnumber-caption">{{ caption }}</div>
+            <extra-caption [id]="captionId" [severity]="captionSeverity">{{ caption }}</extra-caption>
           }
         </div>
       </div>
@@ -106,6 +112,9 @@ let nextInputId = 0;
 
     <ng-template #labelTpl>
       <label class="extra-inputnumber-label" [for]="inputId">
+        @if (required) {
+          <span class="extra-inputnumber-required" aria-hidden="true">*</span>
+        }
         {{ label }}
         @if (info) {
           <i class="extra-inputnumber-label-icon ti ti-info-circle" [extra-tooltip]="info"></i>
@@ -116,6 +125,7 @@ let nextInputId = 0;
     <ng-template #fieldTpl>
       <p-inputNumber
         extraInputNumberBounds
+        [attr.title]="rangeState.hint()"
         [ngClass]="sizeClass"
         [inputStyleClass]="inputSizeClass"
         [inputId]="inputId"
@@ -124,29 +134,30 @@ let nextInputId = 0;
         [mode]="mode"
         [currency]="currency"
         [locale]="locale"
-        [placeholder]="placeholder"
-        [invalid]="invalid"
+        [placeholder]="placeholder || null"
+        [invalid]="rangeInvalid"
         [readonly]="readonly"
         [name]="name ?? ''"
         [autocomplete]="autocomplete"
         [ariaLabel]="ariaLabel"
         [ariaLabelledBy]="ariaLabelledBy"
+        [ariaDescribedBy]="caption ? captionId : null"
         [autofocus]="autofocus"
-        [tabindex]="tabindex"
+        [tabindex]="tabindex ?? (disabled ? -1 : 0)"
         [fluid]="fluid"
         [min]="min"
         [max]="max"
         [step]="step"
         [prefix]="prefix"
         [suffix]="suffix"
-        [showClear]="clearable"
+        [showClear]="clearable && !readonly"
         [minFractionDigits]="minFractionDigits"
         [maxFractionDigits]="maxFractionDigits"
         [useGrouping]="useGrouping"
         [incrementButtonIcon]="incrementButtonIcon"
         [decrementButtonIcon]="decrementButtonIcon"
-        [formControl]="control"
-        (onInput)="onInput.emit($event)"
+        [formControl]="innerControl"
+        (onInput)="emitInput($event)"
         (onClear)="onClear.emit()"
         (onBlur)="onTouched()"
       >
@@ -191,11 +202,12 @@ let nextInputId = 0;
 export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, OnChanges, Validator {
   private readonly _injector = inject(Injector);
   private readonly _cdr = inject(ChangeDetectorRef);
+  readonly rangeState = inject(InputNumberRangeState);
   private _ngControl: NgControl | null = null;
-  protected readonly control = new FormControl<number | null>(null);
+  protected readonly innerControl = new FormControl<number | null>(null);
 
   constructor() {
-    this.control.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this._onChange(value));
+    this.innerControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this._onChange(value));
   }
 
   ngOnInit(): void {
@@ -208,6 +220,7 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
   @Input() floatLabel = false;
   @Input() clearable = false;
   @Input() caption = '';
+  @Input() captionSeverity: ExtraCaptionSeverity = 'base';
   @Input() info = '';
   @Input() size: ExtraInputNumberSize = 'base';
   @Input() showButtons = false;
@@ -253,13 +266,19 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
 
   /** Уникальный id поля для связи label ↔ input. */
   readonly inputId = `extra-input-number-${nextInputId++}`;
+  readonly captionId = `${this.inputId}-caption`;
 
   get disabled(): boolean {
-    return this.control.disabled;
+    return this.innerControl.disabled;
   }
 
   get invalid(): boolean {
     return this._ngControl?.invalid ?? false;
+  }
+
+  /** Выход за min/max подсвечивает поле и показывает подсказку. */
+  get rangeInvalid(): boolean {
+    return this.invalid || this.rangeState.invalid();
   }
 
   get inputSizeClass(): string {
@@ -273,13 +292,19 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
   }
 
   @Output() onInput = new EventEmitter<ExtraInputNumberInputEvent>();
+
+  /** PrimeNG отдаёт formattedValue предыдущего шага — берём текст из самого поля. */
+  emitInput(event: ExtraInputNumberInputEvent): void {
+    const input = event.originalEvent?.target as HTMLInputElement | null;
+    this.onInput.emit({ ...event, formattedValue: input?.value ?? event.formattedValue });
+  }
   @Output() onClear = new EventEmitter<void>();
 
   private _onChange: (value: number | null) => void = () => {};
   onTouched: () => void = () => {};
 
   writeValue(value: number | null): void {
-    this.control.setValue(value ?? null, { emitEvent: false });
+    this.innerControl.setValue(value ?? null, { emitEvent: false });
     this._cdr.markForCheck();
   }
 
@@ -292,8 +317,8 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
   }
 
   setDisabledState(isDisabled: boolean): void {
-    if (isDisabled) this.control.disable({ emitEvent: false });
-    else this.control.enable({ emitEvent: false });
+    if (isDisabled) this.innerControl.disable({ emitEvent: false });
+    else this.innerControl.enable({ emitEvent: false });
     this._cdr.markForCheck();
   }
 }

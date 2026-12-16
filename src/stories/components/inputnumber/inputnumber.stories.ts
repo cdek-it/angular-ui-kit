@@ -1,14 +1,14 @@
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { fn } from 'storybook/test';
+import { ReactiveFormsModule } from '@angular/forms';
 import { ExtraInputNumberComponent } from '../../../lib/components/inputnumber/inputnumber.component';
-import { InputNumberFloatLabelComponent, FloatLabelStory } from './examples/inputnumber-float-label.component';
-import { InputNumberLabelsComponent, Labels } from './examples/inputnumber-labels.component';
-import { InputNumberClearableComponent, Clearable } from './examples/inputnumber-clearable.component';
+import { InputNumberArgs, inputNumberSource, renderInputNumber } from './inputnumber-story';
+import { FloatLabelStory } from './examples/inputnumber-float-label.component';
+import { LabelLeft } from './examples/inputnumber-labels.component';
+import { Clearable } from './examples/inputnumber-clearable.component';
 import { Currency } from './examples/inputnumber-currency.component';
 import { Buttons } from './examples/inputnumber-buttons.component';
 import { Disabled } from './examples/inputnumber-disabled.component';
-
-type InputNumberArgs = ExtraInputNumberComponent & { disabled: boolean; invalid: boolean };
 
 const meta: Meta<InputNumberArgs> = {
   title: 'Components/Form/InputNumber',
@@ -16,22 +16,20 @@ const meta: Meta<InputNumberArgs> = {
   tags: ['autodocs'],
   decorators: [
     moduleMetadata({
-      imports: [
-        ExtraInputNumberComponent,
-        ReactiveFormsModule,
-        InputNumberFloatLabelComponent,
-        InputNumberLabelsComponent,
-        InputNumberClearableComponent
-      ]
-    })
+      imports: [ExtraInputNumberComponent, ReactiveFormsModule]
+    }),
+    // Figma-фрейм поля — 240 px; fluid-сторис растягивается сама.
+    (story: any, context: any) => {
+      const rendered = story(context);
+      if (context?.args?.fluid) return rendered;
+      return { ...rendered, template: `<div style="width: 240px">${rendered.template}</div>` };
+    }
   ],
   parameters: {
     designTokens: { prefix: '--p-inputnumber' },
     docs: {
       description: {
         component: `Числовое поле ввода с поддержкой форматирования, валюты, кнопок увеличения/уменьшения и встроенных label/caption/info.
-
-Реализован по спецификации \`docs/components-api/inputnumber.md\`.
 
 \`\`\`typescript
 import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
@@ -94,6 +92,24 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
         category: 'Свойства',
         defaultValue: { summary: "''" },
         type: { summary: 'string' }
+      }
+    },
+    value: {
+      control: 'number',
+      description: 'Начальное значение поля',
+      table: {
+        category: 'Свойства',
+        type: { summary: 'number' }
+      }
+    },
+    captionSeverity: {
+      control: 'select',
+      options: ['base', 'success', 'warning', 'danger', 'info'],
+      description: 'Статус пояснения и иконки под полем',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: "'base'" },
+        type: { summary: "'base' | 'success' | 'warning' | 'danger' | 'info'" }
       }
     },
     info: {
@@ -180,6 +196,41 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'boolean' }
       }
     },
+    required: {
+      control: 'boolean',
+      description: 'Пустое поле делает FormControl невалидным',
+      table: { category: 'Свойства', defaultValue: { summary: 'false' }, type: { summary: 'boolean' } }
+    },
+    name: {
+      control: 'text',
+      description: 'Имя поля для браузерного автозаполнения',
+      table: { category: 'Свойства', type: { summary: 'string' } }
+    },
+    autocomplete: {
+      control: 'text',
+      description: 'Значение нативного атрибута autocomplete',
+      table: { category: 'Свойства', type: { summary: 'string' } }
+    },
+    ariaLabel: {
+      control: 'text',
+      description: 'Метка для программ экранного доступа',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    ariaLabelledBy: {
+      control: 'text',
+      description: 'ID внешнего элемента-метки',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    autofocus: {
+      control: 'boolean',
+      description: 'Автофокус при монтировании поля',
+      table: { category: 'Дополнительно', defaultValue: { summary: 'false' }, type: { summary: 'boolean' } }
+    },
+    tabindex: {
+      control: { type: 'number', step: 1 },
+      description: 'Порядок перехода по Tab',
+      table: { category: 'Дополнительно', type: { summary: 'number' } }
+    },
     min: {
       control: 'number',
       description: 'Минимальное значение',
@@ -252,6 +303,24 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'number' }
       }
     },
+    incrementButtonIcon: {
+      control: 'text',
+      description: 'CSS-класс иконки увеличения; по умолчанию рисуется SVG «+»',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'undefined' },
+        type: { summary: 'string' }
+      }
+    },
+    decrementButtonIcon: {
+      control: 'text',
+      description: 'CSS-класс иконки уменьшения; по умолчанию рисуется SVG «−»',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'undefined' },
+        type: { summary: 'string' }
+      }
+    },
     // ── Состояния (управляются через FormControl) ─────────────
     disabled: {
       control: 'boolean',
@@ -279,6 +348,7 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
     // ── События ────────────────────────────────────────────────
     onInput: {
       control: false,
+      action: 'onInput',
       description: 'Срабатывает при вводе значения',
       table: {
         category: 'События',
@@ -287,6 +357,7 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
     },
     onClear: {
       control: false,
+      action: 'onClear',
       description: 'Срабатывает при очистке значения (иконка `clearable`)',
       table: {
         category: 'События',
@@ -301,6 +372,7 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
     floatLabel: false,
     clearable: false,
     caption: '',
+    captionSeverity: 'base',
     info: '',
     size: 'base',
     showButtons: false,
@@ -311,7 +383,18 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
     readonly: false,
     fluid: false,
     step: 1,
-    useGrouping: true
+    useGrouping: true,
+    required: false,
+    name: undefined,
+    autocomplete: undefined,
+    ariaLabel: undefined,
+    ariaLabelledBy: undefined,
+    autofocus: false,
+    tabindex: undefined,
+    incrementButtonIcon: undefined,
+    decrementButtonIcon: undefined,
+    onInput: fn(),
+    onClear: fn()
   }
 };
 
@@ -321,50 +404,56 @@ type Story = StoryObj<InputNumberArgs>;
 // ── Default ──────────────────────────────────────────────────────────────────
 export const Default: Story = {
   name: 'Default',
-  render: (args) => {
-    const parts: string[] = [];
-
-    if (args.placeholder) parts.push(`placeholder="${args.placeholder}"`);
-    if (args.label) parts.push(`label="${args.label}"`);
-    if (args.labelPosition && args.labelPosition !== 'top') parts.push(`labelPosition="${args.labelPosition}"`);
-    if (args.floatLabel) parts.push(`[floatLabel]="true"`);
-    if (args.clearable) parts.push(`[clearable]="true"`);
-    if (args.caption) parts.push(`caption="${args.caption}"`);
-    if (args.info) parts.push(`info="${args.info}"`);
-    if (args.size && args.size !== 'base') parts.push(`size="${args.size}"`);
-    if (args.showButtons) parts.push(`[showButtons]="true"`);
-    if (args.buttonLayout && args.buttonLayout !== 'stacked') parts.push(`buttonLayout="${args.buttonLayout}"`);
-    if (args.mode && args.mode !== 'decimal') parts.push(`mode="${args.mode}"`);
-    if (args.currency) parts.push(`currency="${args.currency}"`);
-    if (args.locale) parts.push(`locale="${args.locale}"`);
-    if (args.readonly) parts.push(`[readonly]="true"`);
-    if (args.fluid) parts.push(`[fluid]="true"`);
-    if (args.min != null) parts.push(`[min]="${args.min}"`);
-    if (args.max != null) parts.push(`[max]="${args.max}"`);
-    if (args.step && args.step !== 1) parts.push(`[step]="${args.step}"`);
-    if (args.prefix) parts.push(`prefix="${args.prefix}"`);
-    if (args.suffix) parts.push(`suffix="${args.suffix}"`);
-    if (args.minFractionDigits != null) parts.push(`[minFractionDigits]="${args.minFractionDigits}"`);
-    if (args.maxFractionDigits != null) parts.push(`[maxFractionDigits]="${args.maxFractionDigits}"`);
-    if (!args.useGrouping) parts.push(`[useGrouping]="false"`);
-
-    const validators = [];
-    if (args.invalid) validators.push(Validators.required);
-
-    const control = new FormControl<number | null>({ value: null, disabled: args.disabled }, validators);
-
-    const template = `<extra-input-number [formControl]="control"\n  ${parts.join('\n  ')}\n></extra-input-number>`;
-
-    return { props: { ...args, control }, template };
+  render: (args) => renderInputNumber(args),
+  args: {
+    label: 'Число'
   },
   parameters: {
     docs: {
       description: {
         story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.'
-      }
+      },
+      source: inputNumberSource
     }
   }
 };
 
+// ── Состояния ────────────────────────────────────────────────────────────────
+export const Error: Story = {
+  name: 'Error',
+  render: (args) => renderInputNumber(args),
+  args: { invalid: true },
+  parameters: {
+    docs: { source: inputNumberSource }
+  }
+};
+
+export const Readonly: Story = {
+  name: 'Readonly',
+  render: (args) => renderInputNumber(args, 42),
+  args: { readonly: true },
+  parameters: {
+    docs: { source: inputNumberSource }
+  }
+};
+
+export const WithoutLabel: Story = {
+  name: 'WithoutLabel',
+  render: (args) => renderInputNumber(args, 42),
+  args: { label: '', caption: '', info: '' },
+  parameters: {
+    docs: { source: inputNumberSource }
+  }
+};
+
+export const Fluid: Story = {
+  name: 'Fluid',
+  render: (args) => renderInputNumber(args),
+  args: { fluid: true },
+  parameters: {
+    docs: { source: inputNumberSource }
+  }
+};
+
 // ── Re-exports from example components ────────────────────────────────────
-export { Currency, Buttons, Disabled, FloatLabelStory as FloatLabel, Labels, Clearable };
+export { Currency, Buttons, Disabled, FloatLabelStory as FloatLabel, LabelLeft, Clearable };
