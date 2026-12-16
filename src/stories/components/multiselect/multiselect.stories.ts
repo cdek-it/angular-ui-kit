@@ -1,8 +1,12 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
 import { ExtraMultiSelectComponent } from '../../../lib/components/multiselect/multiselect.component';
 import { Grouped as GroupedStory, MultiSelectGroupedComponent } from './examples/multiselect-grouped.component';
+import { Labels, MultiSelectLabelsComponent } from './examples/multiselect-labels.component';
+import { Chips, MultiSelectChipsComponent } from './examples/multiselect-chips.component';
+import { Disabled } from './examples/multiselect-disabled.component';
+import { Invalid } from './examples/multiselect-invalid.component';
 
 /** Хост-обёртка сториса: фиксирует ширину поля шириной референса Figma (272px).
  *  encapsulation: None — стили должны действовать на PrimeNG-разметку внутри extra-multi-select,
@@ -17,6 +21,7 @@ import { Grouped as GroupedStory, MultiSelectGroupedComponent } from './examples
   styles: `
     .multiselect-story-fix {
       width: 272px;
+      max-width: 100%;
     }
 
     .multiselect-story-fix .p-multiselect {
@@ -46,7 +51,14 @@ const meta: Meta<MultiSelectArgs> = {
   tags: ['autodocs', 'multiselect'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraMultiSelectComponent, ReactiveFormsModule, MultiSelectStoryHostComponent, MultiSelectGroupedComponent]
+      imports: [
+        ExtraMultiSelectComponent,
+        ReactiveFormsModule,
+        MultiSelectStoryHostComponent,
+        MultiSelectGroupedComponent,
+        MultiSelectLabelsComponent,
+        MultiSelectChipsComponent
+      ]
     })
   ],
   parameters: {
@@ -496,12 +508,19 @@ type RenderArgs = Partial<
 >;
 
 const multiSelectExample = (args: RenderArgs) => {
+  const groupLabel = args.optionGroupLabel ?? 'name';
+  const groupChildren = args.optionGroupChildren ?? 'items';
+  const source = args.options ?? OPTIONS;
+  const alreadyGrouped =
+    source.length > 0 && source.every((option: Record<string, unknown>) => Array.isArray(option?.[groupChildren]));
   const options = args.group
-    ? [
-        { [args.optionGroupLabel ?? 'name']: 'Группа 1', [args.optionGroupChildren ?? 'items']: OPTIONS.slice(0, 2) },
-        { [args.optionGroupLabel ?? 'name']: 'Группа 2', [args.optionGroupChildren ?? 'items']: OPTIONS.slice(2) }
-      ]
-    : args.options;
+    ? alreadyGrouped
+      ? source
+      : [
+          { [groupLabel]: 'Группа 1', [groupChildren]: source.slice(0, 2) },
+          { [groupLabel]: 'Группа 2', [groupChildren]: source.slice(2) }
+        ]
+    : source;
   const values = {
     ...args,
     options,
@@ -520,25 +539,38 @@ const multiSelectExample = (args: RenderArgs) => {
   return { values, template: '<extra-multi-select\n  ' + parts.join('\n  ') + '\n></extra-multi-select>' };
 };
 
-const renderMultiSelect = (args: RenderArgs) => {
-  const example = multiSelectExample(args);
-  const control = new FormControl<any[] | null>(
-    { value: args.value ?? null, disabled: !!args.disabled },
-    args.invalid ? [Validators.required] : []
-  );
-  if (args.invalid) control.markAsTouched();
-  const template = args.fluid
-    ? example.template
-    : '<multiselect-story-host>' + example.template + '</multiselect-story-host>';
-  return {
-    props: { ...Object.fromEntries(MULTISELECT_INPUTS.map((key) => [key, example.values[key]])), control },
-    template
+/** `invalid` показывает визуальное состояние, а не результат правила. */
+const alwaysInvalid = (): ValidationErrors => ({ invalid: true });
+
+/** Свой контрол на story: на Docs они рендерятся одновременно, общий делил бы значение.
+ *  Внутри story контрол живёт между рендерами, иначе выбор терялся при смене Controls. */
+const createRenderMultiSelect = () => {
+  const control = new FormControl<MultiSelectArgs['value'] | null>(null);
+  let appliedValue: MultiSelectArgs['value'] | undefined;
+
+  return (args: RenderArgs) => {
+    const example = multiSelectExample(args);
+    if (args.value !== appliedValue) {
+      control.setValue(args.value ?? null);
+      appliedValue = args.value;
+    }
+    args.disabled ? control.disable() : control.enable();
+    control.setValidators(args.invalid ? [alwaysInvalid] : []);
+    control.updateValueAndValidity({ emitEvent: false });
+    args.invalid ? control.markAsTouched() : control.markAsUntouched();
+    const template = args.fluid
+      ? example.template
+      : '<multiselect-story-host>' + example.template + '</multiselect-story-host>';
+    return {
+      props: { ...Object.fromEntries(MULTISELECT_INPUTS.map((key) => [key, example.values[key]])), control },
+      template
+    };
   };
 };
 
 export const Default: Story = {
   name: 'Default',
-  render: (args) => renderMultiSelect(args),
+  render: createRenderMultiSelect(),
   parameters: {
     docs: {
       description: { story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.' }
@@ -546,57 +578,22 @@ export const Default: Story = {
   }
 };
 
-export const Error: Story = {
-  name: 'Error',
-  args: { invalid: true },
-  render: (args) => renderMultiSelect(args),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Невалидное состояние — определяется через валидаторы `FormControl` (нужно, чтобы контрол также был touched).'
-      }
-    }
-  }
-};
-
-export const Disabled: Story = {
-  name: 'Disabled',
-  args: { disabled: true },
-  render: (args) => renderMultiSelect(args),
-  parameters: { docs: { description: { story: 'Отключённое состояние — управляется через FormControl.' } } }
-};
-
 export const Readonly: Story = {
   name: 'Readonly',
   args: { readonly: true, value: [OPTIONS[0], OPTIONS[1]] },
-  render: (args) => renderMultiSelect(args)
-};
-
-export const Chips: Story = {
-  name: 'Chips',
-  args: { showChips: true, value: [OPTIONS[0], OPTIONS[1]] },
-  render: (args) => renderMultiSelect(args),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Выбранные значения отображаются как chips (`showChips`) вместо списка через запятую. Каждый chip можно удалить по крестику — событие `(onRemove)`.'
-      }
-    }
-  }
+  render: createRenderMultiSelect()
 };
 
 export const Fluid: Story = {
   name: 'Fluid',
   args: { fluid: true },
-  render: (args) => renderMultiSelect(args)
+  render: createRenderMultiSelect()
 };
 
 export const FloatLabel: Story = {
   name: 'FloatLabel',
   args: { floatLabel: true, label: 'FloatLabel' },
-  render: (args) => renderMultiSelect(args),
+  render: createRenderMultiSelect(),
   parameters: {
     controls: { exclude: ['labelPosition'] },
     docs: {
@@ -635,3 +632,6 @@ export const Grouped: Story = {
     }
   }
 };
+
+// ── Примеры из examples/ — по одному виду на story ─────────────────────────
+export { Labels, Chips, Disabled, Invalid };
