@@ -252,7 +252,7 @@ export class ExtraAutoCompleteComponent implements ControlValueAccessor, OnInit,
   @Input() ariaLabelledBy: string | undefined = undefined;
   @Input() autofocus = false;
   /** Поле обязательно для заполнения; в Angular работает как NG_VALIDATORS-валидатор. */
-  @Input({ transform: booleanAttribute }) required = true;
+  @Input({ transform: booleanAttribute }) required = false;
   @Input() name: string | undefined = undefined;
   @Input() autocomplete: string | undefined = undefined;
   @Input() tabindex: number | undefined = undefined;

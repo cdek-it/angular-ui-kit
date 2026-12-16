@@ -451,7 +451,7 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
     size: 'base',
     readonly: false,
     fluid: false,
-    required: true,
+    required: false,
     group: false,
     suggestions: [],
     optionLabel: undefined,
