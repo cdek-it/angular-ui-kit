@@ -80,6 +80,12 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
   font-family: ${dt('fonts.fontFamily.base')};
 }
 
+/* Ширина поля фиксирована по Figma (239px + рамка). Иначе появление иконки очистки
+   расширяет поле: PrimeNG добавляет padding-inline-end, а ширина считается по содержимому. */
+.extra-inputtext-body .p-inputtext:not(.p-inputtext-fluid) {
+  width: ${dt('dimension.size.1600')};
+}
+
 .p-inputtext::placeholder {
   font-family: ${dt('fonts.fontFamily.base')};
 }
