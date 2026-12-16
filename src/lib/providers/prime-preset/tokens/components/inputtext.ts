@@ -86,7 +86,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 
 .p-floatlabel:has(.p-inputtext) label {
   font-family: ${dt('fonts.fontFamily.base')};
-  color: ${dt('floatlabel.color')};
+  color: ${dt('floatlabel.root.color')};
 }
 
 .p-floatlabel-in:has(.p-inputtext) label .extra-inputtext-label-icon {
