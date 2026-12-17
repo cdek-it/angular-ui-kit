@@ -1,4 +1,4 @@
-[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=15953-4475&m=dev)
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/Extra-UI-Kit--DS---alpha-?node-id=27697-170415&m=dev)
 
 # ExtraToast
 
@@ -17,17 +17,20 @@
 | `position` | позиция группы уведомлений на экране                                                           | `top-right \| top-left \| top-center \| bottom-right \| bottom-left \| bottom-center \| center` | `top-right`  |
 | `key`      | ключ контейнера; показывает только уведомления с тем же `key` (несколько независимых очередей) | `string`                                                                                        | —            |
 | `life`     | время автозакрытия по умолчанию (мс) для уведомлений этого контейнера                          | `number`                                                                                        | `5000`       |
+| `size`     | размер (ширина) уведомления по макету: small 272px, base 304px, large 336px, xlarge 400px     | `small \| base \| large \| xlarge`                                                              | `base`       |
 
 # Свойства уведомления (передаются при вызове показа)
 
 | Свойство    | Описание                                                     | Типизация                              | По умолчанию             |
 | ----------- | ------------------------------------------------------------ | -------------------------------------- | ------------------------ |
-| `severity`  | тип сообщения                                                | `info \| success \| warning \| danger` | `info`                   |
+| `severity`  | тип сообщения (secondary — нейтральное)                     | `secondary \| info \| success \| warning \| danger` | `secondary`              |
 | `showTimer` | таймер автоскрытия                                           | `boolean`                              | `true`                   |
 | `message`   | заголовок сообщения                                          | `string`                               | —                        |
 | `caption`   | подробности сообщения                                        | `string`                               | —                        |
 | `icon`      | класс иконки tabler icon (вместо стандартной для `severity`) | `string`                               | — (иконка по `severity`) |
 | `showClose` | кнопка закрытия                                              | `boolean`                              | `false`                  |
+| `showIcon`  | показывать медиа-слот (иконку/изображение)                   | `boolean`                              | `true`                   |
+| `image`     | URL изображения 32×32 вместо иконки (макет: media)           | `string`                               | — (иконка по `severity`) |
 
 # Слоты (content projection)
 
@@ -45,3 +48,43 @@
 | Событие | Описание                             | Типизация    |
 | ------- | ------------------------------------ | ------------ |
 | `close` | срабатывает при закрытии уведомления | `() => void` |
+
+# Реализация в vue-ui-kit
+
+> ✅ **Реализован**: `ExtraToast` + `useExtraToast()` + плагин `ExtraToastService` (`@cdek-it/vue-ui-kit`), [PR](https://github.com/cdek-it/vue-ui-kit/pull/222).
+
+Экземпляр `<ExtraToast>` монтируется один раз, показ уведомления — императивный вызов. Подключение и показ:
+
+```typescript
+import { createApp } from 'vue';
+import { ExtraToastService, ExtraToast, useExtraToast } from '@cdek-it/vue-ui-kit';
+
+const app = createApp(App);
+app.use(ExtraToastService);
+
+const toast = useExtraToast();
+toast.add({ severity: 'success', message: 'Готово', caption: 'Операция выполнена' });
+```
+
+Расхождения с таблицами выше, обусловленные Vue:
+
+| Спека (таблицы выше) | vue-ui-kit | Причина |
+| -------------------- | ---------- | ------- |
+| проп `key` | проп `group` | `key` во Vue — зарезервированный атрибут |
+| проп `life` — дефолт таймера для сообщений компонента | проп `life` есть (дефолт `5000`), применяется к сообщениям без явного `life` через адаптацию `add()` внутреннего `Toast`; поле `life` при показе переопределяет, `showTimer: false` (sticky) дефолта не получает | в PrimeVue `life` есть только у сообщения (`ToastMessageOptions`); пропа у компонента `Toast` нет — дефолт подставляется обёрткой |
+| слоты `content`/`footer` (`TemplateRef`, передаются при показе) | слоты контейнера `#content`/`#footer` (scoped: получают `message`), рендерятся в каждом сообщении контейнера | во Vue нет `TemplateRef`; слот — родной механизм проекции контента |
+
+Расширения vue-ui-kit (вне спеки):
+
+| API | Описание |
+| --- | --- |
+| методы композабла `removeGroup(group)` / `removeAllGroups()` / `remove(message)` | программное скрытие уведомлений (аналог `clear(key)` angular-кита) |
+| `styleClass` / `contentStyleClass` в объекте `add()` | CSS-классы сообщения и его контента |
+| проп контейнера `width`: `sm \| md \| lg \| xlg` | ширина уведомления |
+| слоты контейнера `messageicon` / `message` / `container` | замена иконки стандартного сообщения / полный override разметки (escape hatch) |
+
+Визуал приведён к макету от 11.12.2026 (узлы `27697-170415`, sizes `27722-152848`): акцентная линия убрана, полоса таймера 4px внизу сообщения (трек/заливка solid 200/300 по severity, анимация за `life`), кнопка закрытия 24×24 (radius 4), иконка 24×24, тень elevation.200 (0 4px 8px), тёмная тема — фон 950-ступени и цветной бордер 500.
+
+Проп `size` (small 272 / base 304 / large 336 / xlarge 400, по умолчанию `base`) — лестница из узла `sizes` (27722:152848) макета от 11.12.2026.
+
+Поля `severity` (`secondary | info | success | warning | danger`, по умолчанию `secondary` — по макету от 11.12.2026; ранее в спеке дефолтом был `info`), `message`, `caption`, `icon`, `showClose`, `showIcon`, `image`, `showTimer`, `life` (проп и поле сообщения), `close`/`onClose`, `position` соответствуют таблицам выше; upstream-имена PrimeVue (`summary`, `detail`, `closable`, `timer`, `warn`, `error`) в публичный API vue-кита не входят.
