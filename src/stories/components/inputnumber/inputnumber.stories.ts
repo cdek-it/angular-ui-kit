@@ -1,7 +1,18 @@
-import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
+import { ReactiveFormsModule } from '@angular/forms';
 import { fn } from 'storybook/test';
 import { ExtraInputNumberComponent } from '../../../lib/components/inputnumber/inputnumber.component';
+import { Default, InputNumberDefaultComponent } from './examples/inputnumber-default.component';
+import { Buttons } from './examples/inputnumber-buttons.component';
+import { FloatLabel } from './examples/inputnumber-float-label.component';
+import { Clearable } from './examples/inputnumber-clearable.component';
+import { Currency } from './examples/inputnumber-currency.component';
+import { Disabled } from './examples/inputnumber-disabled.component';
+import { Error } from './examples/inputnumber-invalid.component';
+import { Readonly } from './examples/inputnumber-readonly.component';
+import { LabelLeft } from './examples/inputnumber-label-left.component';
+import { WithoutLabel } from './examples/inputnumber-without-label.component';
+import { Fluid } from './examples/inputnumber-fluid.component';
 const INPUTS = [
   'placeholder',
   'label',
@@ -41,44 +52,15 @@ type NumberArgs = Pick<
   ExtraInputNumberComponent,
   (typeof INPUTS)[number] | 'onInput' | 'onClear' | 'modelValue' | 'inputSizeClass' | 'sizeClass' | 'inputId'
 > & { value: number | null; disabled: boolean; invalid: boolean };
-type RenderArgs = Partial<Pick<NumberArgs, (typeof INPUTS)[number] | 'value' | 'disabled' | 'invalid'>>;
-function source(args: RenderArgs) {
-  const parts = ['[formControl]="control"'];
-  const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-  for (const key of INPUTS) {
-    const value = args[key];
-    if (value === undefined) continue;
-    if (typeof value === 'string') parts.push(key + '="' + escape(value) + '"');
-    else parts.push('[' + key + ']="' + value + '"');
-  }
-  return '<extra-input-number\n  ' + parts.join('\n  ') + '\n></extra-input-number>';
-}
 const meta: Meta<NumberArgs> = {
   title: 'Components/Form/InputNumber',
   component: ExtraInputNumberComponent,
   tags: ['autodocs', 'inputnumber'],
-  decorators: [moduleMetadata({ imports: [ExtraInputNumberComponent, ReactiveFormsModule] })],
-  render: (args) => {
-    const control = new FormControl<number | null>(
-      { value: args.value ?? null, disabled: !!args.disabled },
-      args.invalid ? () => ({ storyInvalid: true }) : []
-    );
-    if (args.invalid) control.markAsTouched();
-    return {
-      props: {
-        ...Object.fromEntries(INPUTS.map((k) => [k, args[k]])),
-        labelPosition: args.labelPosition ?? 'top',
-        buttonLayout: args.buttonLayout ?? 'stacked',
-        control,
-        onInput: args.onInput,
-        onClear: args.onClear
-      },
-      template:
-        '<extra-input-number [formControl]="control" ' +
-        INPUTS.map((k) => '[' + k + ']="' + k + '"').join(' ') +
-        ' (onInput)="onInput($event)" (onClear)="onClear()"></extra-input-number>'
-    };
-  },
+  decorators: [
+    moduleMetadata({
+      imports: [ExtraInputNumberComponent, ReactiveFormsModule, InputNumberDefaultComponent]
+    })
+  ],
   parameters: {
     designTokens: { prefix: '--p-inputnumber' },
     docs: {
@@ -88,11 +70,6 @@ const meta: Meta<NumberArgs> = {
 \`\`\`typescript
 import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
 \`\`\``
-      },
-      source: {
-        language: 'html',
-        type: 'dynamic',
-        transform: (_code: string, context: { args: RenderArgs }) => source(context.args)
       }
     }
   },
@@ -453,84 +430,4 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
   }
 };
 export default meta;
-type Story = StoryObj<NumberArgs>;
-export const Default: Story = {
-  name: 'Default',
-  args: {},
-  parameters: {
-    docs: {
-      description: { story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.' }
-    }
-  }
-};
-export const Buttons: Story = {
-  name: 'Buttons',
-  args: { showButtons: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Числовое поле с кнопками увеличения/уменьшения в горизонтальной раскладке. Кастомные SVG-иконки +/− используются по умолчанию.'
-      }
-    }
-  }
-};
-export const FloatLabel: Story = {
-  name: 'FloatLabel',
-  args: { floatLabel: true, label: 'FloatLabel' },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Плавающая метка внутри поля через `[floatLabel]="true"` — обёртка сама рисует `p-floatlabel` и лейбл, ничего дополнительно оборачивать не нужно. Несовместимо с `showButtons` (кнопки будут скрыты).'
-      }
-    }
-  }
-};
-export const Clearable: Story = {
-  name: 'Clearable',
-  args: { clearable: true, value: 42 },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Поле с иконкой очистки (clearable) — соответствует PrimeNG `showClear`. Иконка появляется только при наличии значения.'
-      }
-    }
-  }
-};
-export const Currency: Story = {
-  name: 'Currency',
-  args: { mode: 'currency', currency: 'RUB', locale: 'ru-RU', value: 1234.5 },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Форматирование значения как валюты через `suffix`. Режим `mode="currency"` не используется из-за известного бага PrimeNG с кареткой.'
-      }
-    }
-  }
-};
-export const Disabled: Story = {
-  name: 'Disabled',
-  args: { disabled: true },
-  parameters: {
-    docs: { description: { story: 'Отключённое состояние — поле и кнопки недоступны для взаимодействия.' } }
-  }
-};
-export const Error: Story = { name: 'Error', args: { invalid: true, captionSeverity: 'danger' } };
-export const Readonly: Story = { name: 'Readonly', args: { readonly: true, value: 42 } };
-export const LabelLeft: Story = {
-  name: 'LabelLeft',
-  args: { labelPosition: 'left' },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Положения лейбла (labelPosition): top — сверху (по умолчанию), left — слева от поля; floatLabel — плавающий лейбл внутри поля (несовместим с showButtons). Info показывается иконкой ti-info-circle с тултипом, caption — пояснение под полем.'
-      }
-    }
-  }
-};
-export const WithoutLabel: Story = { name: 'WithoutLabel', args: { label: '', caption: '', info: '' } };
-export const Fluid: Story = { name: 'Fluid', args: { fluid: true } };
+export { Default, Buttons, FloatLabel, Clearable, Currency, Disabled, Error, Readonly, LabelLeft, WithoutLabel, Fluid };
