@@ -121,7 +121,7 @@ export class InputNumberDefaultComponent implements OnChanges {
   @Input() useGrouping = true;
   @Input() incrementButtonIcon: string | undefined;
   @Input() decrementButtonIcon: string | undefined;
-  @Input() required = true;
+  @Input() required = false;
   @Input() name: string | undefined;
   @Input() autocomplete: string | undefined;
   @Input() ariaLabel: string | undefined;

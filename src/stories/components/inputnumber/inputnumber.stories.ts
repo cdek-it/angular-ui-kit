@@ -13,6 +13,7 @@ import { Readonly } from './examples/inputnumber-readonly.component';
 import { LabelLeft } from './examples/inputnumber-label-left.component';
 import { WithoutLabel } from './examples/inputnumber-without-label.component';
 import { Fluid } from './examples/inputnumber-fluid.component';
+import { Labels, InputNumberLabelsComponent } from './examples/inputnumber-labels.component';
 const INPUTS = [
   'placeholder',
   'label',
@@ -58,7 +59,7 @@ const meta: Meta<NumberArgs> = {
   tags: ['autodocs', 'inputnumber'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraInputNumberComponent, ReactiveFormsModule, InputNumberDefaultComponent]
+      imports: [ExtraInputNumberComponent, ReactiveFormsModule, InputNumberDefaultComponent, InputNumberLabelsComponent]
     })
   ],
   parameters: {
@@ -397,7 +398,7 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
       clearable: false,
       caption: '',
       captionSeverity: 'base',
-      required: true,
+      required: false,
       name: undefined,
       autocomplete: undefined,
       incrementButtonIcon: undefined,
@@ -430,4 +431,17 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
   }
 };
 export default meta;
-export { Default, Buttons, FloatLabel, Clearable, Currency, Disabled, Error, Readonly, LabelLeft, WithoutLabel, Fluid };
+export {
+  Default,
+  Buttons,
+  FloatLabel,
+  Clearable,
+  Currency,
+  Disabled,
+  Error,
+  Readonly,
+  LabelLeft,
+  WithoutLabel,
+  Fluid,
+  Labels
+};

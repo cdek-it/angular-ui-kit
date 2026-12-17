@@ -83,8 +83,7 @@ function inputNumberAttributes(a: InputNumberArgs): string[] {
   if (a.useGrouping === false) parts.push('[useGrouping]="false"');
   if (a.incrementButtonIcon) parts.push(`incrementButtonIcon="${escapeAttribute(a.incrementButtonIcon)}"`);
   if (a.decrementButtonIcon) parts.push(`decrementButtonIcon="${escapeAttribute(a.decrementButtonIcon)}"`);
-  // У компонента required по умолчанию true, поэтому отключение нужно выписывать явно.
-  parts.push(`[required]="${!!a.required}"`);
+  if (a.required) parts.push('[required]="true"');
   if (a.name) parts.push(`name="${escapeAttribute(a.name)}"`);
   if (a.autocomplete) parts.push(`autocomplete="${escapeAttribute(a.autocomplete)}"`);
   if (a.ariaLabel) parts.push(`ariaLabel="${escapeAttribute(a.ariaLabel)}"`);
