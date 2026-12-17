@@ -1,31 +1,16 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { StoryObj } from '@storybook/angular';
-import { ExtraRatingComponent } from '../../../../lib/components/rating/rating.component';
+import { ratingRender, ratingSource } from './rating-default.component';
+import { RatingArgs } from './rating-source';
 
-const template = `
-  <extra-rating [(ngModel)]="value" [readonly]="true"></extra-rating>
-`;
-
-@Component({
-  selector: 'app-rating-readonly',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template,
-  imports: [ExtraRatingComponent, FormsModule]
-})
-export class RatingReadonlyComponent {
-  value = 4;
-}
-
-export const ReadOnly: StoryObj = {
-  render: () => ({
-    template: `<app-rating-readonly></app-rating-readonly>`
-  }),
+export const Readonly: StoryObj<RatingArgs> = {
+  args: { readonly: true },
+  render: (args) => ratingRender(args),
   parameters: {
     docs: {
-      description: { story: 'Режим только для чтения — значение отображается, но не может быть изменено.' },
-      source: { language: 'html', code: '<extra-rating [(ngModel)]="value" [readonly]="true"></extra-rating>' }
+      description: {
+        story: 'Режим только для чтения — значение отображается, но не может быть изменено.'
+      },
+      source: ratingSource('app-rating-readonly', 'RatingReadonlyComponent')
     }
   }
 };

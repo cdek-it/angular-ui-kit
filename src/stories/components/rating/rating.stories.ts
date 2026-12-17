@@ -1,48 +1,18 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
-import { ExtraRatingComponent, ExtraRatingRateEvent } from '../../../lib/components/rating/rating.component';
+import { ExtraRatingComponent } from '../../../lib/components/rating/rating.component';
+import { RatingArgs } from './examples/rating-source';
+import { Default, RatingDefaultComponent } from './examples/rating-default.component';
+import { Disabled } from './examples/rating-disabled.component';
+import { Readonly } from './examples/rating-readonly.component';
+import { Interactive } from './examples/rating-interactive.component';
+import { ShowLabels } from './examples/rating-show-labels.component';
 
-type RatingArgs = Omit<Partial<ExtraRatingComponent>, 'onRate' | 'onClear' | 'onFocus' | 'onBlur'> & {
-  disabled: boolean;
-  value: number | null;
-  onRate: (event: ExtraRatingRateEvent) => void;
-  onClear: () => void;
-  onFocus: (event: FocusEvent) => void;
-  onBlur: (event: FocusEvent) => void;
-};
-const escapeAttribute = (value: unknown): string =>
-  String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;');
-const templateFor = (args: RatingArgs): string => {
-  const parts = ['[formControl]="fieldControl"', '[stars]="' + args.stars + '"'];
-  for (const name of ['readonly', 'autofocus', 'showLabels'] as const)
-    parts.push('[' + name + ']="' + !!args[name] + '"');
-  for (const name of [
-    'size',
-    'variant',
-    'labelMin',
-    'labelMax',
-    'ariaLabel',
-    'ariaLabelledBy'
-  ] as const) {
-    if (args[name] != null) parts.push(name + '="' + escapeAttribute(args[name]) + '"');
-  }
-  parts.push(
-    '(onRate)="onRate($event)"',
-    '(onClear)="onClear()"',
-    '(onFocus)="onFocus($event)"',
-    '(onBlur)="onBlur($event)"'
-  );
-  return '<extra-rating\n  ' + parts.join('\n  ') + '\n></extra-rating>';
-};
 const meta: Meta<RatingArgs> = {
   title: 'Components/Form/Rating',
   component: ExtraRatingComponent,
   tags: ['autodocs', 'rating'],
-  decorators: [moduleMetadata({ imports: [ExtraRatingComponent, ReactiveFormsModule] })],
+  decorators: [moduleMetadata({ imports: [RatingDefaultComponent] })],
   parameters: {
     designTokens: { prefix: '--p-rating' },
     docs: {
@@ -52,18 +22,9 @@ const meta: Meta<RatingArgs> = {
 \`\`\`typescript
 import { ExtraRatingComponent } from '@cdek-it/angular-ui-kit/components/rating';
 \`\`\``
-      },
-      source: {
-        language: 'html',
-        type: 'code',
-        transform: (_code: string, context: { args: RatingArgs }) => templateFor(context.args)
       }
     }
   },
-  render: (args) => ({
-    props: { ...args, fieldControl: new FormControl<number | null>({ value: args.value, disabled: args.disabled }) },
-    template: templateFor(args)
-  }),
   argTypes: {
     stars: { control: 'number', description: 'Количество отображаемых звёзд' },
     readonly: { control: 'boolean', description: 'Режим только для чтения — значение нельзя изменить' },
@@ -102,31 +63,5 @@ import { ExtraRatingComponent } from '@cdek-it/angular-ui-kit/components/rating'
   }
 };
 export default meta;
-type Story = StoryObj<RatingArgs>;
-export const Default: Story = {
-  args: {},
-  parameters: {
-    docs: {
-      description: { story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.' }
-    }
-  }
-};
-export const Disabled: Story = {
-  args: { disabled: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Заблокированное состояние — компонент недоступен для взаимодействия. `disabled` не публичный `@Input()`, отключается через форму (`disabled: true` в `FormControl`), см. `ControlValueAccessor.setDisabledState`.'
-      }
-    }
-  }
-};
-export const Readonly: Story = {
-  args: { readonly: true },
-  parameters: {
-    docs: { description: { story: 'Режим только для чтения — значение отображается, но не может быть изменено.' } }
-  }
-};
-export const Interactive: Story = { args: { variant: 'interactive' } };
-export const ShowLabels: Story = { args: { showLabels: true } };
+
+export { Default, Disabled, Readonly, Interactive, ShowLabels };
