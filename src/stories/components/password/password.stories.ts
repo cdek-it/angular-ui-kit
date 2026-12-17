@@ -1,92 +1,38 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
+import { ReactiveFormsModule } from '@angular/forms';
 import { fn } from 'storybook/test';
 import {
   ExtraPasswordComponent,
   ExtraPasswordHeaderDirective,
   ExtraPasswordFooterDirective
 } from '../../../lib/components/password/password.component';
-const INPUTS = [
-  'showFeedback',
-  'showMaskToggle',
-  'placeholder',
-  'size',
-  'variant',
-  'fluid',
-  'label',
-  'labelPosition',
-  'floatLabel',
-  'caption',
-  'captionSeverity',
-  'requiredMark',
-  'clearable',
-  'info',
-  'promptLabel',
-  'weakLabel',
-  'mediumLabel',
-  'strongLabel',
-  'inputStyleClass',
-  'ariaLabel',
-  'ariaLabelledBy',
-  'appendTo',
-  'autofocus',
-  'required',
-  'name',
-  'autocomplete',
-  'maxLength',
-  'tabindex',
-  'readonly'
-] as const;
-type PasswordArgs = Pick<ExtraPasswordComponent, (typeof INPUTS)[number] | 'onFocus' | 'onBlur' | 'onClear'> & {
-  value: string | null;
-  disabled: boolean;
-  invalid: boolean;
-  templateMode: 'none' | 'rules' | 'header';
-};
-const escape = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-type RenderArgs = Pick<PasswordArgs, (typeof INPUTS)[number] | 'templateMode'>;
-function template(args: RenderArgs): string {
-  const attrs = ['[formControl]="fieldControl"'];
-  for (const key of INPUTS) {
-    const v = args[key];
-    if (v === undefined) continue;
-    attrs.push(typeof v === 'string' ? key + '="' + escape(v) + '"' : '[' + key + ']="' + v + '"');
-  }
-  attrs.push('(onFocus)="onFocus($event)"', '(onBlur)="onBlur($event)"', '(onClear)="onClear()"');
-  let content = '';
-  if (args.templateMode === 'header')
-    content =
-      '\n  <ng-template extraPasswordHeader><div class="font-semibold mb-2">Требования к паролю</div></ng-template>\n  <ng-template extraPasswordFooter><small>Не используйте пароль от других сервисов.</small></ng-template>\n';
-  if (args.templateMode === 'rules')
-    content =
-      '\n  <ng-template extraPasswordFooter>\n    <div class="p-password-rules-divider" role="separator"></div>\n    <ul class="p-password-rules">\n' +
-      ['Минимум одна строчная буква', 'Минимум одна заглавная буква', 'Минимум одна цифра', 'Не менее 8 символов']
-        .map(
-          (label, i) =>
-            '      <li class="p-password-rule" [class.p-password-rule--success]="ruleMet(fieldControl.value, ' +
-            i +
-            ')" [class.p-password-rule--danger]="!!fieldControl.value && !ruleMet(fieldControl.value, ' +
-            i +
-            ')"><i [class]="ruleIcon(fieldControl.value, ' +
-            i +
-            ')" aria-hidden="true"></i><span>' +
-            label +
-            '</span></li>'
-        )
-        .join('\n') +
-      '\n    </ul>\n  </ng-template>\n';
-  return '<extra-password\n  ' + attrs.join('\n  ') + '\n>' + content + '</extra-password>';
-}
-const ruleMet = (value: string | null, index: number): boolean =>
-  [/[a-z]/.test(value ?? ''), /[A-Z]/.test(value ?? ''), /\d/.test(value ?? ''), (value ?? '').length >= 8][index];
+import { PasswordArgs } from './examples/password-source';
+import { Default, PasswordDefaultComponent } from './examples/password-default.component';
+import { Error } from './examples/password-invalid.component';
+import { Disabled } from './examples/password-disabled.component';
+import { Readonly } from './examples/password-readonly.component';
+import { FloatLabel } from './examples/password-float-label.component';
+import { Clearable } from './examples/password-clearable.component';
+import { Fluid } from './examples/password-fluid.component';
+import { ToggleMask } from './examples/password-toggle.component';
+import { Feedback } from './examples/password-feedback.component';
+import { Template } from './examples/password-template.component';
+import { Header } from './examples/password-header.component';
+import { LabelLeft } from './examples/password-label-left.component';
+
 const meta: Meta<PasswordArgs> = {
   title: 'Components/Form/Password',
   component: ExtraPasswordComponent,
   tags: ['autodocs', 'password'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraPasswordComponent, ExtraPasswordHeaderDirective, ExtraPasswordFooterDirective, ReactiveFormsModule]
+      imports: [
+        ExtraPasswordComponent,
+        ExtraPasswordHeaderDirective,
+        ExtraPasswordFooterDirective,
+        ReactiveFormsModule,
+        PasswordDefaultComponent
+      ]
     })
   ],
   parameters: {
@@ -102,11 +48,6 @@ const meta: Meta<PasswordArgs> = {
 \`\`\`typescript
 import { ExtraPasswordComponent, ExtraPasswordHeaderDirective, ExtraPasswordFooterDirective } from '@cdek-it/angular-ui-kit';
 \`\`\``
-      },
-      source: {
-        language: 'html',
-        type: 'dynamic',
-        transform: (_source: string, ctx: { args: PasswordArgs }) => template(ctx.args)
       }
     }
   },
@@ -202,101 +143,22 @@ import { ExtraPasswordComponent, ExtraPasswordHeaderDirective, ExtraPasswordFoot
     onFocus: fn(),
     onBlur: fn(),
     onClear: fn()
-  },
-  render: (args) => {
-    const fieldControl = new FormControl<string | null>(
-      { value: args.value, disabled: args.disabled },
-      args.invalid ? () => ({ storyInvalid: true }) : []
-    );
-    if (args.invalid) fieldControl.markAsTouched();
-    return {
-      props: {
-        ...Object.fromEntries(INPUTS.map((k) => [k, args[k]])),
-        fieldControl,
-        onFocus: args.onFocus,
-        onBlur: args.onBlur,
-        onClear: args.onClear,
-        ruleMet,
-        ruleIcon: (value: string | null, index: number) =>
-          'ti ' + (ruleMet(value, index) ? 'ti-circle-check' : value ? 'ti-circle-x' : 'ti-point')
-      },
-      template: template(args)
-    };
   }
 };
+
 export default meta;
-type Story = StoryObj<PasswordArgs>;
-export const Default: Story = {
-  args: {},
-  parameters: {
-    docs: {
-      description: { story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.' }
-    }
-  }
+
+export {
+  Default,
+  Error,
+  Disabled,
+  Readonly,
+  FloatLabel,
+  Clearable,
+  Fluid,
+  ToggleMask,
+  Feedback,
+  Template,
+  Header,
+  LabelLeft
 };
-export const Error: Story = {
-  args: { invalid: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Поле ввода пароля в состоянии ошибки валидации. `invalid` не публичный `@Input()` — вычисляется автоматически из состояния привязанного `FormControl` (невалидные `Validators` + touched).'
-      }
-    }
-  }
-};
-export const Disabled: Story = {
-  args: { disabled: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Поле ввода пароля в отключённом состоянии. `disabled` не публичный `@Input()`, отключается через форму (`disabled: true` в `FormControl`), см. `ControlValueAccessor.setDisabledState`.'
-      }
-    }
-  }
-};
-export const Readonly: Story = { args: { readonly: true } };
-export const FloatLabel: Story = {
-  args: { floatLabel: true, label: 'FloatLabel' },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Интеграция с `floatLabel` — плавающая метка внутри поля. Кликните на поле чтобы увидеть анимацию.'
-      }
-    }
-  }
-};
-export const Clearable: Story = { args: { clearable: true, value: 'Password' } };
-export const Fluid: Story = { args: { fluid: true } };
-export const ToggleMask: Story = {
-  args: { showMaskToggle: true },
-  parameters: { docs: { description: { story: 'Возможность показать/скрыть введённый пароль по иконке.' } } }
-};
-export const Feedback: Story = {
-  args: { showFeedback: true, autofocus: true },
-  parameters: {
-    docs: { description: { story: 'Индикатор надёжности пароля с визуальной шкалой (слабый / средний / сильный).' } }
-  }
-};
-export const Template: Story = {
-  args: { showFeedback: true, autofocus: true, templateMode: 'rules' },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Кастомный контент через `ng-template`: разделитель и список требований к паролю с tabler-иконками.'
-      }
-    }
-  }
-};
-export const Header: Story = {
-  args: { showFeedback: true, autofocus: true, templateMode: 'header' },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Шапка панели через `extraPasswordHeader` (над правилами) и подвал через `extraPasswordFooter`.'
-      }
-    }
-  }
-};
-export const LabelLeft: Story = { args: { labelPosition: 'left' } };
