@@ -111,7 +111,7 @@ export class DatePickerDefaultComponent implements OnChanges {
   @Input() caption = '';
   @Input() captionSeverity: ExtraCaptionSeverity = 'base';
   @Input() info = '';
-  @Input() required = true;
+  @Input() required = false;
   @Input() fluid = false;
   @Input() inputId = `app-date-picker-${nextId++}`;
   @Input() name: string | undefined;

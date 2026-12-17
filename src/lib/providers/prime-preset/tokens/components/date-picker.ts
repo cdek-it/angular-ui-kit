@@ -73,13 +73,13 @@ export const datePickerCss = ({ dt }: { dt: (token: string) => string }): string
   border-color: ${dt('datepicker.extend.extField.hoverBorderColor')};
   box-shadow: 0 0 0 ${dt('dimension.focusRing.width')} ${dt('datepicker.extend.extField.focusRingColor')};
 }
-.extra-date-picker-field .p-datepicker-input.ng-invalid {
+.extra-date-picker-field .p-datepicker-input[aria-invalid='true'] {
   border-color: ${dt('datepicker.extend.extField.invalidBorderColor')};
 }
-.extra-date-picker-field .p-datepicker-input.ng-invalid::placeholder {
+.extra-date-picker-field .p-datepicker-input[aria-invalid='true']::placeholder {
   color: ${dt('datepicker.extend.extField.invalidPlaceholderColor')};
 }
-.extra-date-picker-field .p-datepicker-input.ng-invalid:focus {
+.extra-date-picker-field .p-datepicker-input[aria-invalid='true']:focus {
   box-shadow: 0 0 0 ${dt('dimension.focusRing.width')} ${dt('datepicker.extend.extField.invalidFocusRingColor')};
 }
 .extra-date-picker-field .p-datepicker-input:disabled {
@@ -92,6 +92,10 @@ export const datePickerCss = ({ dt }: { dt: (token: string) => string }): string
 }
 .extra-date-picker-field--readonly .p-datepicker-input.p-inputtext {
   background: ${dt('datepicker.extend.extField.readonlyBackground')};
+}
+.extra-date-picker-field--readonly .p-datepicker-input:enabled:focus {
+  border-color: ${dt('datepicker.extend.extField.borderColor')};
+  box-shadow: none;
 }
 .extra-date-picker-field .p-datepicker-input-icon-container {
   inset-inline-end: ${dt('datepicker.extend.extField.paddingX')};
@@ -137,7 +141,8 @@ export const datePickerCss = ({ dt }: { dt: (token: string) => string }): string
   max-width: calc(100% - ${dt('dimension.space.400')} * 2);
 }
 .extra-date-picker-panel .p-datepicker-custom-header > .p-button,
-.extra-date-picker-panel .p-datepicker-custom-header > p-button {
+.extra-date-picker-panel .p-datepicker-custom-header > p-button,
+.extra-date-picker-panel .p-datepicker-custom-header > extra-button {
   flex: 0 0 auto;
 }
 .extra-date-picker-panel .p-datepicker-title > extra-select > .p-select {

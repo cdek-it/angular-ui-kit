@@ -291,7 +291,7 @@ import { ExtraDatePickerComponent } from '@cdek-it/angular-ui-kit';
     label: 'Label',
     caption: 'Caption',
     info: 'Info',
-    required: true,
+    required: false,
     floatLabel: false,
     fluid: false,
     onSelect: fn(),

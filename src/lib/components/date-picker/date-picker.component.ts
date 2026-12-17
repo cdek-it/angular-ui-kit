@@ -1,6 +1,5 @@
 import {
   AfterViewInit,
-  afterEveryRender,
   booleanAttribute,
   Injector,
   OnChanges,
@@ -37,7 +36,7 @@ import { DatePicker, DatePickerMonthChangeEvent } from 'primeng/datepicker';
 import { InputText } from 'primeng/inputtext';
 import { PrimeTemplate, Translation, TranslationKeys } from 'primeng/api';
 import { PrimeNG } from 'primeng/config';
-import { Button } from 'primeng/button';
+import { ExtraButtonComponent } from '@cdek-it/angular-ui-kit/components/button';
 
 export type ExtraDatePickerViewChangeEvent = DatePickerMonthChangeEvent;
 export type ExtraDatePickerMonthChangeEvent = ExtraDatePickerViewChangeEvent;
@@ -84,7 +83,7 @@ export type ExtraDatePickerIconDisplay = 'input' | 'button';
     PrimeTemplate,
     FormsModule,
     ExtraSelectComponent,
-    Button,
+    ExtraButtonComponent,
     NgTemplateOutlet,
     FloatLabel,
     ExtraCaptionComponent,
@@ -152,6 +151,9 @@ export type ExtraDatePickerIconDisplay = 'input' | 'button';
         [readonlyInput]="readonly || disabled"
         [showOnFocus]="!readonly && !disabled"
         [inputId]="inputId"
+        [name]="name"
+        [required]="required"
+        [pt]="inputPt"
         [ariaLabel]="ariaLabel"
         [ariaLabelledBy]="ariaLabelledBy"
         [autofocus]="autofocus"
@@ -182,18 +184,15 @@ export type ExtraDatePickerIconDisplay = 'input' | 'button';
       >
         <ng-template pTemplate="header">
           <div class="p-datepicker-header p-datepicker-custom-header">
-            <p-button
-              severity="secondary"
+            <extra-button
+              variant="text"
               [rounded]="true"
-              [text]="true"
+              [iconOnly]="true"
+              icon="ti ti-chevron-left"
               [ariaLabel]="navAriaLabel('prev')"
               [disabled]="disabled || readonly"
-              (onClick)="navPrev($event)"
-            >
-              <ng-template pTemplate="icon">
-                <i class="ti ti-chevron-left" aria-hidden="true"></i>
-              </ng-template>
-            </p-button>
+              (click)="navPrev($event)"
+            ></extra-button>
             <div class="p-datepicker-title">
               <extra-select
                 appendTo="body"
@@ -220,18 +219,15 @@ export type ExtraDatePickerIconDisplay = 'input' | 'button';
                 class="p-datepicker-year-select"
               ></extra-select>
             </div>
-            <p-button
-              severity="secondary"
+            <extra-button
+              variant="text"
               [rounded]="true"
-              [text]="true"
+              [iconOnly]="true"
+              icon="ti ti-chevron-right"
               [ariaLabel]="navAriaLabel('next')"
               [disabled]="disabled || readonly"
-              (onClick)="navNext($event)"
-            >
-              <ng-template pTemplate="icon">
-                <i class="ti ti-chevron-right" aria-hidden="true"></i>
-              </ng-template>
-            </p-button>
+              (click)="navNext($event)"
+            ></extra-button>
           </div>
         </ng-template>
 
@@ -309,23 +305,7 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
   private onValidatorChange: () => void = () => {};
   private explicitInvalid = false;
 
-  @ViewChild('dpRef') dpRef!: DatePicker;
-
-  months = this.buildMonths();
-  readonly years = YEARS;
-
-  dpCurrentMonth = new Date().getMonth();
-  dpCurrentYear = new Date().getFullYear();
-
-  hourInput = '00';
-  minuteInput = '00';
-
   private readonly instanceId = nextInstanceId++;
-  readonly hourInputId = `extra-date-picker-hour-${this.instanceId}`;
-  readonly minuteInputId = `extra-date-picker-minute-${this.instanceId}`;
-
-  modelValue: Date | Date[] | null = null;
-  disabled = false;
 
   @Input() dateFormat = 'dd.mm.yy';
   @Input() selectionMode: ExtraDatePickerSelectionMode = 'single';
@@ -342,19 +322,13 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
   @Input({ transform: booleanAttribute }) set invalid(value: boolean) {
     this.explicitInvalid = value;
   }
-  overlayOpen = false;
-
-  get invalid(): boolean {
-    const control = this.injector.get(NgControl, null, { self: true, optional: true });
-    return !this.overlayOpen && (this.explicitInvalid || !!(control?.invalid && (control.touched || control.dirty)));
-  }
   @Input() label = '';
   @Input() labelPosition: 'top' | 'left' = 'top';
   @Input({ transform: booleanAttribute }) floatLabel = false;
   @Input() caption = '';
   @Input() captionSeverity: ExtraCaptionSeverity = 'base';
   @Input() info = '';
-  @Input({ transform: booleanAttribute }) required = true;
+  @Input({ transform: booleanAttribute }) required = false;
   @Input({ transform: booleanAttribute }) fluid = false;
   @Input() inputId = `extra-date-picker-${this.instanceId}`;
   @Input() name: string | undefined = undefined;
@@ -401,37 +375,60 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
       .join(' ');
   }
 
+  @ViewChild('dpRef') dpRef!: DatePicker;
+
+  months = this.buildMonths();
+  readonly years = YEARS;
+
+  dpCurrentMonth = new Date().getMonth();
+  dpCurrentYear = new Date().getFullYear();
+
+  hourInput = '00';
+  minuteInput = '00';
+
+  readonly hourInputId = `extra-date-picker-hour-${this.instanceId}`;
+  readonly minuteInputId = `extra-date-picker-minute-${this.instanceId}`;
+
+  modelValue: Date | Date[] | null = null;
+  disabled = false;
+  overlayOpen = false;
+
+  get invalid(): boolean {
+    const control = this.injector.get(NgControl, null, { self: true, optional: true });
+    return !this.overlayOpen && (this.explicitInvalid || !!(control?.invalid && (control.touched || control.dirty)));
+  }
+
+  private inputPtCache?: { key: string; value: Record<string, unknown> };
+
+  get inputPt(): Record<string, unknown> {
+    const key = `${this.autocomplete}|${this.invalid}`;
+    if (this.inputPtCache?.key !== key) {
+      this.inputPtCache = {
+        key,
+        value: { pcInputText: { root: { autocomplete: this.autocomplete, 'aria-invalid': this.invalid ? 'true' : null } } }
+      };
+    }
+    return this.inputPtCache.value;
+  }
+
   validate(control: AbstractControl): ValidationErrors | null {
     return this.required ? Validators.required(control) : null;
   }
+
   registerOnValidatorChange(fn: () => void): void {
     this.onValidatorChange = fn;
   }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['required']) this.onValidatorChange();
-    this.syncInputAttributes();
     if (this.dpRef && this.inline) this.syncTimeInputs();
   }
-  private syncInputAttributes(): void {
-    const input = this.dpRef?.inputfieldViewChild?.nativeElement;
-    if (!input) return;
-    input.setAttribute('autocomplete', this.autocomplete);
-    input.setAttribute('aria-required', String(this.required));
-    input.disabled = this.disabled;
-    input.setAttribute('aria-disabled', String(this.disabled));
-    if (this.invalid) input.setAttribute('aria-invalid', 'true');
-    else input.removeAttribute('aria-invalid');
-    if (this.name) input.setAttribute('name', this.name);
-    else input.removeAttribute('name');
-  }
-
   onInputBlur(event: Event): void {
     this._onTouched();
     this.onBlur.emit(event);
   }
 
   constructor() {
-    afterEveryRender(() => this.syncInputAttributes());
     // Month names come from the PrimeNG translation; rebuild them when it changes at runtime.
     // markForCheck also refreshes the nav button labels, which read the translation in the template
     this.primeng.translationObserver.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -447,7 +444,6 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
   }
 
   ngAfterViewInit(): void {
-    this.syncInputAttributes();
     // Sync initial month/year for inline mode (panel renders immediately)
     if (this.inline) {
       queueMicrotask(() => {
@@ -511,7 +507,7 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
   }
 
   private syncYearNavigation(): void {
-    if (this.dpRef && this.dpRef.currentView !== 'date' && !this.disabled) {
+    if (this.dpRef?.currentView !== 'date' && !this.disabled) {
       this.syncCurrentDate();
       this.onYearChange.emit({ month: this.dpCurrentMonth + 1, year: this.dpCurrentYear });
     }
@@ -542,7 +538,7 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
       input.value = cleaned;
     }
     this.hourInput = cleaned;
-    if (cleaned.length === 2) {
+    if (cleaned.length === 2 && this.dpRef) {
       const parsed = parseInt(cleaned, 10);
       if (!isNaN(parsed)) {
         this.dpRef.currentHour = Math.min(
@@ -557,6 +553,7 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
     const parsed = parseInt(this.hourInput, 10);
     const min = this.hourFormat === '12' ? 1 : 0;
     const clamped = isNaN(parsed) ? min : Math.min(this.hourFormat === '12' ? 12 : 23, Math.max(min, parsed));
+    if (!this.dpRef) return;
     this.dpRef.currentHour = clamped;
     this.hourInput = String(clamped).padStart(2, '0');
     this.commitTime();
@@ -570,7 +567,7 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
       input.value = cleaned;
     }
     this.minuteInput = cleaned;
-    if (cleaned.length === 2) {
+    if (cleaned.length === 2 && this.dpRef) {
       const parsed = parseInt(cleaned, 10);
       if (!isNaN(parsed)) {
         this.dpRef.currentMinute = Math.min(59, Math.max(0, parsed));
@@ -581,6 +578,7 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
   onMinuteFieldBlur(): void {
     const parsed = parseInt(this.minuteInput, 10);
     const clamped = isNaN(parsed) ? 0 : Math.min(59, Math.max(0, parsed));
+    if (!this.dpRef) return;
     this.dpRef.currentMinute = clamped;
     this.minuteInput = String(clamped).padStart(2, '0');
     this.commitTime();

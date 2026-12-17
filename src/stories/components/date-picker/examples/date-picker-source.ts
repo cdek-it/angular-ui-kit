@@ -115,7 +115,7 @@ export const DATE_PICKER_DEFAULTS: Record<string, unknown> = {
   caption: '',
   captionSeverity: 'base',
   info: '',
-  required: true,
+  required: false,
   fluid: false,
   autocomplete: 'off',
   autofocus: false
