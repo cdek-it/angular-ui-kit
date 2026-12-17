@@ -92,7 +92,7 @@ export class SelectDefaultComponent implements OnChanges {
   @Input() readonly = false;
   @Input() loading = false;
   @Input() fluid = false;
-  @Input() required = true;
+  @Input() required = false;
   @Input() group = false;
   @Input() optionLabel: string | undefined;
   @Input() optionValue: string | undefined;
