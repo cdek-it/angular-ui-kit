@@ -29,6 +29,13 @@
 
 @font-face {
   font-family: 'Noto Sans';
+  src: url('./assets/fonts/noto-sans/NotoSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Noto Sans';
   src: url('./assets/fonts/noto-sans/NotoSans-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
