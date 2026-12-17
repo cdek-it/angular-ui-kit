@@ -1,49 +1,58 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { StoryObj } from '@storybook/angular';
 import { ExtraTextareaComponent } from '../../../../lib/components/textarea/textarea.component';
 
+const template = `
+<div class="flex flex-col gap-4">
+  <extra-textarea [formControl]="control" size="small" placeholder="Введите текст..."></extra-textarea>
+  <extra-textarea [formControl]="control" placeholder="Введите текст..."></extra-textarea>
+  <extra-textarea [formControl]="control" size="large" placeholder="Введите текст..."></extra-textarea>
+  <extra-textarea [formControl]="control" size="xlarge" placeholder="Введите текст..."></extra-textarea>
+</div>
+`;
+const styles = '';
+
+@Component({
+  selector: 'app-textarea-sizes',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ExtraTextareaComponent, ReactiveFormsModule],
+  template,
+  styles
+})
+export class TextareaSizesComponent {
+  control = new FormControl('');
+}
+
 export const Sizes: StoryObj = {
   name: 'Sizes',
-  render: (args) => {
-    const control = new FormControl('');
-    // invalid — геттер без сеттера, Storybook на попытке присвоить его напрямую роняет ошибку в консоль
-    const { invalid, ...rest } = args as Record<string, unknown>;
-    return {
-      props: { ...rest, control },
-      template: `<extra-textarea [formControl]="control" [size]="size" [placeholder]="placeholder" [clearable]="clearable"></extra-textarea>`
-    };
-  },
-  args: {
-    size: 'base',
-    placeholder: 'Введите текст...'
-  },
-  argTypes: {
-    size: {
-      control: 'select',
-      options: ['small', 'base', 'large', 'xlarge']
-    }
-  },
-  decorators: [
-    (story: any) => ({
-      ...story(),
-      moduleMetadata: {
-        imports: [ExtraTextareaComponent, ReactiveFormsModule]
-      }
-    })
-  ],
+  render: () => ({
+    template: `<app-textarea-sizes></app-textarea-sizes>`
+  }),
   parameters: {
-    controls: { exclude: ['label', 'labelPosition', 'floatLabel', 'caption', 'info', 'resizable', 'fluid', 'autoResize', 'rows', 'autofocus', 'readonly', 'cols'] },
+    controls: { disable: true },
     docs: {
       description: {
-        story: 'Все доступные размеры компонента: small, base, large, xlarge. Выберите размер через Controls.'
+        story: 'Все доступные размеры компонента: small, base, large, xlarge.'
       },
       source: {
         language: 'ts',
         code: `
-<extra-textarea size="small" placeholder="Введите текст..." [formControl]="control"></extra-textarea>
-<extra-textarea placeholder="Введите текст..." [formControl]="control"></extra-textarea>
-<extra-textarea size="large" placeholder="Введите текст..." [formControl]="control"></extra-textarea>
-<extra-textarea size="xlarge" placeholder="Введите текст..." [formControl]="control"></extra-textarea>
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
+
+@Component({
+  selector: 'app-textarea-sizes',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ExtraTextareaComponent, ReactiveFormsModule],
+  template: \`${template}\`
+})
+export class TextareaSizesComponent {
+  control = new FormControl('');
+}
         `
       }
     }
