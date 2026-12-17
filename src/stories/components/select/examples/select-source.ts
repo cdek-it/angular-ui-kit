@@ -66,7 +66,7 @@ const DEFAULTS: Record<string, unknown> = {
   readonly: false,
   loading: false,
   fluid: false,
-  required: true,
+  required: false,
   group: false,
   optionGroupChildren: 'items',
   autofocus: false,

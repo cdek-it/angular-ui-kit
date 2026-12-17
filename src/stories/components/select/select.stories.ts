@@ -375,7 +375,7 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
     readonly: false,
     loading: false,
     fluid: false,
-    required: true,
+    required: false,
     group: false,
     options: OPTIONS,
     optionLabel: 'name',
