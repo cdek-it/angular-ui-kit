@@ -130,7 +130,7 @@ import { ExtraPasswordComponent, ExtraPasswordHeaderDirective, ExtraPasswordFoot
     ariaLabelledBy: undefined,
     appendTo: 'body',
     autofocus: false,
-    required: true,
+    required: false,
     name: undefined,
     autocomplete: undefined,
     maxLength: undefined,

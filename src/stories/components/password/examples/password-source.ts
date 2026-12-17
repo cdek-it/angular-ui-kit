@@ -111,8 +111,7 @@ function passwordAttributes(a: PasswordArgs): string[] {
   if (a.ariaLabelledBy) parts.push(`ariaLabelledBy="${escapeAttribute(a.ariaLabelledBy)}"`);
   if (a.appendTo && a.appendTo !== 'body') parts.push(`appendTo="${escapeAttribute(a.appendTo)}"`);
   if (a.autofocus) parts.push('[autofocus]="true"');
-  // У компонента required по умолчанию true, поэтому отключение нужно выписывать явно.
-  parts.push(`[required]="${!!a.required}"`);
+  if (a.required) parts.push('[required]="true"');
   if (a.name) parts.push(`name="${escapeAttribute(a.name)}"`);
   if (a.autocomplete) parts.push(`autocomplete="${escapeAttribute(a.autocomplete)}"`);
   if (a.maxLength != null) parts.push(`[maxLength]="${a.maxLength}"`);

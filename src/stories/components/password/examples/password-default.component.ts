@@ -121,7 +121,7 @@ export class PasswordDefaultComponent {
   @Input() ariaLabelledBy: string | undefined;
   @Input() appendTo: ExtraPasswordComponent['appendTo'] = 'body';
   @Input() autofocus = false;
-  @Input() required = true;
+  @Input() required = false;
   @Input() name: string | undefined;
   @Input() autocomplete: string | undefined;
   @Input() maxLength: number | undefined;
