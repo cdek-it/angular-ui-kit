@@ -1,202 +1,31 @@
-import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { Component, ViewEncapsulation } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
 import { ExtraDatePickerComponent } from '../../../lib/components/date-picker/date-picker.component';
-
-type DatePickerArgs = Pick<
-  ExtraDatePickerComponent,
-  | 'size'
-  | 'selectionMode'
-  | 'showIcon'
-  | 'showButtonBar'
-  | 'showTime'
-  | 'inline'
-  | 'invalid'
-  | 'readonly'
-  | 'placeholder'
-  | 'dateFormat'
-  | 'hourLabel'
-  | 'minuteLabel'
-  | 'clearable'
-  | 'iconDisplay'
-  | 'minDate'
-  | 'maxDate'
-  | 'view'
-  | 'showOtherMonths'
-  | 'selectOtherMonths'
-  | 'label'
-  | 'labelPosition'
-  | 'floatLabel'
-  | 'caption'
-  | 'captionSeverity'
-  | 'info'
-  | 'required'
-  | 'fluid'
-  | 'inputId'
-  | 'name'
-  | 'autocomplete'
-  | 'ariaLabel'
-  | 'ariaLabelledBy'
-  | 'autofocus'
-  | 'tabindex'
-  | 'onSelect'
-  | 'onMonthChange'
-  | 'onYearChange'
-  | 'onClear'
-  | 'onInput'
-  | 'onFocus'
-  | 'onBlur'
-  | 'onShow'
-  | 'onHide'
-  | 'onTodayClick'
-  | 'onClearClick'
-> & { hourFormat: string | number; disabled: boolean; value: Date | Date[] | number | null };
-type RenderArgs = Partial<
-  Omit<
-    DatePickerArgs,
-    | 'onSelect'
-    | 'onMonthChange'
-    | 'onYearChange'
-    | 'onClear'
-    | 'onInput'
-    | 'onFocus'
-    | 'onBlur'
-    | 'onShow'
-    | 'onHide'
-    | 'onTodayClick'
-    | 'onClearClick'
-  >
->;
-const INPUTS = [
-  'size',
-  'selectionMode',
-  'showIcon',
-  'showButtonBar',
-  'showTime',
-  'inline',
-  'invalid',
-  'readonly',
-  'placeholder',
-  'dateFormat',
-  'hourLabel',
-  'minuteLabel',
-  'clearable',
-  'iconDisplay',
-  'hourFormat',
-  'minDate',
-  'maxDate',
-  'view',
-  'showOtherMonths',
-  'selectOtherMonths',
-  'label',
-  'labelPosition',
-  'floatLabel',
-  'caption',
-  'captionSeverity',
-  'info',
-  'required',
-  'fluid',
-  'inputId',
-  'name',
-  'autocomplete',
-  'ariaLabel',
-  'ariaLabelledBy',
-  'autofocus',
-  'tabindex'
-] as const;
-const SAMPLE_DATE = new Date(2026, 10, 17, 10, 30);
-
-@Component({
-  selector: 'extra-date-picker-story-host',
-  standalone: true,
-  template: '<ng-content />',
-  encapsulation: ViewEncapsulation.None,
-  styles: ['extra-date-picker-story-host { display: block; width: 100%; }']
-})
-class DatePickerStoryHostComponent {}
-
-function componentInputs(args: RenderArgs) {
-  return Object.fromEntries(
-    INPUTS.filter((key) => key !== 'invalid' && args[key] !== undefined).map((key) => [
-      key,
-      key === 'hourFormat'
-        ? String(args[key])
-        : ['minDate', 'maxDate'].includes(key) && typeof args[key] === 'number'
-          ? new Date(args[key] as number)
-          : args[key]
-    ])
-  );
-}
-const DEFAULTS: Record<string, unknown> = {
-  size: 'base',
-  selectionMode: 'single',
-  showIcon: true,
-  iconDisplay: 'input',
-  inline: false,
-  showButtonBar: false,
-  showTime: false,
-  hourFormat: '24',
-  clearable: false,
-  readonly: false,
-  invalid: false,
-  view: 'day',
-  showOtherMonths: true,
-  selectOtherMonths: false,
-  hourLabel: 'Часы',
-  minuteLabel: 'Минуты',
-  dateFormat: 'dd.mm.yy',
-  label: '',
-  labelPosition: 'top',
-  floatLabel: false,
-  caption: '',
-  captionSeverity: 'base',
-  info: '',
-  required: true,
-  fluid: false,
-  autocomplete: 'off',
-  autofocus: false
-};
-function datePickerSource(args: RenderArgs): string {
-  const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const attrs = ['[formControl]="control"'];
-  for (const [key, value] of Object.entries(componentInputs(args))) {
-    if (DEFAULTS[key] === value) continue;
-    if (typeof value === 'string') attrs.push(key + '="' + escape(value) + '"');
-    else if (typeof value === 'boolean' || typeof value === 'number') attrs.push('[' + key + ']="' + value + '"');
-    else attrs.push('[' + key + ']="' + key + '"');
-  }
-  return '<extra-date-picker\n  ' + attrs.join('\n  ') + '\n></extra-date-picker>';
-}
-function render(args: RenderArgs) {
-  const inputs = componentInputs(args);
-  let value = args.value ?? null;
-  if (typeof value === 'number') value = new Date(value);
-  if (value && !Array.isArray(value) && args.selectionMode !== 'single' && args.selectionMode !== undefined)
-    value = [value];
-  const control = new FormControl<Date | Date[] | null>(
-    { value, disabled: !!args.disabled },
-    args.invalid ? Validators.required : []
-  );
-  if (args.invalid) control.markAsTouched();
-  const bindings = Object.keys(inputs).map((key) => '[' + key + ']="' + key + '"');
-  return {
-    props: { ...args, ...inputs, control },
-    template:
-      '<extra-date-picker-story-host><extra-date-picker [formControl]="control" ' +
-      bindings.join(' ') +
-      ' (onSelect)="onSelect($event)" (onMonthChange)="onMonthChange($event)" (onYearChange)="onYearChange($event)" (onClear)="onClear($event)" (onInput)="onInput($event)" (onFocus)="onFocus($event)" (onBlur)="onBlur($event)" (onShow)="onShow($event)" (onHide)="onHide($event)" (onTodayClick)="onTodayClick($event)" (onClearClick)="onClearClick($event)"></extra-date-picker></extra-date-picker-story-host>'
-  };
-}
+import { DATE_PICKER_DEFAULTS, DatePickerArgs } from './examples/date-picker-source';
+import { DatePickerDefaultComponent } from './examples/date-picker-default.component';
+import { DatePickerLocaleComponent, Locale } from './examples/date-picker-locale.component';
+import { Default } from './examples/date-picker-basic.component';
+import { Error } from './examples/date-picker-invalid.component';
+import { Disabled } from './examples/date-picker-disabled.component';
+import { Readonly } from './examples/date-picker-readonly.component';
+import { FloatLabel } from './examples/date-picker-float-label.component';
+import { Range } from './examples/date-picker-range.component';
+import { Clearable } from './examples/date-picker-clear-icon.component';
+import { Fluid } from './examples/date-picker-fluid.component';
+import { Inline } from './examples/date-picker-inline.component';
+import { Time } from './examples/date-picker-time.component';
+import { TimeOnly } from './examples/date-picker-time-only.component';
+import { ButtonBar } from './examples/date-picker-button-bar.component';
 
 const meta: Meta<DatePickerArgs> = {
   title: 'Components/Form/DatePicker',
   component: ExtraDatePickerComponent,
   tags: ['autodocs', 'datepicker'],
   decorators: [
-    moduleMetadata({ imports: [ReactiveFormsModule, ExtraDatePickerComponent, DatePickerStoryHostComponent] })
+    moduleMetadata({
+      imports: [DatePickerDefaultComponent, DatePickerLocaleComponent]
+    })
   ],
-  render,
   parameters: {
     docs: {
       description: {
@@ -205,11 +34,6 @@ const meta: Meta<DatePickerArgs> = {
 \`\`\`typescript
 import { ExtraDatePickerComponent } from '@cdek-it/angular-ui-kit';
 \`\`\``
-      },
-      source: {
-        language: 'html',
-        type: 'dynamic',
-        transform: (_source: string, context: { args: RenderArgs }) => datePickerSource(context.args)
       }
     },
     designTokens: { prefix: '--p-datepicker' }
@@ -450,7 +274,7 @@ import { ExtraDatePickerComponent } from '@cdek-it/angular-ui-kit';
     onClearClick: { control: false, table: { category: 'Events' } }
   },
   args: {
-    ...DEFAULTS,
+    ...DATE_PICKER_DEFAULTS,
     hourFormat: 24,
     size: 'base',
     selectionMode: 'single',
@@ -484,58 +308,19 @@ import { ExtraDatePickerComponent } from '@cdek-it/angular-ui-kit';
   }
 };
 export default meta;
-type Story = StoryObj<DatePickerArgs>;
 
-export const Default: Story = {
-  args: {},
-  parameters: {
-    docs: {
-      description: { story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.' }
-    }
-  }
-};
-
-export const Error: Story = {
-  args: { invalid: true, captionSeverity: 'danger' },
-  parameters: { docs: { description: { story: 'Невалидное состояние поля выбора даты.' } } }
-};
-
-export const Disabled: Story = {
-  args: { disabled: true },
-  parameters: { docs: { description: { story: 'Заблокированное поле выбора даты (через FormControl).' } } }
-};
-
-export const Readonly: Story = { args: { readonly: true, value: SAMPLE_DATE } };
-
-export const FloatLabel: Story = { args: { floatLabel: true } };
-
-export const Range: Story = {
-  args: { selectionMode: 'range', placeholder: 'Период доставки' },
-  parameters: {
-    docs: { description: { story: 'Выбор диапазона дат для указания периода доставки.' } }
-  }
-};
-
-export const Clearable: Story = {
-  args: { clearable: true, value: SAMPLE_DATE },
-  parameters: { docs: { description: { story: 'Иконка очистки для быстрого сброса выбранной даты.' } } }
-};
-
-export const Fluid: Story = { args: { fluid: true } };
-
-export const Inline: Story = {
-  args: { inline: true, label: '', caption: '' },
-  parameters: { docs: { description: { story: 'Инлайн-календарь без поля ввода.' } } }
-};
-
-export const Time: Story = {
-  args: { showTime: true },
-  parameters: { docs: { description: { story: 'Выбор даты и времени для указания точного момента отправки.' } } }
-};
-
-export const TimeOnly: Story = { args: { view: 'time' } };
-
-export const ButtonBar: Story = {
-  args: { showButtonBar: true },
-  parameters: { docs: { description: { story: 'Панель кнопок «Сегодня» и «Очистить» для быстрого выбора.' } } }
+export {
+  Default,
+  Error,
+  Disabled,
+  Readonly,
+  FloatLabel,
+  Range,
+  Clearable,
+  Fluid,
+  Inline,
+  Time,
+  TimeOnly,
+  ButtonBar,
+  Locale
 };

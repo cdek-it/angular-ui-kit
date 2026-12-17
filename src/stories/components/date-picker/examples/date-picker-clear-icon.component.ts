@@ -1,21 +1,16 @@
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ExtraDatePickerComponent } from '../../../../lib/components/date-picker/date-picker.component';
+import { StoryObj } from '@storybook/angular';
+import { datePickerRender, datePickerSource } from './date-picker-default.component';
+import { DatePickerArgs } from './date-picker-source';
 
-const template = `
-<extra-date-picker
-  [formControl]="dateControl"
-  [clearable]="true"
-  placeholder="Дата с очисткой"
-></extra-date-picker>
-`;
+const SAMPLE_DATE = new Date(2026, 10, 17, 10, 30);
 
-@Component({
-  selector: 'app-date-picker-clear-icon',
-  standalone: true,
-  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
-  template
-})
-export class DatePickerClearIconComponent {
-  dateControl = new FormControl<Date | null>(null);
-}
+export const Clearable: StoryObj<DatePickerArgs> = {
+  args: { clearable: true, value: SAMPLE_DATE },
+  render: (args) => datePickerRender(args),
+  parameters: {
+    docs: {
+      description: { story: 'Иконка очистки для быстрого сброса выбранной даты.' },
+      source: datePickerSource('app-date-picker-clear-icon', 'DatePickerClearIconComponent')
+    }
+  }
+};

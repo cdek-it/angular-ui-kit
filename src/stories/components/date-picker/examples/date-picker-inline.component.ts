@@ -1,20 +1,14 @@
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ExtraDatePickerComponent } from '../../../../lib/components/date-picker/date-picker.component';
+import { StoryObj } from '@storybook/angular';
+import { datePickerRender, datePickerSource } from './date-picker-default.component';
+import { DatePickerArgs } from './date-picker-source';
 
-const template = `
-<extra-date-picker
-  [formControl]="dateControl"
-  [inline]="true"
-></extra-date-picker>
-`;
-
-@Component({
-  selector: 'app-date-picker-inline',
-  standalone: true,
-  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
-  template,
-})
-export class DatePickerInlineComponent {
-  dateControl = new FormControl<Date | null>(null);
-}
+export const Inline: StoryObj<DatePickerArgs> = {
+  args: { inline: true, label: '', caption: '' },
+  render: (args) => datePickerRender(args),
+  parameters: {
+    docs: {
+      description: { story: 'Инлайн-календарь без поля ввода.' },
+      source: datePickerSource('app-date-picker-inline', 'DatePickerInlineComponent')
+    }
+  }
+};
