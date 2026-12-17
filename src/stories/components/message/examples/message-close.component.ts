@@ -1,28 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { StoryObj } from '@storybook/angular';
-import { ExtraMessageComponent } from '../../../../lib/components/message/message.component';
+import { messageRender } from './message-default.component';
+import { MessageArgs, messageSourceTransform } from './message-source';
 
-const template = `
-@for (severity of severities; track severity) {
-  <extra-message [severity]="severity" message="Message" caption="caption" [showClose]="true"></extra-message>
-}
-`;
-
-@Component({
-  selector: 'app-message-close',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ExtraMessageComponent],
-  template
-})
-export class MessageCloseComponent {
-  severities = ['info', 'success', 'warning', 'danger'];
-}
-
-export const WithClose: StoryObj = {
-  render: () => ({
-    template: `<app-message-close></app-message-close>`
-  }),
+export const WithClose: StoryObj<MessageArgs> = {
+  args: { showClose: true },
+  render: (args) => messageRender(args),
   parameters: {
     docs: {
       description: {
@@ -30,27 +12,7 @@ export const WithClose: StoryObj = {
       },
       source: {
         language: 'ts',
-        code: `
-import { Component } from '@angular/core';
-import { ExtraMessageComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  selector: 'app-message-close',
-  standalone: true,
-  imports: [ExtraMessageComponent],
-  template: \`
-    <extra-message severity="info" message="Message" caption="caption" [showClose]="true" (onClose)="onClose()"></extra-message>
-    <extra-message severity="success" message="Message" caption="caption" [showClose]="true"></extra-message>
-    <extra-message severity="warning" message="Message" caption="caption" [showClose]="true"></extra-message>
-    <extra-message severity="danger" message="Message" caption="caption" [showClose]="true"></extra-message>
-  \`,
-})
-export class MessageCloseComponent {
-  onClose(): void {
-    console.log('closed');
-  }
-}
-        `
+        transform: messageSourceTransform({ selector: 'app-message-close', className: 'MessageCloseComponent' })
       }
     }
   }

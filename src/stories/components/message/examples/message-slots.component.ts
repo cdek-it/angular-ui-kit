@@ -1,55 +1,58 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { StoryObj } from '@storybook/angular';
-import { ExtraMessageComponent } from '../../../../lib/components/message/message.component';
+import {
+  ExtraMessageComponent,
+  ExtraMessageSeverity,
+  ExtraMessageSize
+} from '../../../../lib/components/message/message.component';
 import { ExtraMessageTemplateDirective } from '../../../../lib/components/message/message-template.directive';
-import { ExtraButtonComponent } from '../../../../lib/components/button/button.component';
+import { messageRender } from './message-default.component';
+import { MessageArgs, messageSourceTransform } from './message-source';
 
 const template = `
-<extra-message severity="info" message="Message" caption="caption">
-  <div class="text-sm">Контент после caption (слот content)</div>
-</extra-message>
-
-<extra-message severity="warning" message="Message" caption="caption" [showClose]="true">
-  <div class="flex gap-2 mt-3">
-    <span class="text-sm">Cell 1</span>
-    <span class="text-sm">Cell 2</span>
-    <span class="text-sm">Cell 3</span>
-  </div>
-</extra-message>
-
-<extra-message severity="danger" message="Message" caption="caption">
-  Контент напрямую, без обёртки
+<extra-message
+  [severity]="severity"
+  [message]="message"
+  [caption]="caption"
+  [icon]="icon"
+  [showIcon]="showIcon"
+  [showClose]="showClose"
+  [showTimer]="showTimer"
+  [size]="size"
+  [fluid]="fluid"
+  (onClose)="onClose.emit()"
+>
   <ng-template extraMessageTemplate="footer">
-    <div class="flex gap-2 mt-3">
-      <extra-button label="Действие" size="small"></extra-button>
-      <extra-button label="Отмена" variant="tertiary" size="small"></extra-button>
-    </div>
-  </ng-template>
-</extra-message>
-
-<extra-message severity="success" message="Message" caption="caption" [showClose]="true">
-  <div class="text-sm">Контент после caption (слот content)</div>
-  <ng-template extraMessageTemplate="footer">
-    <div class="flex gap-2 mt-3">
-      <extra-button label="Принять" size="small"></extra-button>
-    </div>
+    <button type="button" class="message-footer-action">Повторить</button>
   </ng-template>
 </extra-message>
 `;
+const styles = '';
 
 @Component({
   selector: 'app-message-slots',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ExtraMessageComponent, ExtraMessageTemplateDirective, ExtraButtonComponent],
-  template
+  imports: [ExtraMessageComponent, ExtraMessageTemplateDirective],
+  template,
+  styles
 })
-export class MessageSlotsComponent {}
+export class MessageSlotsComponent {
+  @Input() severity: ExtraMessageSeverity = 'info';
+  @Input() message = '';
+  @Input() caption = '';
+  @Input() icon: string | undefined;
+  @Input() showIcon = true;
+  @Input() showClose = true;
+  @Input() showTimer = false;
+  @Input() size: ExtraMessageSize = 'base';
+  @Input() fluid = false;
+  @Output() onClose = new EventEmitter<void>();
+}
 
-export const Slots: StoryObj = {
-  render: () => ({
-    template: `<app-message-slots></app-message-slots>`
-  }),
+export const Slots: StoryObj<MessageArgs> = {
+  args: { message: 'Сообщение с действием' },
+  render: (args) => messageRender(args, 'app-message-slots'),
   parameters: {
     docs: {
       description: {
@@ -58,41 +61,11 @@ export const Slots: StoryObj = {
       },
       source: {
         language: 'ts',
-        code: `
-import { Component } from '@angular/core';
-import { ExtraMessageComponent, ExtraMessageTemplateDirective } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  selector: 'app-message-slots',
-  standalone: true,
-  imports: [ExtraMessageComponent, ExtraMessageTemplateDirective],
-  template: \`
-    <!-- content: проецируемый контент после caption -->
-    <extra-message severity="info" message="Message" caption="caption">
-      <div>Контент после caption</div>
-    </extra-message>
-
-    <!-- footer через директиву -->
-    <extra-message severity="danger" message="Message" caption="caption">
-      <ng-template extraMessageTemplate="footer">
-        <div class="flex gap-2">
-          <extra-button label="Действие" size="small"></extra-button>
-          <extra-button label="Отмена" variant="tertiary" size="small"></extra-button>
-        </div>
-      </ng-template>
-    </extra-message>
-
-    <!-- оба слота + закрытие -->
-    <extra-message severity="success" message="Message" caption="caption" [showClose]="true">
-      <div>Контент после caption</div>
-      <ng-template extraMessageTemplate="footer">
-        <extra-button label="Принять" size="small"></extra-button>
-      </ng-template>
-    </extra-message>
-  \`,
-})
-export class MessageSlotsComponent {}
-        `
+        transform: messageSourceTransform({
+          selector: 'app-message-slots',
+          className: 'MessageSlotsComponent',
+          withFooter: true
+        })
       }
     }
   }
