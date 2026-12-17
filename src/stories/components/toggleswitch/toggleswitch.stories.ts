@@ -1,46 +1,34 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
+import { ReactiveFormsModule } from '@angular/forms';
 import { fn } from 'storybook/test';
-import {
-  ExtraToggleSwitchComponent,
-  ExtraToggleSwitchChangeEvent
-} from '../../../lib/components/toggleswitch/toggleswitch.component';
-
-type ToggleSwitchArgs = Omit<Partial<ExtraToggleSwitchComponent>, 'onChange' | 'onFocus' | 'onBlur'> & {
-  disabled: boolean;
-  invalid: boolean;
-  value: boolean;
-  onChange: (event: ExtraToggleSwitchChangeEvent) => void;
-  onFocus: (event: Event) => void;
-  onBlur: (event: Event) => void;
-};
-
-const escapeAttribute = (value: unknown): string =>
-  String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;');
-
-const templateFor = (args: ToggleSwitchArgs): string => {
-  const parts = ['[formControl]="switchControl"'];
-  for (const name of ['label', 'caption', 'ariaLabel', 'ariaLabelledBy'] as const) {
-    if (args[name]) parts.push(name + '="' + escapeAttribute(args[name]) + '"');
-  }
-  if (args.labelPosition && args.labelPosition !== 'right') parts.push('labelPosition="' + args.labelPosition + '"');
-  // disabled и invalid живут в FormControl: invalid — геттер без сеттера, disabled — состояние CVA
-  for (const name of ['autofocus', 'readonly', 'required', 'loading'] as const) {
-    if (args[name]) parts.push('[' + name + ']="' + args[name] + '"');
-  }
-  if (args.tabindex != null) parts.push('[tabindex]="' + args.tabindex + '"');
-  parts.push('(onChange)="onChange($event)"', '(onFocus)="onFocus($event)"', '(onBlur)="onBlur($event)"');
-  return '<extra-toggleswitch\n  ' + parts.join('\n  ') + '\n></extra-toggleswitch>';
-};
+import { ExtraToggleSwitchComponent } from '../../../lib/components/toggleswitch/toggleswitch.component';
+import { Default, ToggleSwitchDefaultComponent } from './examples/toggleswitch-default.component';
+import { Checked } from './examples/toggleswitch-checked.component';
+import { Danger } from './examples/toggleswitch-danger.component';
+import { Disabled } from './examples/toggleswitch-disabled.component';
+import { LabelLeft } from './examples/toggleswitch-label-left.component';
+import { Loading } from './examples/toggleswitch-loading.component';
+import { Bare, ToggleSwitchBareComponent } from './examples/toggleswitch-bare.component';
+import { Positions, ToggleSwitchPositionsComponent } from './examples/toggleswitch-positions.component';
+import { States, ToggleSwitchStatesComponent } from './examples/toggleswitch-states.component';
+import { ToggleSwitchArgs } from './examples/toggleswitch-source';
 
 const meta: Meta<ToggleSwitchArgs> = {
   title: 'Components/Form/ToggleSwitch',
   component: ExtraToggleSwitchComponent,
   tags: ['autodocs', 'toggleswitch'],
-  decorators: [moduleMetadata({ imports: [ExtraToggleSwitchComponent, ReactiveFormsModule] })],
+  decorators: [
+    moduleMetadata({
+      imports: [
+        ExtraToggleSwitchComponent,
+        ReactiveFormsModule,
+        ToggleSwitchDefaultComponent,
+        ToggleSwitchBareComponent,
+        ToggleSwitchPositionsComponent,
+        ToggleSwitchStatesComponent
+      ]
+    })
+  ],
   parameters: {
     designTokens: { prefix: '--p-toggleswitch' },
     docs: {
@@ -52,24 +40,8 @@ import { ExtraToggleSwitchComponent } from '@cdek-it/angular-ui-kit/components/t
 \`\`\`
 
 Значение подключается через \`[(ngModel)]\` или \`[formControl]\` (ControlValueAccessor). Состояния disabled и invalid управляются через FormControl.`
-      },
-      source: {
-        language: 'html',
-        type: 'code',
-        transform: (_code: string, context: { args: ToggleSwitchArgs }) => templateFor(context.args)
       }
     }
-  },
-  render: (args) => {
-    // disabled и invalid — состояние FormControl, а не входы: invalid у компонента геттер без сеттера
-    const { disabled, invalid, ...inputs } = args;
-    return {
-      props: {
-        ...inputs,
-        switchControl: new FormControl({ value: args.value, disabled }, invalid ? [Validators.requiredTrue] : [])
-      },
-      template: templateFor(args)
-    };
   },
   argTypes: {
     label: { control: 'text', description: 'Текст названия рядом с переключателем' },
@@ -116,36 +88,5 @@ import { ExtraToggleSwitchComponent } from '@cdek-it/angular-ui-kit/components/t
   }
 };
 export default meta;
-type Story = StoryObj<ToggleSwitchArgs>;
 
-export const Default: Story = {
-  args: {},
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Интерактивный переключатель со всеми свойствами спецификации. Используйте Controls для изменения пропсов; disabled и invalid управляются через FormControl.'
-      }
-    }
-  }
-};
-
-export const Checked: Story = {
-  args: { value: true }
-};
-
-export const Danger: Story = {
-  args: { invalid: true, caption: 'Обязательное поле' }
-};
-
-export const Disabled: Story = {
-  args: { disabled: true }
-};
-
-export const LabelLeft: Story = {
-  args: { labelPosition: 'left', caption: 'Подпись слева от свитча' }
-};
-
-export const Loading: Story = {
-  args: { loading: true, caption: 'Загрузка…' }
-};
+export { Default, Checked, Danger, Disabled, LabelLeft, Loading, Bare, Positions, States };
