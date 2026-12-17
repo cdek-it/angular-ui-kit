@@ -1,50 +1,17 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
 import { ExtraSelectComponent } from '../../../lib/components/select/select.component';
+import { OPTIONS, SelectArgs } from './examples/select-source';
+import { Default, SelectDefaultComponent } from './examples/select-default.component';
+import { Error } from './examples/select-error.component';
+import { Readonly } from './examples/select-readonly.component';
+import { Fluid } from './examples/select-fluid.component';
+import { FloatLabel } from './examples/select-float-label.component';
 import { Filter, SelectFilterComponent } from './examples/select-filter.component';
 import { Grouped, SelectGroupedComponent } from './examples/select-grouped.component';
 import { Custom, SelectCustomComponent } from './examples/select-custom.component';
 import { SelectedItem, SelectSelectedItemComponent } from './examples/select-selected-item.component';
 import { Editable, SelectEditableComponent } from './examples/select-editable.component';
 import { Disabled } from './examples/select-disabled.component';
-
-/** Хост-обёртка сториса: фиксирует ширину поля шириной референса Figma (272px).
- *  encapsulation: None — стили должны действовать на PrimeNG-разметку внутри extra-select,
- *  обычный scoped-стиль сториса её не видит. */
-@Component({
-  selector: 'select-story-host',
-  standalone: true,
-  imports: [ExtraSelectComponent],
-  encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div class="select-story-fix"><ng-content></ng-content></div>`,
-  styles: `
-    .select-story-fix {
-      width: 272px;
-      max-width: 100%;
-    }
-
-    .select-story-fix .p-select {
-      width: 100%;
-    }
-  `
-})
-class SelectStoryHostComponent {}
-
-const OPTIONS = [
-  { name: 'Новосибирск', code: 'NSK' },
-  { name: 'Москва', code: 'MSK' },
-  { name: 'Санкт-Петербург', code: 'SPB' },
-  { name: 'Екатеринбург', code: 'EKB' },
-  { name: 'Казань', code: 'KZN' }
-];
-
-type SelectArgs = ExtraSelectComponent & {
-  disabled: boolean;
-  invalid: boolean;
-  value: { name: string; code: string } | null;
-};
 
 const meta: Meta<SelectArgs> = {
   title: 'Components/Form/Select',
@@ -53,9 +20,7 @@ const meta: Meta<SelectArgs> = {
   decorators: [
     moduleMetadata({
       imports: [
-        ExtraSelectComponent,
-        ReactiveFormsModule,
-        SelectStoryHostComponent,
+        SelectDefaultComponent,
         SelectFilterComponent,
         SelectGroupedComponent,
         SelectCustomComponent,
@@ -67,11 +32,6 @@ const meta: Meta<SelectArgs> = {
   parameters: {
     designTokens: { prefix: '--p-select' },
     docs: {
-      source: {
-        language: 'html',
-        type: 'dynamic',
-        transform: (_source: string, context: { args: RenderArgs }) => selectSource(context.args)
-      },
       description: {
         component: `Single-select — выпадающий список для выбора одного значения из набора опций.
 
@@ -438,143 +398,5 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
 };
 
 export default meta;
-type Story = StoryObj<SelectArgs>;
 
-/** `invalid` показывает визуальное состояние, а не результат правила: с Validators.required
- *  поле становится валидным сразу после выбора и переключатель перестаёт что-либо менять. */
-const alwaysInvalid = (): ValidationErrors => ({ invalid: true });
-
-// ── Один рендер компонента: все свойства настраиваются в Controls ────────────
-type RenderArgs = Partial<
-  Omit<SelectArgs, 'onChange' | 'onFilter' | 'onClear' | 'onShow' | 'onHide' | 'onFocus' | 'onBlur'>
->;
-
-const selectInputs = (args: RenderArgs): Record<string, unknown> => {
-  const inputs = Object.fromEntries(
-    Object.entries(args).filter(
-      ([key, value]) =>
-        !['disabled', 'invalid', 'options', 'value'].includes(key) &&
-        !!meta.argTypes?.[key as keyof SelectArgs]?.control &&
-        value !== undefined
-    )
-  );
-  if (args.group) inputs['optionGroupLabel'] = args.optionGroupLabel ?? 'name';
-  return inputs;
-};
-
-const selectSource = (args: RenderArgs): string => {
-  const defaults: Record<string, unknown> = {
-    ...meta.args,
-    label: '',
-    caption: '',
-    info: '',
-    placeholder: '',
-    optionLabel: undefined,
-    optionGroupLabel: undefined
-  };
-  const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const attributes = Object.entries(selectInputs(args))
-    .filter(([key, value]) => value !== defaults[key])
-    .map(([key, value]) =>
-      typeof value === 'string' ? `${key}="${escape(value)}"` : `[${key}]="${escape(JSON.stringify(value))}"`
-    );
-  return `<extra-select
-  [formControl]="control"
-  [options]="options"
-  ${attributes.join('\n  ')}
-></extra-select>`;
-};
-
-/** Свой контрол на каждую story: на странице Docs они рендерятся одновременно и с общим
- *  контролом делили бы значение и валидность. Внутри story контрол живёт между рендерами —
- *  Storybook вызывает render() на каждое изменение args, и пересоздание FormControl
- *  сбрасывало выбранное значение вместе с иконкой очистки и выбранным пунктом. */
-const createRenderSelect = () => {
-  const control = new FormControl<SelectArgs['value']>(null);
-  let appliedValue: SelectArgs['value'] | undefined;
-
-  return (args: RenderArgs) => {
-    const inputs = selectInputs(args);
-    const bindings = Object.keys(inputs).map((key) => `[${key}]="${key}"`);
-
-    // Значение из Controls применяем только при смене самого arg, иначе выбор пользователя теряется
-    if (args.value !== appliedValue) {
-      control.setValue(args.value ?? null);
-      appliedValue = args.value;
-    }
-    // disabled и invalid — не входы компонента: они задаются состоянием контрола
-    args.disabled ? control.disable() : control.enable();
-    control.setValidators(args.invalid ? [alwaysInvalid] : []);
-    control.updateValueAndValidity({ emitEvent: false });
-    args.invalid ? control.markAsTouched() : control.markAsUntouched();
-
-    const source = args.options ?? OPTIONS;
-    const children = args.optionGroupChildren ?? 'items';
-    const groupLabel = args.optionGroupLabel ?? 'name';
-    const options =
-      args.group && source.length > 0 && !source.every((option) => Array.isArray(option?.[children]))
-        ? [
-            { [groupLabel]: 'Группа 1', [children]: source.slice(0, 2) },
-            { [groupLabel]: 'Группа 2', [children]: source.slice(2) }
-          ]
-        : source;
-
-    const field = `<extra-select
-  [formControl]="control"
-  [options]="options"
-  ${bindings.join('\n  ')}
-></extra-select>`;
-    return {
-      props: { ...inputs, control, options },
-      template: args.fluid ? field : `<select-story-host>${field}</select-story-host>`
-    };
-  };
-};
-
-// ── Default ──────────────────────────────────────────────────────────────────
-export const Default: Story = {
-  name: 'Default',
-  render: createRenderSelect(),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов; disabled и invalid — не входы компонента и задаются состоянием FormControl.'
-      }
-    }
-  }
-};
-
-// ── Error / Disabled / Readonly / Fluid: пресеты Figma ───────────────────────
-export const Error: Story = {
-  name: 'Error',
-  args: { invalid: true },
-  render: createRenderSelect()
-};
-
-// Отключённое состояние — example-сторис с FormControl({ disabled: true })
-export { Disabled };
-
-export const Readonly: Story = {
-  name: 'Readonly',
-  args: { readonly: true, value: OPTIONS[0] },
-  render: createRenderSelect(),
-  parameters: { controls: { exclude: ['clearable'] } }
-};
-
-export const Fluid: Story = {
-  name: 'Fluid',
-  args: { fluid: true },
-  render: createRenderSelect()
-};
-
-// ── FloatLabel: плавающий лейбл внутри поля ──────────────────────────────────
-export const FloatLabel: Story = {
-  name: 'FloatLabel',
-  args: { floatLabel: true, label: 'FloatLabel' },
-  render: createRenderSelect(),
-  parameters: { controls: { exclude: ['size'] } }
-};
-
-// ── Комбинаторные истории ────────────────────────────────────────────────────
-export { Filter, Grouped, Custom, SelectedItem, Editable };
+export { Default, Error, Disabled, Readonly, Fluid, FloatLabel, Filter, Grouped, Custom, SelectedItem, Editable };
