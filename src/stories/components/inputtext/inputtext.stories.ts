@@ -1,13 +1,21 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ExtraInputTextComponent } from '../../../lib/components/inputtext/inputtext.component';
+import { InputTextArgs } from './examples/inputtext-source';
+import { Default, InputTextDefaultComponent } from './examples/inputtext-default.component';
+import { Properties } from './examples/inputtext-properties.component';
+import { Error } from './examples/inputtext-error.component';
+import { Disabled } from './examples/inputtext-disabled.component';
+import { Readonly } from './examples/inputtext-readonly.component';
+import { FloatLabel } from './examples/inputtext-float-label.component';
+import { Clearable } from './examples/inputtext-clearable.component';
+import { Fluid } from './examples/inputtext-fluid.component';
 import {
   InputTextReactiveFormsComponent,
   ReactiveForms as ReactiveFormsStory
 } from './examples/inputtext-reactive-forms.component';
 import { InputTextLabelsComponent, Labels, LabelLeft } from './examples/inputtext-labels.component';
 
-type InputTextArgs = ExtraInputTextComponent & { disabled: boolean; invalid: boolean; value: string };
+type Story = StoryObj<InputTextArgs>;
 
 const meta: Meta<InputTextArgs> = {
   title: 'Components/Form/InputText',
@@ -15,16 +23,11 @@ const meta: Meta<InputTextArgs> = {
   tags: ['autodocs', 'inputtext'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraInputTextComponent, ReactiveFormsModule, InputTextReactiveFormsComponent, InputTextLabelsComponent]
+      imports: [InputTextDefaultComponent, InputTextReactiveFormsComponent, InputTextLabelsComponent]
     })
   ],
   parameters: {
     docs: {
-      source: {
-        language: 'html',
-        transform: (_code: string, context: { args: Partial<Omit<InputTextArgs, 'onClear'>> }) =>
-          renderInputText(context.args).template
-      },
       description: {
         component: `Текстовое поле для ввода данных.
 
@@ -274,124 +277,8 @@ import { ExtraInputTextComponent } from '@cdek-it/angular-ui-kit';
 };
 
 export default meta;
-type Story = StoryObj<InputTextArgs>;
 
-// ── Один рендер компонента ───────────────────────────────────────────────────
-// Каждая сторис — пресет варианта Figma (comp-json/FORM/InputText/STORIES.md): в args задана
-// только её ось, остальное равно варианту Figma по умолчанию и меняется в Controls.
-const renderInputText = (args: Partial<Omit<InputTextArgs, 'onClear'>>) => {
-  const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const parts: string[] = [];
-
-  if (args.placeholder) parts.push(`placeholder="${escape(args.placeholder)}"`);
-  if (args.label) parts.push(`label="${escape(args.label)}"`);
-  if (args.labelPosition && args.labelPosition !== 'top') parts.push(`labelPosition="${escape(args.labelPosition)}"`);
-  if (args.floatLabel) parts.push(`[floatLabel]="true"`);
-  if (args.requiredMark) parts.push(`[requiredMark]="true"`);
-  if (args.clearable) parts.push(`[clearable]="true"`);
-  if (args.readonly) parts.push(`[readonly]="true"`);
-  if (args.caption) parts.push(`caption="${escape(args.caption)}"`);
-  if (args.captionSeverity && args.captionSeverity !== 'base')
-    parts.push(`captionSeverity="${escape(args.captionSeverity)}"`);
-  if (args.info) parts.push(`info="${escape(args.info)}"`);
-  if (args.size && args.size !== 'base') parts.push(`size="${escape(args.size)}"`);
-  if (args.fluid) parts.push(`[fluid]="true"`);
-  if (args.type && args.type !== 'text') parts.push(`type="${escape(args.type)}"`);
-  if (args.required) parts.push(`[required]="true"`);
-  if (args.name) parts.push(`name="${escape(args.name)}"`);
-  if (args.autocomplete) parts.push(`autocomplete="${escape(args.autocomplete)}"`);
-  if (args.maxLength != null) parts.push(`[maxLength]="${args.maxLength}"`);
-  if (args.ariaLabel) parts.push(`ariaLabel="${escape(args.ariaLabel)}"`);
-  if (args.ariaLabelledBy) parts.push(`ariaLabelledBy="${escape(args.ariaLabelledBy)}"`);
-  if (args.autofocus) parts.push(`[autofocus]="true"`);
-  if (args.tabindex != null) parts.push(`[tabindex]="${args.tabindex}"`);
-
-  const validators = args.invalid ? [Validators.required] : [];
-  const control = new FormControl(
-    { value: args.invalid ? '' : (args.value ?? ''), disabled: !!args.disabled },
-    validators
-  );
-  if (args.invalid) control.markAsTouched();
-
-  const template = `<extra-input-text [formControl]="control"\n  ${parts.join('\n  ')}\n></extra-input-text>`;
-
-  // В props уходит только control: Storybook присваивает «не-@Input» пропсы прямо на инстанс,
-  // а invalid у компонента — геттер из NgControl, и присваивание роняет сторис с TypeError.
-  return { props: { control }, template };
-};
-
-export const Default: Story = {
-  name: 'Default',
-  render: (args) => renderInputText(args),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Интерактивное поле со всеми свойствами спецификации. Используйте Controls для изменения пропсов; disabled и invalid управляются через FormControl.'
-      }
-    }
-  }
-};
-
-export const Properties: Story = {
-  name: 'Properties',
-  args: { type: 'password', size: 'large' },
-  render: (args) => renderInputText(args)
-};
-
-export const Error: Story = {
-  name: 'Error',
-  args: { invalid: true },
-  render: (args) => renderInputText(args)
-};
-
-export const Disabled: Story = {
-  name: 'Disabled',
-  args: { disabled: true },
-  render: (args) => renderInputText(args)
-};
-
-export const Readonly: Story = {
-  name: 'Readonly',
-  args: { readonly: true },
-  render: (args) => renderInputText(args)
-};
-
-export const FloatLabel: Story = {
-  name: 'FloatLabel',
-  args: { floatLabel: true, label: 'FloatLabel' },
-  render: (args) => renderInputText(args)
-};
-
-export const Clearable: Story = {
-  name: 'Clearable',
-  args: { clearable: true, value: 'InputText' },
-  render: (args) => renderInputText(args),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Поле с иконкой очистки (clearable). Иконка × доступна с клавиатуры (Enter / Space) и появляется только при наличии значения.'
-      }
-    }
-  }
-};
-
-export const Fluid: Story = {
-  name: 'Fluid',
-  args: { fluid: true },
-  render: (args) => renderInputText(args),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Растягивание на всю ширину контейнера (fluid). При `[fluid]="true"` поле занимает 100% ширины родителя вместо собственной ширины по умолчанию. Контейнер в примере — 600px и обведён пунктиром, чтобы было видно, что поле тянется ровно по его границам.'
-      }
-    }
-  }
-};
-
-export const ReactiveForms: Story = {
+const ReactiveForms: Story = {
   ...(ReactiveFormsStory as Story),
   parameters: {
     ...ReactiveFormsStory.parameters,
@@ -405,5 +292,4 @@ export const ReactiveForms: Story = {
   }
 };
 
-// ── Примеры: по одному виду на story ────────────────────────────────────────
-export { Labels, LabelLeft };
+export { Default, Properties, Error, Disabled, Readonly, FloatLabel, Clearable, Fluid, ReactiveForms, Labels, LabelLeft };
