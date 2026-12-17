@@ -5,7 +5,7 @@ import { TextareaArgs } from './textarea-source';
 export const FloatLabel: StoryObj<TextareaArgs> = {
   name: 'FloatLabel',
   argTypes: { clearable: { control: 'boolean', description: 'Показывает иконку очистки поверх float-лейбла' } },
-  args: { labelPosition: 'float', label: 'FloatLabel' },
+  args: { floatLabel: true, label: 'FloatLabel' },
   render: (args) => textareaRender(args),
   parameters: {
     docs: {

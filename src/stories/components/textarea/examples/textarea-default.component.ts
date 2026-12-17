@@ -10,6 +10,7 @@ const template = `
   [label]="label"
   [requiredMark]="requiredMark"
   [labelPosition]="labelPosition"
+  [floatLabel]="floatLabel"
   [caption]="caption"
   [captionSeverity]="captionSeverity"
   [info]="info"
@@ -38,6 +39,7 @@ const inputNames = [
   'label',
   'requiredMark',
   'labelPosition',
+  'floatLabel',
   'caption',
   'captionSeverity',
   'info',
@@ -74,7 +76,8 @@ const inputNames = [
 export class TextareaDefaultComponent implements OnChanges {
   @Input() label = '';
   @Input() requiredMark = false;
-  @Input() labelPosition: ExtraTextareaComponent['labelPosition'] = 'default';
+  @Input() labelPosition: ExtraTextareaComponent['labelPosition'] = 'top';
+  @Input() floatLabel = false;
   @Input() caption = '';
   @Input() captionSeverity: ExtraTextareaComponent['captionSeverity'] = 'base';
   @Input() info = '';
@@ -88,7 +91,7 @@ export class TextareaDefaultComponent implements OnChanges {
   @Input() rows = 3;
   @Input() cols: number | undefined;
   @Input() autofocus = false;
-  @Input() required = true;
+  @Input() required = false;
   @Input() name: string | undefined;
   @Input() autocomplete: string | undefined;
   @Input() maxLength: number | undefined;

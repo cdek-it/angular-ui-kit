@@ -8,7 +8,7 @@ export const Properties: StoryObj<TextareaArgs> = {
     placeholder: 'Введите текст...',
     label: 'Comment',
     requiredMark: true,
-    labelPosition: 'default',
+    labelPosition: 'top',
     caption: 'Caption',
     captionSeverity: 'base',
     info: 'Info',

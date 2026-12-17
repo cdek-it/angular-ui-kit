@@ -158,21 +158,19 @@ export const textareaCss = ({ dt }: { dt: (token: string) => string }): string =
 
 /* --- Float label (Figma: has-float-label=true) ---
    Лейбл 12/14 стоит в верхнем паддинге 10, текст начинается сразу под ним (10 + 14). */
-.p-floatlabel:has(> .p-textarea) > .p-textarea {
-}
 /* В покое лейбл остаётся «лейблом» и при заданном placeholder (Figma: has-placeholder=true);
    PrimeNG в этом случае поднимает его правилом :has(textarea[placeholder]), поэтому селектор усилен :not() */
-.p-floatlabel:has(> .p-textarea:not(:focus):not(.p-filled):not(:-webkit-autofill)) > label {
+.p-floatlabel:has(.p-textarea:not(:focus):not(.p-filled):not(:-webkit-autofill)) > label {
   top: ${dt('dimension.space.300')};
   margin-top: 0;
   font-size: ${dt('fonts.fontSize.200')};
   line-height: ${dt('fonts.lineHeight.400')};
 }
-.p-floatlabel:has(> .p-textarea:not(:focus)) > .p-textarea::placeholder {
+.p-floatlabel:has(.p-textarea:not(:focus)) .p-textarea::placeholder {
   color: transparent;
 }
-.p-floatlabel:has(> .p-textarea:focus) > label,
-.p-floatlabel:has(> .p-textarea.p-filled) > label {
+.p-floatlabel:has(.p-textarea:focus) > label,
+.p-floatlabel:has(.p-textarea.p-filled) > label {
   top: ${dt('dimension.space.300')};
   font-size: ${dt('floatlabel.root.active.fontSize')};
   line-height: ${dt('fonts.lineHeight.200')};

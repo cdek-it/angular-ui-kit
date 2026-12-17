@@ -33,10 +33,10 @@ export default {
       }
     },
     {
-      name: 'Properties: labelPosition=float',
+      name: 'Properties: floatLabel',
       story: 'components-form-textarea--properties',
       run: async ({ page, expect, url }) => {
-        await openTextarea(page, url, 'labelPosition:float');
+        await openTextarea(page, url, 'floatLabel:true');
         expect(await page.locator('.p-floatlabel').count(), 'floatlabel').toBe(1);
       }
     },

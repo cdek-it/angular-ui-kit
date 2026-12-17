@@ -67,14 +67,19 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
     },
     labelPosition: {
       control: 'select',
-      options: ['default', 'float', 'left'],
+      options: ['top', 'left'],
       if: { arg: 'floatLabel', truthy: false },
       description: 'Положение лейбла',
       table: {
         category: 'Свойства',
-        defaultValue: { summary: "'default'" },
-        type: { summary: "'default' | 'float' | 'left'" }
+        defaultValue: { summary: "'top'" },
+        type: { summary: "'top' | 'left'" }
       }
+    },
+    floatLabel: {
+      control: 'boolean',
+      description: 'Плавающий лейбл внутри поля',
+      table: { category: 'Свойства', defaultValue: { summary: 'false' }, type: { summary: 'boolean' } }
     },
     caption: {
       control: 'text',
@@ -284,7 +289,8 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
   },
   args: {
     label: 'Label',
-    labelPosition: 'default',
+    labelPosition: 'top',
+    floatLabel: false,
     caption: 'Caption',
     captionSeverity: 'base',
     info: 'Info',
@@ -296,7 +302,7 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
     autoResize: false,
     rows: 3,
     autofocus: false,
-    required: true,
+    required: false,
     name: undefined,
     autocomplete: undefined,
     maxLength: undefined,

@@ -2,6 +2,7 @@ export interface TextareaArgs {
   label?: string;
   requiredMark?: boolean;
   labelPosition?: string;
+  floatLabel?: boolean;
   caption?: string;
   captionSeverity?: string;
   info?: string;
@@ -46,9 +47,10 @@ function textareaAttributes(a: TextareaArgs): string[] {
 
   if (a.label) parts.push(`label="${escapeAttribute(a.label)}"`);
   if (a.requiredMark) parts.push('[requiredMark]="true"');
-  if (a.labelPosition && a.labelPosition !== 'default') {
+  if (a.labelPosition && a.labelPosition !== 'top') {
     parts.push(`labelPosition="${escapeAttribute(a.labelPosition)}"`);
   }
+  if (a.floatLabel) parts.push('[floatLabel]="true"');
   if (a.caption) parts.push(`caption="${escapeAttribute(a.caption)}"`);
   if (a.captionSeverity && a.captionSeverity !== 'base') {
     parts.push(`captionSeverity="${escapeAttribute(a.captionSeverity)}"`);
@@ -64,8 +66,7 @@ function textareaAttributes(a: TextareaArgs): string[] {
   if (a.rows && a.rows !== 3) parts.push(`[rows]="${a.rows}"`);
   if (a.cols) parts.push(`[cols]="${a.cols}"`);
   if (a.autofocus) parts.push('[autofocus]="true"');
-  // У компонента required по умолчанию true, поэтому отключение нужно выписывать явно.
-  parts.push(`[required]="${!!a.required}"`);
+  if (a.required) parts.push('[required]="true"');
   if (a.name) parts.push(`name="${escapeAttribute(a.name)}"`);
   if (a.autocomplete) parts.push(`autocomplete="${escapeAttribute(a.autocomplete)}"`);
   if (a.maxLength != null) parts.push(`[maxLength]="${a.maxLength}"`);

@@ -34,7 +34,7 @@ import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/toolti
 import { ExtraCaptionComponent, ExtraCaptionSeverity } from '@cdek-it/angular-ui-kit/components/caption';
 
 export type ExtraTextareaSize = 'small' | 'base' | 'large' | 'xlarge';
-export type ExtraTextareaLabelPosition = 'default' | 'float' | 'left';
+export type ExtraTextareaLabelPosition = 'top' | 'left';
 export type ExtraTextareaResizeEvent = Event | Record<string, unknown>;
 
 let nextInputId = 0;
@@ -71,11 +71,11 @@ let nextInputId = 0;
          (важно для p-inputgroup, где textarea обязана быть прямым flex-элементом). -->
     @if (label || caption) {
       <div class="extra-textarea" [class.extra-textarea--left]="labelPosition === 'left' && !floatLabel">
-        @if (label && labelPosition === 'left') {
+        @if (label && labelPosition === 'left' && !floatLabel) {
           <ng-container [ngTemplateOutlet]="labelTpl" />
         }
         <div class="extra-textarea-body">
-          @if (labelPosition === 'float') {
+          @if (floatLabel) {
             <p-floatlabel variant="in">
               <ng-container [ngTemplateOutlet]="fieldTpl" />
               @if (label) {
@@ -83,7 +83,7 @@ let nextInputId = 0;
               }
             </p-floatlabel>
           } @else {
-            @if (label && labelPosition === 'default') {
+            @if (label && labelPosition === 'top') {
               <ng-container [ngTemplateOutlet]="labelTpl" />
             }
             <ng-container [ngTemplateOutlet]="fieldTpl" />
@@ -205,7 +205,9 @@ export class ExtraTextareaComponent implements ControlValueAccessor, OnInit, OnC
   @Input() label = '';
   /** Показывает маркер «*» перед лейблом (визуальный, валидацию не включает). */
   @Input() requiredMark = false;
-  @Input() labelPosition: ExtraTextareaLabelPosition = 'default';
+  @Input() labelPosition: ExtraTextareaLabelPosition = 'top';
+  /** Плавающий лейбл внутри поля; имеет приоритет над labelPosition. */
+  @Input({ transform: booleanAttribute }) floatLabel = false;
   @Input() caption = '';
   @Input() captionSeverity: ExtraCaptionSeverity = 'base';
   @Input() info = '';
@@ -219,7 +221,7 @@ export class ExtraTextareaComponent implements ControlValueAccessor, OnInit, OnC
   @Input() cols?: number;
   @Input({ transform: booleanAttribute }) autofocus = false;
   /** Поле обязательно для заполнения; в Angular работает как NG_VALIDATORS-валидатор. */
-  @Input({ transform: booleanAttribute }) required = true;
+  @Input({ transform: booleanAttribute }) required = false;
   @Input() name: string | undefined = undefined;
   @Input() autocomplete: string | undefined = undefined;
   @Input() maxLength: number | undefined = undefined;
