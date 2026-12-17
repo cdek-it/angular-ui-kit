@@ -1,83 +1,41 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
+import { ReactiveFormsModule } from '@angular/forms';
 import { fn } from 'storybook/test';
 import {
   ExtraInputMaskComponent,
   ExtraInputMaskLabelPosition,
   ExtraInputMaskSize
 } from '../../../lib/components/inputmask/inputmask.component';
-import type { ExtraCaptionSeverity } from '../../../lib/components/caption/caption.component';
-
-type InputMaskArgs = Omit<
-  Partial<ExtraInputMaskComponent>,
-  'onComplete' | 'onInput' | 'onClear' | 'onFocus' | 'onBlur'
-> & {
-  disabled: boolean;
-  invalid: boolean;
-  value: string;
-  captionSeverity: ExtraCaptionSeverity;
-  onComplete: () => void;
-  onInput: (event: Event) => void;
-  onClear: () => void;
-  onFocus: (event: Event) => void;
-  onBlur: (event: Event) => void;
-};
-
-const escapeAttribute = (value: unknown): string =>
-  String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;');
-
-const templateFor = (args: InputMaskArgs): string => {
-  const parts = ['[formControl]="fieldControl"'];
-  for (const name of [
-    'mask',
-    'placeholder',
-    'label',
-    'caption',
-    'info',
-    'slotChar',
-    'characterPattern',
-    'name',
-    'ariaLabel',
-    'ariaLabelledBy'
-  ] as const) {
-    if (args[name] != null && args[name] !== '') parts.push(name + '="' + escapeAttribute(args[name]) + '"');
-  }
-  if (args.labelPosition && args.labelPosition !== 'top') parts.push('labelPosition="' + args.labelPosition + '"');
-  if (args.captionSeverity && args.captionSeverity !== 'base')
-    parts.push('captionSeverity="' + args.captionSeverity + '"');
-  if (args.size && args.size !== 'base') parts.push('size="' + args.size + '"');
-  for (const name of [
-    'floatLabel',
-    'clearable',
-    'unmask',
-    'readonly',
-    'fluid',
-    'required',
-    'autofocus',
-    'keepBuffer'
-  ] as const) {
-    if (args[name]) parts.push('[' + name + ']="' + args[name] + '"');
-  }
-  if (args.autoClear === false) parts.push('[autoClear]="false"');
-  if (args.tabindex != null) parts.push('[tabindex]="' + args.tabindex + '"');
-  parts.push(
-    '(onComplete)="onComplete()"',
-    '(onInput)="onInput($event)"',
-    '(onClear)="onClear()"',
-    '(onFocus)="onFocus($event)"',
-    '(onBlur)="onBlur($event)"'
-  );
-  return '<extra-input-mask\n  ' + parts.join('\n  ') + '\n></extra-input-mask>';
-};
+import { InputMaskArgs } from './examples/inputmask-source';
+import { Default, InputMaskDefaultComponent } from './examples/inputmask-default.component';
+import { Danger } from './examples/inputmask-danger.component';
+import { Disabled } from './examples/inputmask-disabled.component';
+import { Readonly } from './examples/inputmask-readonly.component';
+import { FloatLabel } from './examples/inputmask-float-label.component';
+import { Clearable } from './examples/inputmask-clearable.component';
+import { Fluid } from './examples/inputmask-fluid.component';
+import { Labels, InputMaskLabelsComponent } from './examples/inputmask-labels.component';
+import { ReactiveForms, InputMaskReactiveFormsComponent } from './examples/inputmask-reactive-forms.component';
+import { Sizes, InputMaskSizesComponent } from './examples/inputmask-sizes.component';
+import { States, InputMaskStatesComponent } from './examples/inputmask-states.component';
 
 const meta: Meta<InputMaskArgs> = {
   title: 'Components/Form/InputMask',
   component: ExtraInputMaskComponent,
   tags: ['autodocs', 'inputmask'],
-  decorators: [moduleMetadata({ imports: [ExtraInputMaskComponent, ReactiveFormsModule] })],
+  decorators: [
+    moduleMetadata({
+      imports: [
+        ExtraInputMaskComponent,
+        ReactiveFormsModule,
+        InputMaskDefaultComponent,
+        InputMaskLabelsComponent,
+        InputMaskReactiveFormsComponent,
+        InputMaskSizesComponent,
+        InputMaskStatesComponent
+      ]
+    })
+  ],
   parameters: {
     designTokens: { prefix: '--p-inputtext' },
     docs: {
@@ -89,29 +47,9 @@ import { ExtraInputMaskComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`
 
 Значение подключается через \`[(ngModel)]\` или \`[formControl]\` (ControlValueAccessor). Состояния disabled и invalid управляются через FormControl.`
-      },
-      source: {
-        language: 'html',
-        type: 'code',
-        transform: (_code: string, context: { args: InputMaskArgs }) => templateFor(context.args)
       }
     }
   },
-  render: (args) => ({
-    // disabled и invalid — состояние FormControl, а не входы компонента
-    props: {
-      fieldControl: new FormControl(
-        { value: args.value, disabled: args.disabled },
-        args.invalid ? [Validators.required] : []
-      ),
-      onComplete: args.onComplete,
-      onInput: args.onInput,
-      onClear: args.onClear,
-      onFocus: args.onFocus,
-      onBlur: args.onBlur
-    },
-    template: templateFor(args)
-  }),
   argTypes: {
     mask: { control: 'text', description: 'Маска ввода (9 — цифра, a — буква, * — цифра или буква)' },
     slotChar: { control: 'text', description: 'Символ-заполнитель маски' },
@@ -195,57 +133,5 @@ import { ExtraInputMaskComponent } from '@cdek-it/angular-ui-kit';
   }
 };
 export default meta;
-type Story = StoryObj<InputMaskArgs>;
 
-export const Default: Story = {
-  args: {},
-  parameters: {
-    controls: { exclude: ['characterPattern', 'keepBuffer', 'autocomplete'] },
-    docs: {
-      description: {
-        story:
-          'Интерактивное поле со всеми свойствами спецификации. Используйте Controls для изменения пропсов; disabled и invalid управляются через FormControl.'
-      }
-    }
-  }
-};
-
-export const Danger: Story = {
-  args: { invalid: true, value: '', caption: 'Поле обязательно', captionSeverity: 'danger' }
-};
-
-export const Disabled: Story = {
-  args: { disabled: true }
-};
-
-export const Readonly: Story = {
-  args: { readonly: true }
-};
-
-export const FloatLabel: Story = {
-  args: { floatLabel: true, label: 'FloatLabel', placeholder: '' }
-};
-
-export const Clearable: Story = {
-  args: { clearable: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Поле с иконкой очистки (clearable). Иконка × появляется только при заполненном значении; по клику значение сбрасывается и срабатывает `(onClear)`.'
-      }
-    }
-  }
-};
-
-export const Fluid: Story = {
-  args: { fluid: true },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Растягивание на всю ширину контейнера (fluid). При `[fluid]="true"` поле занимает 100% ширины родителя вместо собственной ширины по умолчанию. Контейнер в примере — 600px и обведён пунктиром, чтобы было видно, что поле тянется ровно по его границам.'
-      }
-    }
-  }
-};
+export { Default, Danger, Disabled, Readonly, FloatLabel, Clearable, Fluid, Labels, ReactiveForms, Sizes, States };
