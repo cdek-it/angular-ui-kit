@@ -105,7 +105,7 @@ export class InputMaskDefaultComponent implements OnChanges {
   @Input() clearable = false;
   @Input() fluid = false;
   @Input() readonly = false;
-  @Input() required = true;
+  @Input() required = false;
   @Input() name: string | undefined;
   @Input() ariaLabel: string | undefined;
   @Input() ariaLabelledBy: string | undefined;

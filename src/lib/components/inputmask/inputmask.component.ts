@@ -168,7 +168,7 @@ export class ExtraInputMaskComponent implements ControlValueAccessor, OnInit, On
   @Input({ transform: booleanAttribute }) keepBuffer = false;
   @Input() autocomplete = '';
   /** Поле обязательно для заполнения; в Angular работает как NG_VALIDATORS-валидатор. */
-  @Input({ transform: booleanAttribute }) required = true;
+  @Input({ transform: booleanAttribute }) required = false;
   @Input() name: string | undefined = undefined;
   @Input() ariaLabel: string | undefined = undefined;
   @Input() ariaLabelledBy: string | undefined = undefined;

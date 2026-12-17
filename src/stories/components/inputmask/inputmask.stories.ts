@@ -116,7 +116,7 @@ import { ExtraInputMaskComponent } from '@cdek-it/angular-ui-kit';
     fluid: false,
     readonly: false,
     autocomplete: 'off',
-    required: true,
+    required: false,
     name: undefined,
     ariaLabel: undefined,
     ariaLabelledBy: undefined,
