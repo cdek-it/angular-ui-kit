@@ -30,7 +30,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
   gap: ${dt('dimension.space.100')};
 }
 
-/* Обёртки поля (clearable → p-iconfield, label-position="float" → p-floatlabel) собственной
+/* Обёртки поля (clearable → p-iconfield, floatLabel → p-floatlabel) собственной
    ширины не имеют, поэтому при align-items: flex-start схлопываются по содержимому и
    [fluid]="true" внутри них перестаёт работать. Ширину задаём явно: align-self: stretch
    не помогает — у .p-iconfield ширина не auto. */
