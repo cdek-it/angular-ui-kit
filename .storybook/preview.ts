@@ -1,6 +1,7 @@
 import { applicationConfig, Preview } from '@storybook/angular';
 import { setCompodocJson } from '@storybook/addon-docs/angular';
 import { withThemeByClassName } from '@storybook/addon-themes';
+import { emitTransformCode, useEffect } from 'storybook/preview-api';
 import docJson from '../documentation.json';
 import { providePrimeNG } from 'primeng/config';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -49,6 +50,16 @@ const preview: Preview = {
         })
       ]
     }),
+    // @storybook/angular не публикует snippet при смене Controls, поэтому Source с docs.source.transform
+    // не обновляется. Публикуем сами: transform вызывается только при непустом source.
+    (storyFn, context) => {
+      useEffect(() => {
+        if (context.parameters?.['docs']?.source?.transform) {
+          void emitTransformCode('-', context);
+        }
+      }, [context['unmappedArgs']]);
+      return storyFn();
+    },
     withThemeByClassName({
       themes: {
         light: '',
