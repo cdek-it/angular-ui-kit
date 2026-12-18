@@ -31,7 +31,6 @@ const meta: Meta<InputNumberArgs> = {
       description: {
         component: `Числовое поле ввода с поддержкой форматирования, валюты, кнопок увеличения/уменьшения и встроенных label/caption/info.
 
-
 \`\`\`typescript
 import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
 \`\`\``

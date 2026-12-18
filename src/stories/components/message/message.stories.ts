@@ -30,7 +30,6 @@ const meta: Meta<MessageArgs> = {
       description: {
         component: `Сообщение-уведомление.
 
-
 \`\`\`typescript
 import { ExtraMessageComponent } from '@cdek-it/angular-ui-kit';
 \`\`\``

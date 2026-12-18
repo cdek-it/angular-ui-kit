@@ -86,7 +86,6 @@ const meta: Meta<SelectArgs> = {
       description: {
         component: `Single-select — выпадающий список для выбора одного значения из набора опций.
 
-
 \`\`\`typescript
 import { ExtraSelectComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`

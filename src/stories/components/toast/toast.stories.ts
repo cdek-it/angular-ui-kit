@@ -30,7 +30,6 @@ const meta: Meta<ExtraToastComponent> = {
       description: {
         component: `Всплывающее уведомление поверх интерфейса — overlay-вариант \`ExtraMessage\`.
 
-
 \`\`\`typescript
 import { ExtraToastComponent, ExtraToastService } from '@cdek-it/angular-ui-kit';
 \`\`\`

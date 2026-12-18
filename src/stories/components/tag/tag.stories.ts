@@ -21,7 +21,6 @@ const meta: Meta<TagArgs> = {
       description: {
         component: `Маркер для элементов интерфейса.
 
-
 \`\`\`typescript
 import { ExtraTagComponent } from '@cdek-it/angular-ui-kit';
 \`\`\``
