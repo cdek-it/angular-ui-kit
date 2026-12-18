@@ -17,13 +17,12 @@ export const inputmaskCss = ({ dt }: { dt: (token: string) => string }): string 
 }
 
 /* Лейбл слева выравниваем по высоте поля, а не по центру всего body с caption */
-.extra-inputmask--left > .extra-inputmask-required { color: ${dt('color.fg.status.danger.default')}; }
-.p-inputmask .p-inputtext::placeholder {
-  color: ${dt('color.fg.muted')};
+.extra-inputmask--left > .extra-inputmask-label {
+  padding-block: calc(${dt('inputtext.root.paddingY')} + ${dt('inputtext.extend.borderWidth')});
 }
 
-.extra-inputmask-label {
-  padding-block: calc(${dt('inputtext.root.paddingY')} + ${dt('inputtext.extend.borderWidth')});
+.p-inputmask .p-inputtext::placeholder {
+  color: ${dt('color.fg.muted')};
 }
 
 .extra-inputmask-body {
@@ -61,15 +60,25 @@ export const inputmaskCss = ({ dt }: { dt: (token: string) => string }): string 
   cursor: help;
 }
 
+/* ─── Маркер обязательности ─── */
+.extra-inputmask-required {
+  color: ${dt('color.fg.status.danger.default')};
+}
+
 /* ─── FloatLabel: повторяем правила InputText для вложенного p-inputmask ───
    В InputText поле лежит прямым потомком .p-floatlabel, у InputMask — внутри <p-inputmask>,
    поэтому глобальные правила inputtext с :has(> .p-inputtext) сюда не попадают. */
 .p-floatlabel:has(> .p-inputmask) > .p-inputmask .p-inputtext {
   height: ${dt('inputtext.extend.extXlg.height')};
   border-radius: ${dt('dimension.borderRadius.400')};
+  /* как у InputText: контент центрируется в min-height, поэтому текст на 2px выше paddingTop */
+  padding-top: calc(${dt('floatlabel.in.input.paddingTop')} - ${dt('dimension.space.50')});
 }
 .p-floatlabel:has(> .p-inputmask .p-inputtext:not(:focus):not(.p-filled)) > label {
   top: 50%;
+  /* PrimeUIX центрирует лейбл через translateY(-50%), а сброс делает только :has(input[placeholder]);
+     без placeholder сдвиг удваивается с margin-top и лейбл уезжает вверх на половину высоты */
+  transform: none;
   margin-top: calc(${dt('fonts.lineHeight.400')} / -2);
   font-size: ${dt('fonts.fontSize.200')};
   line-height: ${dt('fonts.lineHeight.400')};
@@ -85,6 +94,7 @@ export const inputmaskCss = ({ dt }: { dt: (token: string) => string }): string 
 
 .p-floatlabel:has(> .p-inputmask .p-inputtext:focus) > label,
 .p-floatlabel:has(> .p-inputmask .p-inputtext.p-filled) > label {
+  top: calc(${dt('floatlabel.in.active.top')} - ${dt('dimension.space.50')});
   font-size: ${dt('floatlabel.root.active.fontSize')};
   line-height: ${dt('fonts.lineHeight.150')};
 }
