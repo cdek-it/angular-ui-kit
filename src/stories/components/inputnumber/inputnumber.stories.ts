@@ -13,7 +13,7 @@ import { Readonly } from './examples/inputnumber-readonly.component';
 import { LabelLeft } from './examples/inputnumber-label-left.component';
 import { WithoutLabel } from './examples/inputnumber-without-label.component';
 import { Fluid } from './examples/inputnumber-fluid.component';
-import { Labels, InputNumberLabelsComponent } from './examples/inputnumber-labels.component';
+import { Labels } from './examples/inputnumber-labels.component';
 const INPUTS = [
   'placeholder',
   'label',
@@ -59,7 +59,7 @@ const meta: Meta<NumberArgs> = {
   tags: ['autodocs', 'inputnumber'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraInputNumberComponent, ReactiveFormsModule, InputNumberDefaultComponent, InputNumberLabelsComponent]
+      imports: [ExtraInputNumberComponent, ReactiveFormsModule, InputNumberDefaultComponent]
     })
   ],
   parameters: {
