@@ -1,23 +1,34 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
+import { ReactiveFormsModule } from '@angular/forms';
 import { ExtraTextareaComponent } from '../../../lib/components/textarea/textarea.component';
+import { Default, TextareaDefaultComponent } from './examples/textarea-default.component';
+import { Error } from './examples/textarea-invalid.component';
 import { Disabled } from './examples/textarea-disabled.component';
 import { Readonly } from './examples/textarea-readonly.component';
-import { Invalid } from './examples/textarea-invalid.component';
-import { AutoResize, TextareaAutoResizeComponent } from './examples/textarea-autoresize.component';
-import { Sizes } from './examples/textarea-sizes.component';
-import { FloatLabelStory } from './examples/textarea-float-label.component';
+import { Properties } from './examples/textarea-properties.component';
+import { Required } from './examples/textarea-required.component';
+import { Clearable } from './examples/textarea-clearable.component';
+import { Fluid } from './examples/textarea-fluid.component';
+import { FloatLabel } from './examples/textarea-float-label.component';
+import { AutoResize } from './examples/textarea-autoresize.component';
 import { Labels, TextareaLabelsComponent } from './examples/textarea-labels.component';
+import { Sizes, TextareaSizesComponent } from './examples/textarea-sizes.component';
 
-type TextareaArgs = ExtraTextareaComponent & { disabled: boolean; invalid: boolean };
+type TextareaArgs = ExtraTextareaComponent & { disabled: boolean; invalid: boolean; value: string };
 
 const meta: Meta<TextareaArgs> = {
   title: 'Components/Form/Textarea',
   component: ExtraTextareaComponent,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'textarea'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraTextareaComponent, ReactiveFormsModule, TextareaAutoResizeComponent, TextareaLabelsComponent]
+      imports: [
+        ExtraTextareaComponent,
+        ReactiveFormsModule,
+        TextareaDefaultComponent,
+        TextareaLabelsComponent,
+        TextareaSizesComponent
+      ]
     })
   ],
   parameters: {
@@ -25,7 +36,6 @@ const meta: Meta<TextareaArgs> = {
     docs: {
       description: {
         component: `Многострочное текстовое поле для ввода данных.
-
 
 \`\`\`typescript
 import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
@@ -46,9 +56,19 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'string' }
       }
     },
+    requiredMark: {
+      control: 'boolean',
+      description: 'Маркер «*» перед лейблом (только визуальный)',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
     labelPosition: {
       control: 'select',
       options: ['top', 'left'],
+      if: { arg: 'floatLabel', truthy: false },
       description: 'Положение лейбла',
       table: {
         category: 'Свойства',
@@ -58,12 +78,8 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
     },
     floatLabel: {
       control: 'boolean',
-      description: 'Лейбл-плейсхолдер, всплывающий над полем при фокусе/значении',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
+      description: 'Плавающий лейбл внутри поля',
+      table: { category: 'Свойства', defaultValue: { summary: 'false' }, type: { summary: 'boolean' } }
     },
     caption: {
       control: 'text',
@@ -72,6 +88,16 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
         category: 'Свойства',
         defaultValue: { summary: "''" },
         type: { summary: 'string' }
+      }
+    },
+    captionSeverity: {
+      control: 'select',
+      options: ['base', 'success', 'warning', 'danger', 'info'],
+      description: 'Вариант подписи (цвет и иконка), Figma `_<Caption>` variant',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: "'base'" },
+        type: { summary: "'base' | 'success' | 'warning' | 'danger' | 'info'" }
       }
     },
     info: {
@@ -104,6 +130,7 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
     },
     clearable: {
       control: 'boolean',
+      if: { arg: 'readonly', truthy: false },
       description: 'Показывает иконку очистки при наличии значения',
       table: {
         category: 'Свойства',
@@ -156,6 +183,41 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'number' }
       }
     },
+    required: {
+      control: 'boolean',
+      description: 'Пустое поле делает FormControl невалидным',
+      table: { category: 'Свойства', defaultValue: { summary: 'false' }, type: { summary: 'boolean' } }
+    },
+    name: {
+      control: 'text',
+      description: 'Имя поля для браузерного автозаполнения',
+      table: { category: 'Свойства', type: { summary: 'string' } }
+    },
+    autocomplete: {
+      control: 'text',
+      description: 'Значение нативного атрибута autocomplete',
+      table: { category: 'Свойства', type: { summary: 'string' } }
+    },
+    maxLength: {
+      control: { type: 'number', min: 0, step: 1 },
+      description: 'Максимальное количество символов',
+      table: { category: 'Свойства', type: { summary: 'number' } }
+    },
+    ariaLabel: {
+      control: 'text',
+      description: 'Метка для программ экранного доступа',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    ariaLabelledBy: {
+      control: 'text',
+      description: 'ID внешнего элемента-метки',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    tabindex: {
+      control: { type: 'number', step: 1 },
+      description: 'Порядок перехода по Tab',
+      table: { category: 'Дополнительно', type: { summary: 'number' } }
+    },
     autofocus: {
       control: 'boolean',
       description: 'Автофокус при монтировании компонента',
@@ -193,6 +255,15 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'boolean' }
       }
     },
+    value: {
+      control: 'text',
+      description: 'Значение FormControl',
+      table: {
+        category: 'Состояния',
+        defaultValue: { summary: "''" },
+        type: { summary: 'string' }
+      }
+    },
     // Hidden computed props
     modelValue: { table: { disable: true } },
     primeSize: { table: { disable: true } },
@@ -217,12 +288,13 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
     }
   },
   args: {
-    label: 'Комментарий',
+    label: 'Label',
     labelPosition: 'top',
     floatLabel: false,
-    caption: '',
-    info: '',
-    placeholder: 'Введите текст...',
+    caption: 'Caption',
+    captionSeverity: 'base',
+    info: 'Info',
+    placeholder: 'Placeholder',
     size: 'base',
     clearable: false,
     resizable: true,
@@ -230,56 +302,34 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
     autoResize: false,
     rows: 3,
     autofocus: false,
+    required: false,
+    name: undefined,
+    autocomplete: undefined,
+    maxLength: undefined,
+    ariaLabel: undefined,
+    ariaLabelledBy: undefined,
+    tabindex: undefined,
     disabled: false,
     invalid: false,
-    readonly: false
+    requiredMark: true,
+    readonly: false,
+    value: ''
   }
 };
 
 export default meta;
-type Story = StoryObj<TextareaArgs>;
 
-// ── Default (интерактивная) ────────────────────────────────────────────────
-export const Default: Story = {
-  name: 'Default',
-  render: (args) => {
-    const parts: string[] = [];
-
-    if (args.label) parts.push(`label="${args.label}"`);
-    if (args.labelPosition && args.labelPosition !== 'top') parts.push(`labelPosition="${args.labelPosition}"`);
-    if (args.floatLabel) parts.push(`[floatLabel]="true"`);
-    if (args.caption) parts.push(`caption="${args.caption}"`);
-    if (args.info) parts.push(`info="${args.info}"`);
-    if (args.placeholder) parts.push(`placeholder="${args.placeholder}"`);
-    if (args.size && args.size !== 'base') parts.push(`size="${args.size}"`);
-    if (args.clearable) parts.push(`[clearable]="true"`);
-    if (!args.resizable) parts.push(`[resizable]="false"`);
-    if (args.readonly) parts.push(`[readonly]="true"`);
-    if (args.fluid) parts.push(`[fluid]="true"`);
-    if (args.autoResize) parts.push(`[autoResize]="true"`);
-    if (args.rows && args.rows !== 3) parts.push(`[rows]="${args.rows}"`);
-    if (args.cols) parts.push(`[cols]="${args.cols}"`);
-    if (args.autofocus) parts.push(`[autofocus]="true"`);
-
-    const validators = args.invalid ? [Validators.required] : [];
-    const control = new FormControl({ value: '', disabled: args.disabled }, validators);
-
-    const template = `<extra-textarea [formControl]="control"\n  ${parts.join('\n  ')}\n></extra-textarea>`;
-
-    // invalid и disabled живут во FormControl: у компонента invalid — геттер без сеттера,
-    // и Storybook на попытке его присвоить роняет ошибку в консоль
-    const { invalid, disabled, ...rest } = args;
-
-    return { props: { ...rest, control }, template };
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Интерактивное поле со всеми свойствами спецификации. Используйте Controls для изменения пропсов; disabled и invalid управляются через FormControl.'
-      }
-    }
-  }
+export {
+  Default,
+  Error,
+  Disabled,
+  Readonly,
+  Properties,
+  Required,
+  Clearable,
+  Fluid,
+  FloatLabel,
+  AutoResize,
+  Labels,
+  Sizes
 };
-
-// ── Комбинаторные истории ──────────────────────────────────────────────────
-export { Labels, Disabled, Readonly, Invalid, AutoResize, Sizes, FloatLabelStory as FloatLabel };
