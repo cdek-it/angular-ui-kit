@@ -1,33 +1,26 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
 import { ExtraMultiSelectComponent } from '../../../lib/components/multiselect/multiselect.component';
-import { MultiSelectLabelsComponent, Labels } from './examples/multiselect-labels.component';
-import { MultiSelectGroupedComponent, Grouped } from './examples/multiselect-grouped.component';
-import { MultiSelectChipsComponent, Chips } from './examples/multiselect-chips.component';
+import { MultiSelectArgs, OPTIONS } from './examples/multiselect-source';
+import { Default, MultiSelectDefaultComponent } from './examples/multiselect-default.component';
+import { Readonly } from './examples/multiselect-readonly.component';
+import { Fluid } from './examples/multiselect-fluid.component';
+import { FloatLabel } from './examples/multiselect-float-label.component';
+import { Grouped, MultiSelectGroupedComponent } from './examples/multiselect-grouped.component';
+import { Labels, MultiSelectLabelsComponent } from './examples/multiselect-labels.component';
+import { Chips, MultiSelectChipsComponent } from './examples/multiselect-chips.component';
 import { Disabled } from './examples/multiselect-disabled.component';
 import { Invalid } from './examples/multiselect-invalid.component';
-
-const CITIES = [
-  { name: 'Новосибирск', code: 'NSK' },
-  { name: 'Москва', code: 'MSK' },
-  { name: 'Санкт-Петербург', code: 'SPB' },
-  { name: 'Екатеринбург', code: 'EKB' },
-  { name: 'Казань', code: 'KZN' }
-];
-
-type MultiSelectArgs = ExtraMultiSelectComponent & { disabled: boolean; invalid: boolean };
 
 const meta: Meta<MultiSelectArgs> = {
   title: 'Components/Form/MultiSelect',
   component: ExtraMultiSelectComponent,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'multiselect'],
   decorators: [
     moduleMetadata({
       imports: [
-        ExtraMultiSelectComponent,
-        ReactiveFormsModule,
-        MultiSelectLabelsComponent,
+        MultiSelectDefaultComponent,
         MultiSelectGroupedComponent,
+        MultiSelectLabelsComponent,
         MultiSelectChipsComponent
       ]
     })
@@ -45,16 +38,7 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
     }
   },
   argTypes: {
-    // ── Свойства ─────────────────────────────────────────────
-    placeholder: {
-      control: 'text',
-      description: 'Текст подсказки при пустом поле',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: "''" },
-        type: { summary: 'string' }
-      }
-    },
+    // ── Свойства (docs/components-api/multiselect.md) ─────────────────────
     label: {
       control: 'text',
       description: 'Текст названия поля',
@@ -67,6 +51,7 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
     labelPosition: {
       control: 'select',
       options: ['top', 'left'],
+      if: { arg: 'floatLabel', truthy: false },
       description: 'Положение лейбла',
       table: {
         category: 'Свойства',
@@ -94,6 +79,7 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
     },
     chipClearable: {
       control: 'boolean',
+      if: { arg: 'showChips', truthy: true },
       description: 'Отображение иконки удаления chip (при showChips)',
       table: {
         category: 'Свойства',
@@ -103,6 +89,7 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
     },
     clearable: {
       control: 'boolean',
+      if: { arg: 'readonly', truthy: false },
       description: 'Отображение иконки для очистки всего поля',
       table: {
         category: 'Свойства',
@@ -128,6 +115,15 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'boolean' }
       }
     },
+    filterPlaceholder: {
+      control: 'text',
+      if: { arg: 'showFilter', truthy: true },
+      description: 'Подсказка в строке поиска (при showFilter)',
+      table: {
+        category: 'Свойства',
+        type: { summary: 'string' }
+      }
+    },
     caption: {
       control: 'text',
       description: 'Текст пояснения под полем',
@@ -137,9 +133,29 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'string' }
       }
     },
+    captionSeverity: {
+      control: 'select',
+      options: ['base', 'success', 'warning', 'danger', 'info'],
+      description: 'Вариант подписи (цвет и иконка), Figma `_<Caption>` variant',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: "'base'" },
+        type: { summary: "'base' | 'success' | 'warning' | 'danger' | 'info'" }
+      }
+    },
     info: {
       control: 'text',
       description: 'Текст с доп. информацией (показывается в тултипе иконки ti-info-circle)',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: "''" },
+        type: { summary: 'string' }
+      }
+    },
+    placeholder: {
+      control: 'text',
+      if: { arg: 'floatLabel', truthy: false },
+      description: 'Текст подсказки при пустом поле',
       table: {
         category: 'Свойства',
         defaultValue: { summary: "''" },
@@ -183,53 +199,151 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'boolean' }
       }
     },
-    // Hidden props (заданы через рендер Default, не выносятся в Controls)
-    options: { table: { disable: true } },
-    optionLabel: { table: { disable: true } },
-    optionValue: { table: { disable: true } },
-    optionDisabled: { table: { disable: true } },
-    optionGroupLabel: { table: { disable: true } },
-    optionGroupChildren: { table: { disable: true } },
-    group: { table: { disable: true } },
-    chipIcon: { table: { disable: true } },
-    filterPlaceholder: { table: { disable: true } },
-    appendTo: { table: { disable: true } },
-    emptyMessage: { table: { disable: true } },
-    emptyFilterMessage: { table: { disable: true } },
-    // ── Состояния (управляются через FormControl) ─────────────
-    disabled: {
+    required: {
       control: 'boolean',
-      description: 'Отключает взаимодействие — управляется через FormControl',
+      description: 'Поле обязательно для заполнения (NG_VALIDATORS)',
       table: {
-        category: 'Состояния',
+        category: 'Свойства',
         defaultValue: { summary: 'false' },
         type: { summary: 'boolean' }
       }
     },
-    invalid: {
+    group: {
       control: 'boolean',
-      description: 'Невалидное состояние — вычисляется из NgControl (Validators)',
+      description: 'Группировка опций (options с группами)',
       table: {
-        category: 'Состояния',
+        category: 'Данные',
         defaultValue: { summary: 'false' },
         type: { summary: 'boolean' }
       }
     },
-    // Hidden computed/internal members
-    modelValue: { table: { disable: true } },
-    multiselectClasses: { table: { disable: true } },
+    // ── Данные ─────────────────────────────────────────────────────────────
+    options: {
+      control: 'object',
+      description: 'Массив опций или групп',
+      table: {
+        category: 'Данные',
+        type: { summary: 'ExtraMultiSelectOption[] | ExtraMultiSelectGroup[]' }
+      }
+    },
+    optionLabel: {
+      control: 'text',
+      description: 'Поле опции с текстом',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: 'undefined' },
+        type: { summary: 'string' }
+      }
+    },
+    optionValue: {
+      control: 'text',
+      description: 'Поле опции со значением',
+      table: {
+        category: 'Данные',
+        type: { summary: 'string' }
+      }
+    },
+    optionDisabled: {
+      control: 'text',
+      description: 'Поле опции с признаком disabled',
+      table: {
+        category: 'Данные',
+        type: { summary: 'string' }
+      }
+    },
+    optionGroupLabel: {
+      control: 'text',
+      description: 'Поле группы с заголовком',
+      table: {
+        category: 'Данные',
+        type: { summary: 'string' }
+      }
+    },
+    optionGroupChildren: {
+      control: 'text',
+      description: 'Поле группы со списком опций',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: "'items'" },
+        type: { summary: 'string' }
+      }
+    },
+    // ── Дополнительно ──────────────────────────────────────────────────────
+    ariaLabel: {
+      control: 'text',
+      description: 'Метка для программ экранного доступа',
+      table: {
+        category: 'Дополнительно',
+        type: { summary: 'string' }
+      }
+    },
+    ariaLabelledBy: {
+      control: 'text',
+      description: 'ID внешнего элемента-метки',
+      table: {
+        category: 'Дополнительно',
+        type: { summary: 'string' }
+      }
+    },
+    autofocus: {
+      control: 'boolean',
+      description: 'Автофокус при монтировании поля',
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    tabindex: {
+      control: { type: 'number', step: 1 },
+      description: 'Порядок перехода по Tab',
+      table: {
+        category: 'Дополнительно',
+        type: { summary: 'number' }
+      }
+    },
+    appendTo: {
+      control: 'text',
+      description: "Куда рендерить панель ('body' или CSS-селектор)",
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: "'body'" },
+        type: { summary: 'string' }
+      }
+    },
+    emptyMessage: {
+      control: 'text',
+      description: 'Текст пустого списка',
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: "'Нет данных'" },
+        type: { summary: 'string' }
+      }
+    },
+    emptyFilterMessage: {
+      control: 'text',
+      description: 'Текст при пустом результате фильтра',
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: "'Результаты не найдены'" },
+        type: { summary: 'string' }
+      }
+    },
+    // ── Внутренние (не контролируются) ─────────────────────────────────────
+    chipIcon: {
+      control: 'text',
+      if: { arg: 'showChips', truthy: true },
+      description: 'Иконка chip (переопределяется шаблоном)',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
     primeSize: { table: { disable: true } },
+    multiselectClasses: { table: { disable: true } },
     inputId: { table: { disable: true } },
-    writeValue: { table: { disable: true } },
-    registerOnChange: { table: { disable: true } },
-    registerOnTouched: { table: { disable: true } },
-    setDisabledState: { table: { disable: true } },
-    handleChange: { table: { disable: true } },
-    handleClear: { table: { disable: true } },
-    handleRemove: { table: { disable: true } },
-    handleFocus: { table: { disable: true } },
-    handleBlur: { table: { disable: true } },
-    // ── События ────────────────────────────────────────────────
+    invalid: { control: 'boolean', description: 'Невалидное состояние — вычисляется из NgControl (Validators)' },
+    disabled: { control: 'boolean', description: 'Отключает взаимодействие — управляется через FormControl' },
+    modelValue: { table: { disable: true } },
+    // ── Состояния (управляются через FormControl) ──────────────────────────
+    // ── События ────────────────────────────────────────────────────────────
     onChange: {
       control: false,
       description: 'Срабатывает при изменении выбора',
@@ -272,8 +386,7 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
     }
   },
   args: {
-    placeholder: 'Выберите города',
-    label: '',
+    label: 'Label',
     labelPosition: 'top',
     floatLabel: false,
     showChips: false,
@@ -281,58 +394,37 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
     clearable: false,
     showCheckbox: true,
     showFilter: false,
-    caption: '',
-    info: '',
+    filterPlaceholder: undefined,
+    caption: 'Caption',
+    captionSeverity: 'base',
+    info: 'Info',
+    placeholder: 'Placeholder',
     size: 'base',
     readonly: false,
     loading: false,
     fluid: false,
+    required: false,
+    group: false,
+    options: OPTIONS,
+    optionLabel: 'name',
+    optionValue: undefined,
+    optionDisabled: undefined,
+    optionGroupLabel: undefined,
+    optionGroupChildren: 'items',
+    ariaLabel: undefined,
+    ariaLabelledBy: undefined,
+    autofocus: false,
+    tabindex: undefined,
+    appendTo: 'body',
+    emptyMessage: 'Нет данных',
+    emptyFilterMessage: 'Результаты не найдены',
+    chipIcon: undefined,
     disabled: false,
-    invalid: false
+    invalid: false,
+    value: []
   }
 };
 
 export default meta;
-type Story = StoryObj<MultiSelectArgs>;
 
-// ── Default ──────────────────────────────────────────────────────────────────
-export const Default: Story = {
-  name: 'Default',
-  render: (args) => {
-    const parts: string[] = [];
-
-    if (args.label) parts.push(`label="${args.label}"`);
-    if (args.labelPosition && args.labelPosition !== 'top') parts.push(`labelPosition="${args.labelPosition}"`);
-    if (args.floatLabel) parts.push(`[floatLabel]="true"`);
-    if (args.showChips) parts.push(`[showChips]="true"`);
-    if (!args.chipClearable) parts.push(`[chipClearable]="false"`);
-    if (args.clearable) parts.push(`[clearable]="true"`);
-    if (!args.showCheckbox) parts.push(`[showCheckbox]="false"`);
-    if (args.showFilter) parts.push(`[showFilter]="true"`);
-    if (args.caption) parts.push(`caption="${args.caption}"`);
-    if (args.info) parts.push(`info="${args.info}"`);
-    if (args.placeholder) parts.push(`placeholder="${args.placeholder}"`);
-    if (args.size && args.size !== 'base') parts.push(`size="${args.size}"`);
-    if (args.readonly) parts.push(`[readonly]="true"`);
-    if (args.loading) parts.push(`[loading]="true"`);
-    if (args.fluid) parts.push(`[fluid]="true"`);
-
-    const validators = args.invalid ? [Validators.required] : [];
-    const control = new FormControl<any[] | null>({ value: null, disabled: args.disabled }, validators);
-    if (args.invalid) control.markAsTouched();
-
-    const template = `<extra-multi-select\n  [formControl]="control"\n  [options]="options"\n  optionLabel="name"\n  ${parts.join('\n  ')}\n></extra-multi-select>`;
-
-    return { props: { ...args, control, options: CITIES }, template };
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.'
-      }
-    }
-  }
-};
-
-// ── Re-exports from example components ────────────────────────────────────
-export { Labels, Grouped, Chips, Disabled, Invalid };
+export { Default, Readonly, Fluid, FloatLabel, Grouped, Labels, Chips, Disabled, Invalid };
