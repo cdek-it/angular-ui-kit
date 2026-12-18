@@ -1,54 +1,20 @@
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { StoryObj } from '@storybook/angular';
-import { ExtraInputNumberComponent } from '../../../../lib/components/inputnumber/inputnumber.component';
+import { InputNumberArgs, inputNumberSource, renderInputNumber } from '../inputnumber-story';
 
-type Story = StoryObj<ExtraInputNumberComponent>;
-
-export const Disabled: Story = {
+export const Disabled: StoryObj<InputNumberArgs> = {
   name: 'Disabled',
-  render: () => {
-    const control = new FormControl<number | null>({ value: 42, disabled: true });
-    return {
-      props: { control },
-      template: `
-        <extra-input-number
-          [showButtons]="true"
-          buttonLayout="horizontal"
-          [formControl]="control"
-        ></extra-input-number>
-      `,
-    };
+  render: (args) => renderInputNumber(args, 42),
+  args: {
+    showButtons: true,
+    buttonLayout: 'horizontal',
+    disabled: true
   },
-  decorators: [
-    (story: any) => ({
-      ...story(),
-      moduleMetadata: {
-        imports: [ExtraInputNumberComponent, ReactiveFormsModule],
-      },
-    }),
-  ],
   parameters: {
-    controls: { disable: true },
     docs: {
       description: {
-        story: 'Отключённое состояние — поле и кнопки недоступны для взаимодействия.',
+        story: 'Отключённое состояние — поле и кнопки недоступны для взаимодействия.'
       },
-      source: {
-        language: 'ts',
-        code: `
-import { Component } from '@angular/core';
-import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  standalone: true,
-  imports: [ExtraInputNumberComponent, ReactiveFormsModule],
-  template: \`<extra-input-number [showButtons]="true" buttonLayout="horizontal" [formControl]="control"></extra-input-number>\`,
-})
-export class DisabledExample {
-  control = new FormControl<number | null>({ value: 42, disabled: true });
-}
-        `,
-      },
-    },
-  },
+      source: inputNumberSource
+    }
+  }
 };
