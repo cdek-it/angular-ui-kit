@@ -5,9 +5,9 @@ export const menuCss = ({ dt }: { dt: (token: string) => string }): string => `
 
   .p-menu .p-menu-item-content .p-menu-item-link .p-menu-item-label {
     font-family: ${dt('fonts.fontFamily.base')};
-    font-size: ${dt('fonts.fontSize.200')};
+    font-size: ${dt('fonts.fontSize.300')};
     font-weight: ${dt('fonts.fontWeight.regular')};
-    line-height: ${dt('fonts.lineHeight.none')};
+    line-height: ${dt('fonts.lineHeight.300')};
   }
 
   .p-menu .p-menu-item-content .p-menu-item-icon {
@@ -28,11 +28,11 @@ export const menuCss = ({ dt }: { dt: (token: string) => string }): string => `
   }
 
   /* Наведение на светлой поверхности — обычный пункт. */
-  .p-menu .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) .p-menu-item-content:hover,
-  .p-menu .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) .p-menu-item-content:hover .p-menu-item-link,
-  .p-menu .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) .p-menu-item-content:hover .p-menu-item-label,
-  .p-menu .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) .p-menu-item-content:hover .p-menu-item-icon {
-    background: ${dt('color.bg.neutral.weak.hover')};
+  .p-menu .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) .p-menu-item-content:hover:not(:active),
+  .p-menu .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) .p-menu-item-content:hover:not(:active) .p-menu-item-link,
+  .p-menu .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) .p-menu-item-content:hover:not(:active) .p-menu-item-label,
+  .p-menu .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) .p-menu-item-content:hover:not(:active) .p-menu-item-icon {
+    background: ${dt('menu.item.focusBackground')};
     color: ${dt('color.fg.default')};
   }
 
@@ -54,39 +54,37 @@ export const menuCss = ({ dt }: { dt: (token: string) => string }): string => `
     color: ${dt('menu.extend.extItem.icon.activeColor')};
   }
 
-  /*
-   * Наведение на тёмной поверхности — выбранный или сфокусированный пункт. Ступень hover берётся
-   * у той же поверхности, на которой пункт стоит: светлый weak.hover вернул бы ему вид обычного.
-   * Текст не трогаем — он уже инверсный по правилам выше.
-   */
+  /* Hover выбранного пункта совпадает с обычным hover по Figma. */
   .p-menu .p-menu-item:not(.p-disabled).p-menuitem-checked > .p-menu-item-content:hover,
   .p-menu .p-menu-item:not(.p-disabled).p-focus > .p-menu-item-content:hover {
-    background: ${dt('color.bg.neutral.strong.hover')};
+    background: ${dt('menu.item.focusBackground')};
   }
+
 
   /*
-   * Нажатие. Меняется только фон — на ступень «active» той же поверхности, на которой пункт
-   * уже стоит: невыбранный остаётся светлым, выбранный тёмным. Текст и иконка не трогаются,
-   * иначе на невыбранном пункте они вспыхивали бы белым под тёмной подложкой.
+   * Нажатие. Один фон для обычного и выбранного пункта — pressedBackground из Figma.
    * .p-menu-list в цепочке поднимает специфичность выше правил наведения и выбора.
-   * transition-duration: 0s гасит переход только на вдавливании: оттенок появляется мгновенно,
-   * а на отпускании правило перестаёт совпадать и фон уходит по общему transition компонента.
+   * transition-duration: 0s гасит переход только на вдавливании.
    */
-  .p-menu .p-menu-list .p-menu-item:not(.p-disabled):not(.p-menuitem-checked):not(.p-focus) > .p-menu-item-content:active {
-    background: ${dt('color.bg.neutral.weak.active')};
+  .p-menu .p-menu-list .p-menu-item:not(.p-disabled) > .p-menu-item-content:active {
+    background: ${dt('menu.extend.extItem.pressedBackground')};
     transition-duration: 0s;
   }
 
-  .p-menu .p-menu-list .p-menu-item:not(.p-disabled).p-menuitem-checked > .p-menu-item-content:active,
-  .p-menu .p-menu-list .p-menu-item:not(.p-disabled).p-focus > .p-menu-item-content:active {
-    background: ${dt('color.bg.neutral.strong.active')};
-    transition-duration: 0s;
+  .p-menu .p-menu-separator {
+    margin-block: ${dt('dimension.space.100')};
   }
 
   .p-menu .p-menu-submenu-label {
-    text-transform: uppercase;
-    font-family: ${dt('fonts.fontFamily.heading')};
+    font-family: ${dt('fonts.fontFamily.base')};
     font-size: ${dt('fonts.fontSize.100')};
-    line-height: ${dt('fonts.lineHeight.none')};
+    font-weight: ${dt('fonts.fontWeight.regular')};
+    line-height: ${dt('fonts.lineHeight.150')};
+    text-transform: none;
   }
+
+/* ─── Нажатие пункта: pressedBackground из Figma ItemBase ─── */
+.p-menu-item:not(.p-disabled) > .p-menu-item-content > .p-menu-item-link:active {
+  background: ${dt('menu.extend.extItem.pressedBackground')};
+}
 `;
