@@ -1,6 +1,7 @@
 import {
   booleanAttribute,
   Component,
+  ElementRef,
   EventEmitter,
   forwardRef,
   inject,
@@ -9,7 +10,8 @@ import {
   OnChanges,
   OnInit,
   Output,
-  SimpleChanges
+  SimpleChanges,
+  ViewChild
 } from '@angular/core';
 import {
   AbstractControl,
@@ -30,7 +32,7 @@ import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/toolti
 import { ExtraCaptionComponent, ExtraCaptionSeverity } from '@cdek-it/angular-ui-kit/components/caption';
 
 export type ExtraInputTextSize = 'small' | 'base' | 'large' | 'xlarge';
-export type ExtraInputTextLabelPosition = 'default' | 'float' | 'left';
+export type ExtraInputTextLabelPosition = 'top' | 'left';
 export type ExtraInputTextType = 'text' | 'password';
 
 let nextInputId = 0;
@@ -65,12 +67,12 @@ let nextInputId = 0;
     <!-- Без label/caption поле не оборачиваем — сохраняем прежнюю DOM-структуру
          (важно для p-inputgroup, где input обязан быть прямым flex-элементом). -->
     @if (label || caption) {
-      <div class="extra-inputtext" [class.extra-inputtext--left]="labelPosition === 'left'">
-        @if (label && labelPosition === 'left') {
+      <div class="extra-inputtext" [class.extra-inputtext--left]="labelPosition === 'left' && !floatLabel">
+        @if (label && labelPosition === 'left' && !floatLabel) {
           <ng-container [ngTemplateOutlet]="labelTpl" />
         }
         <div class="extra-inputtext-body">
-          @if (labelPosition === 'float') {
+          @if (floatLabel) {
             <p-floatlabel variant="in">
               <ng-container [ngTemplateOutlet]="fieldTpl" />
               @if (label) {
@@ -78,7 +80,7 @@ let nextInputId = 0;
               }
             </p-floatlabel>
           } @else {
-            @if (label && labelPosition === 'default') {
+            @if (label && labelPosition === 'top') {
               <ng-container [ngTemplateOutlet]="labelTpl" />
             }
             <ng-container [ngTemplateOutlet]="fieldTpl" />
@@ -94,11 +96,11 @@ let nextInputId = 0;
 
     <ng-template #labelTpl>
       <label class="extra-inputtext-label" [for]="inputId">
-        @if (requiredMark) {
+        @if (required || requiredMark) {
           <span class="extra-inputtext-required" aria-hidden="true">*</span>
         }
         {{ label }}
-        @if (info && labelPosition !== 'float') {
+        @if (info) {
           <i class="extra-inputtext-label-icon ti ti-info-circle" [extra-tooltip]="info"></i>
         }
       </label>
@@ -109,6 +111,7 @@ let nextInputId = 0;
         <p-iconfield>
           <input
             pInputText
+            #inputRef
             [id]="inputId"
             [ngClass]="sizeClass"
             [pSize]="primeSize!"
@@ -124,27 +127,30 @@ let nextInputId = 0;
             [attr.maxlength]="maxLength ?? null"
             [attr.aria-label]="ariaLabel || null"
             [attr.aria-labelledby]="ariaLabelledBy || null"
+            [attr.aria-invalid]="invalid ? 'true' : null"
             [attr.tabindex]="tabindex ?? null"
             [attr.required]="required || null"
+            [attr.aria-required]="required ? 'true' : null"
             [value]="modelValue"
             (input)="onInput($event)"
             (blur)="onTouched()"
           />
-          <p-inputicon
-            class="ti ti-x"
-            role="button"
-            aria-label="Очистить поле"
-            tabindex="0"
-            [style.visibility]="modelValue && !readonly && !disabled ? 'visible' : 'hidden'"
-            [style.pointerEvents]="modelValue && !readonly && !disabled ? 'auto' : 'none'"
-            (click)="clearValue()"
-            (keydown.enter)="clearValue()"
-            (keydown.space)="$event.preventDefault(); clearValue()"
-          ></p-inputicon>
+          @if (modelValue && !readonly && !disabled) {
+            <p-inputicon
+              class="ti ti-x"
+              role="button"
+              aria-label="Очистить поле"
+              tabindex="0"
+              (click)="clearValue()"
+              (keydown.enter)="clearValue()"
+              (keydown.space)="$event.preventDefault(); clearValue()"
+            ></p-inputicon>
+          }
         </p-iconfield>
       } @else {
         <input
           pInputText
+          #inputRef
           [id]="inputId"
           [ngClass]="sizeClass"
           [pSize]="primeSize!"
@@ -160,6 +166,7 @@ let nextInputId = 0;
           [attr.maxlength]="maxLength ?? null"
           [attr.aria-label]="ariaLabel || null"
           [attr.aria-labelledby]="ariaLabelledBy || null"
+          [attr.aria-invalid]="invalid ? 'true' : null"
           [attr.tabindex]="tabindex ?? null"
           [attr.required]="required || null"
           [value]="modelValue"
@@ -172,6 +179,7 @@ let nextInputId = 0;
 })
 export class ExtraInputTextComponent implements ControlValueAccessor, OnInit, OnChanges, Validator {
   private readonly _injector = inject(Injector);
+  @ViewChild('inputRef') private inputRef?: ElementRef<HTMLInputElement>;
   private _ngControl: NgControl | null = null;
 
   ngOnInit(): void {
@@ -182,7 +190,9 @@ export class ExtraInputTextComponent implements ControlValueAccessor, OnInit, On
   @Input() label = '';
   /** Показывает маркер «*» перед лейблом (визуальный, валидацию не включает). */
   @Input() requiredMark = false;
-  @Input() labelPosition: ExtraInputTextLabelPosition = 'default';
+  @Input() labelPosition: ExtraInputTextLabelPosition = 'top';
+  /** Плавающий лейбл внутри поля (PrimeNG `p-floatlabel`); перекрывает `labelPosition`. */
+  @Input({ transform: booleanAttribute }) floatLabel = false;
   @Input({ transform: booleanAttribute }) clearable = false;
   @Input({ transform: booleanAttribute }) readonly = false;
   @Input() caption = '';
@@ -208,7 +218,7 @@ export class ExtraInputTextComponent implements ControlValueAccessor, OnInit, On
   disabled = false;
 
   get invalid(): boolean {
-    return this._ngControl?.invalid ?? false;
+    return !!(this._ngControl?.invalid && this._ngControl?.touched);
   }
 
   @Output() onClear = new EventEmitter<void>();
@@ -255,6 +265,7 @@ export class ExtraInputTextComponent implements ControlValueAccessor, OnInit, On
     this.modelValue = '';
     this._onChange('');
     this.onClear.emit();
+    this.inputRef?.nativeElement.focus();
   }
 
   writeValue(value: string): void {

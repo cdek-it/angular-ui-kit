@@ -17,7 +17,7 @@ updated: '2026-06-22'
 
 `ExtraInputTextComponent` — атомарное однострочное поле для ввода короткого свободного текста (имя, email, строка поиска). Реализует `ControlValueAccessor` и работает с `[(ngModel)]` и `[formControl]` «из коробки».
 
-Компонент соответствует Figma-компоненту `<InputText>` (nodeId `15:13444`, fileKey `Khh7arsuXss3ncqy1Dz3OZ`, библиотека «UI Kit (DS) v2.0»). Лейбл, плавающий лейбл и подпись (caption) компонент рисует сам (`label` / `labelPosition` / `caption` / `info`); без них рендерится голое поле без обёртки.
+Компонент соответствует Figma-компоненту `<InputText>` (nodeId `15:13444`, fileKey `Khh7arsuXss3ncqy1Dz3OZ`, библиотека «UI Kit (DS) v2.0»). Лейбл, плавающий лейбл и подпись (caption) компонент рисует сам (`label` / `labelPosition` / `floatLabel` / `caption` / `info`); без них рендерится голое поле без обёртки.
 
 ## Props mapping
 
@@ -25,7 +25,8 @@ updated: '2026-06-22'
 | ------------------------------- | -------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `placeholder`                   | `string`                                                 | `''`         | Подсказка при пустом поле — соответствует Figma-свойству `text-placeholder` / `has-placeholder`                                                               |
 | `label`                         | `string`                                                 | `''`         | Текст лейбла; при пустых `label`/`caption` поле рендерится без обёртки                                                                                        |
-| `labelPosition`                 | `'default' \| 'float' \| 'left'`                         | `'default'`  | Положение лейбла: сверху, внутри поля (`float`, Figma `has-float-label=true`) или слева                                                                       |
+| `labelPosition`                 | `'top' \| 'left'`                                        | `'top'`      | Положение лейбла относительно поля; игнорируется при `floatLabel=true`                                                                                        |
+| `floatLabel`                    | `boolean`                                                | `false`      | Плавающий лейбл внутри поля (PrimeNG `p-floatlabel` variant="in"); перекрывает `labelPosition` — соответствует Figma-свойству `has-float-label`             |
 | `caption`                       | `string`                                                 | `''`         | Подпись под полем                                                                                                                                             |
 | `captionSeverity`               | `'base' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'base'`     | Вариант подписи (цвет и иконка), Figma `_<Caption>` variant                                                                                                   |
 | `requiredMark`                  | `boolean`                                                | `false`      | Маркер «\*» перед лейблом (Figma `is-required`), валидацию не включает                                                                                        |
