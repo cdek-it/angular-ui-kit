@@ -12,38 +12,15 @@ const CITIES = [
 ];
 
 const template = `
-<div class="flex flex-col gap-6">
-  <extra-multi-select
-    [formControl]="control"
-    [options]="cities"
-    optionLabel="name"
-    label="Лейбл сверху"
-    placeholder="Выберите города"
-    info="Дополнительная информация в тултипе"
-    caption="Пояснение под полем"
-  ></extra-multi-select>
-  <extra-multi-select
-    [formControl]="control"
-    [options]="cities"
-    optionLabel="name"
-    [floatLabel]="true"
-    label="Плавающий лейбл"
-  ></extra-multi-select>
-  <extra-multi-select
-    [formControl]="control"
-    [options]="cities"
-    optionLabel="name"
-    labelPosition="left"
-    label="Лейбл слева"
-    placeholder="Выберите города"
-  ></extra-multi-select>
-  <extra-multi-select
-    [formControl]="control"
-    [options]="cities"
-    optionLabel="name"
-    placeholder="Без label и caption"
-  ></extra-multi-select>
-</div>
+<extra-multi-select
+  [formControl]="control"
+  [options]="cities"
+  optionLabel="name"
+  label="Город"
+  placeholder="Выберите города"
+  info="Дополнительная информация в тултипе"
+  caption="Пояснение под полем"
+></extra-multi-select>
 `;
 
 @Component({
@@ -77,7 +54,6 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
 
 @Component({
-  selector: 'app-multiselect-labels',
   standalone: true,
   imports: [ExtraMultiSelectComponent, ReactiveFormsModule],
   template: \`
@@ -85,31 +61,14 @@ import { ExtraMultiSelectComponent } from '@cdek-it/angular-ui-kit';
       [formControl]="control"
       [options]="cities"
       optionLabel="name"
-      label="Лейбл сверху"
+      label="Город"
       placeholder="Выберите города"
       info="Дополнительная информация в тултипе"
       caption="Пояснение под полем"
     ></extra-multi-select>
-
-    <extra-multi-select
-      [formControl]="control"
-      [options]="cities"
-      optionLabel="name"
-      [floatLabel]="true"
-      label="Плавающий лейбл"
-    ></extra-multi-select>
-
-    <extra-multi-select
-      [formControl]="control"
-      [options]="cities"
-      optionLabel="name"
-      labelPosition="left"
-      label="Лейбл слева"
-      placeholder="Выберите города"
-    ></extra-multi-select>
   \`,
 })
-export class MultiSelectLabelsComponent {
+export class MultiSelectLabelsExample {
   control = new FormControl<any[] | null>(null);
   cities = [
     { name: 'Новосибирск', code: 'NSK' },
