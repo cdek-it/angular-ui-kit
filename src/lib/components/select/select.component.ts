@@ -123,7 +123,10 @@ export class ExtraSelectOptionGroupDirective {}
     }
 
     <ng-template #labelTpl>
-      <label class="extra-select-label" [for]="inputId">
+      <label class="extra-select-label" [id]="inputId + '-label'" [for]="inputId">
+        @if (required) {
+          <span class="extra-select-required" aria-hidden="true">*</span>
+        }
         {{ label }}
         @if (info) {
           <i class="extra-select-label-icon ti ti-info-circle" [extra-tooltip]="info"></i>
@@ -145,11 +148,12 @@ export class ExtraSelectOptionGroupDirective {}
         [group]="group"
         [placeholder]="floatLabel ? '' : placeholder"
         [filter]="showFilter"
+        [resetFilterOnHide]="true"
         [showClear]="clearable"
         [editable]="editable"
         [readonly]="readonly"
         [ariaLabel]="ariaLabel"
-        [ariaLabelledBy]="ariaLabelledBy"
+        [ariaLabelledBy]="ariaLabelledBy || (label ? inputId + '-label' : null)"
         [autofocus]="autofocus"
         [tabindex]="tabindex ?? 0"
         [loading]="loading"
@@ -159,13 +163,14 @@ export class ExtraSelectOptionGroupDirective {}
         [fluid]="fluid"
         [checkmark]="showCheckmark"
         [panelStyle]="panelStyle"
+        [pt]="selectPt"
         [emptyMessage]="emptyMessage"
         [emptyFilterMessage]="emptyFilterMessage"
         (onChange)="onSelectChange($event)"
         (onClear)="onClear.emit()"
         (onFilter)="onFilterHandler($event)"
-        (onShow)="onShow.emit()"
-        (onHide)="onHide.emit()"
+        (onShow)="overlayOpen = true; onShow.emit()"
+        (onHide)="overlayOpen = false; onHide.emit()"
         (onFocus)="onFocus.emit($event)"
         (onBlur)="handleBlur($event)"
       >
@@ -263,6 +268,7 @@ export class ExtraSelectComponent implements ControlValueAccessor, OnInit, OnCha
 
   disabled = false;
   modelValue: any = null;
+  overlayOpen = false;
 
   @Output() onChange = new EventEmitter<ExtraSelectChangeEvent>();
   @Output() onClear = new EventEmitter<void>();
@@ -272,8 +278,22 @@ export class ExtraSelectComponent implements ControlValueAccessor, OnInit, OnCha
   @Output() onFocus = new EventEmitter<Event>();
   @Output() onBlur = new EventEmitter<Event>();
 
+  /** aria для label-элемента и role заголовков групп. */
+  get selectPt(): Record<string, unknown> {
+    const label: Record<string, unknown> = {
+      'aria-invalid': this.invalid ? 'true' : null,
+      'aria-required': this.required ? 'true' : null
+    };
+    if (this.editable) {
+      label['role'] = 'combobox';
+      label['aria-haspopup'] = 'listbox';
+      label['aria-expanded'] = this.overlayOpen ? 'true' : 'false';
+    }
+    return { label, optionGroup: { role: 'presentation' } };
+  }
+
   get invalid(): boolean {
-    return !!(this._ngControl?.invalid && this._ngControl?.touched);
+    return !this.overlayOpen && !!(this._ngControl?.invalid && this._ngControl?.touched);
   }
 
   get primeSize(): 'small' | 'large' | undefined {
