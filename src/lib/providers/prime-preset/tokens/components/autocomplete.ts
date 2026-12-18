@@ -14,7 +14,7 @@ export const autocompleteCss = ({ dt }: { dt: (token: string) => string }): stri
   .p-autocomplete .p-autocomplete-input {
     width: 100%;
     padding: ${dt('autocomplete.root.paddingY')} ${dt('autocomplete.root.paddingX')};
-    line-height: ${dt('fonts.lineHeight.250')};
+    line-height: ${dt('fonts.lineHeight.400')};
   }
 
   /* Монолитный вид: убираем стыкующиеся границы инпута и dropdown-кнопки.
@@ -53,7 +53,7 @@ export const autocompleteCss = ({ dt }: { dt: (token: string) => string }): stri
 
   /* ─── Multiple: чипсы ─── */
   .p-autocomplete .p-autocomplete-input-multiple {
-    line-height: ${dt('fonts.lineHeight.250')};
+    line-height: ${dt('fonts.lineHeight.400')};
     padding: ${dt('autocomplete.root.paddingY')} ${dt('autocomplete.root.paddingX')};
   }
 
