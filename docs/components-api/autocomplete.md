@@ -19,6 +19,7 @@
 | `showCheckbox`        | отображать чекбокс у option                                                   | `boolean`                                                        | `false`      |
 | `clearable`           | отображение иконки для очистки поля                                           | `boolean`                                                        | `false`      |
 | `caption`             | текст пояснения под полем                                                     | `string`                                                         | `''`         |
+| `captionSeverity`     | вариант extra-caption: цвет и иконка пояснения                                | `ExtraCaptionSeverity`                                           | `'base'`     |
 | `info`                | текст с доп. информацией (показывается в тултипе иконки ti-info-circle)       | `string`                                                         | `''`         |
 | `size`                | размер поля                                                                   | `small \| base \| large \| xlarge`                               | `base`       |
 | `fluid`               | растягивает поле на всю ширину контейнера                                     | `boolean`                                                        | `false`      |
@@ -35,7 +36,7 @@
 | `scrollHeight`        | максимальная высота выпадающей панели                                         | `string`                                                         | `'200px'`    |
 | `emptyMessage`        | сообщение при пустом списке подсказок                                         | `string`                                                         | —            |
 | `readonly`            | только для чтения                                                             | `boolean`                                                        | `false`      |
-| `required`            | поле обязательно для заполнения                                               | `boolean`                                                        | `false`      |
+| `required`            | поле обязательно для заполнения                                               | `boolean`                                                        | `false`     |
 | `unique`              | запрещает повторный выбор одной опции (при `multiple=true`)                   | `boolean`                                                        | `false`      |
 | `dataKey`             | наименование поля-идентификатора опции для сравнения значений                 | `string`                                                         | —            |
 | `ariaLabel`           | метка для программ экранного доступа                                          | `string`                                                         | —            |
