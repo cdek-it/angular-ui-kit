@@ -1,6 +1,6 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Checkbox } from 'primeng/checkbox';
 import { ExtraThemesConfig, provideExtraThemes } from '../../providers/theme-preset';
 import { ExtraCheckboxComponent } from './checkbox.component';
@@ -44,7 +44,7 @@ interface CheckboxState {
 
 const configure = (themeConfig?: ExtraThemesConfig): void => {
   TestBed.configureTestingModule({
-    imports: [CheckboxHost, CustomIconCheckbox],
+    imports: [CheckboxHost, CustomIconCheckbox, NgModelHost, ReactiveHost],
     providers: [provideZonelessChangeDetection(), provideExtraThemes(themeConfig)]
   });
 };
@@ -85,6 +85,19 @@ describe('ExtraCheckboxComponent: иконка в боксе', () => {
     const icon = await renderIcon({ indeterminate: true });
     expect(getComputedStyle(icon).clipPath).toBe('inset(45.833% 16.667% round 16px)');
     expect(getComputedStyle(icon.querySelector('path')!).visibility).toBe('hidden');
+  });
+
+  it('indeterminate: минус цвета color.fg.inverse.default — белый на тёмном боксе в светлой теме', async () => {
+    expect((await iconStyle({ indeterminate: true })).backgroundColor).toBe('rgb(255, 255, 255)');
+  });
+
+  it('disabled indeterminate: сохраняет отключённую заливку и минус', async () => {
+    const box = await renderBox({ indeterminate: true, disabled: true });
+    const icon = box.querySelector<SVGSVGElement>('svg.p-checkbox-icon')!;
+
+    expect(getComputedStyle(box).backgroundColor).toBe('rgb(226, 226, 228)');
+    expect(getComputedStyle(icon).clipPath).toBe('inset(45.833% 16.667% round 16px)');
+    expect(getComputedStyle(icon).backgroundColor).toBe('rgb(133, 136, 142)');
   });
 
   it('пустой бокс без иконки', async () => {
@@ -142,5 +155,64 @@ describe('ExtraCheckboxComponent: иконка в тёмной теме', () => 
 
   it('disabled: color.fg.muted тёмной темы (#a2a5a9)', async () => {
     expect((await iconStyle({ checked: true, disabled: true })).backgroundColor).toBe('rgb(162, 165, 169)');
+  });
+});
+
+@Component({
+  imports: [FormsModule, ExtraCheckboxComponent],
+  template: '<extra-checkbox [(ngModel)]="checked" label="Consent" />'
+})
+class NgModelHost {
+  checked = false;
+}
+
+@Component({
+  imports: [ReactiveFormsModule, ExtraCheckboxComponent],
+  template: '<form [formGroup]="form"><extra-checkbox formControlName="checked" label="Consent" /></form>'
+})
+class ReactiveHost {
+  form = new FormGroup({ checked: new FormControl(false, { nonNullable: true }) });
+}
+
+describe('ExtraCheckboxComponent: интеграция с формами', () => {
+  beforeEach(() => configure());
+
+  it('ngModel: внешнее значение обновляет OnPush, клик передаёт значение обратно', async () => {
+    const fixture = TestBed.createComponent(NgModelHost);
+    await fixture.whenStable();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+
+    fixture.componentInstance.checked = true;
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    expect(input.checked).toBeTrue();
+    input.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.checked).toBeFalse();
+  });
+
+  it('formControlName: CVA обновляет значение, disabled и touched', async () => {
+    const fixture = TestBed.createComponent(ReactiveHost);
+    await fixture.whenStable();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    const control = fixture.componentInstance.form.controls.checked;
+
+    control.setValue(true);
+    await fixture.whenStable();
+    expect(input.checked).toBeTrue();
+    control.disable();
+    await fixture.whenStable();
+    expect(input.disabled).toBeTrue();
+    control.enable();
+    await fixture.whenStable();
+    expect(input.disabled).toBeFalse();
+    input.focus();
+    input.blur();
+    await fixture.whenStable();
+    expect(control.touched).toBeTrue();
+    input.click();
+    await fixture.whenStable();
+    expect(control.value).toBeFalse();
+    expect(control.dirty).toBeTrue();
   });
 });
