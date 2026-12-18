@@ -78,6 +78,7 @@ const meta: Meta<RadioArgs> = {
       description: {
         component: `Радиокнопка для выбора одного варианта из взаимоисключающей группы.
 
+
 \`\`\`typescript
 import { ExtraRadiobuttonComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`
