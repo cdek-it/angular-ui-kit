@@ -12,8 +12,16 @@ export interface ExtraToastMessage {
   caption?: string;
   /** Класс иконки tabler icon; по умолчанию подбирается по `severity`. */
   icon?: string;
+  /** Показывать иконку. */
+  showIcon?: boolean;
   /** Показывать кнопку закрытия. */
   showClose?: boolean;
+  /** Показывать индикатор таймера внизу тоста. */
+  showTimer?: boolean;
+  /** Зафиксировать индикатор таймера без анимации (например, для sticky-тоста). */
+  timerFixed?: boolean;
+  /** Растянуть тост на всю ширину контейнера. */
+  fluid?: boolean;
   /** Таймер автоскрытия. По умолчанию `true` — тост скрывается сам; `false` делает его несгораемым (sticky). */
   timer?: boolean;
   /** Переопределяет длительность таймера (мс) — учитывается только при `timer !== false`. */
@@ -39,13 +47,19 @@ export class ExtraToastService {
       summary: message.message,
       detail: message.caption,
       icon: message.icon,
-      closable: message.showClose ?? false,
+      closeIcon: 'ti ti-x',
+      closable: message.showClose ?? true,
       sticky: !timer,
       life: message.life,
+      styleClass: message.fluid ? 'p-toast-message-fluid' : undefined,
       data: {
         onClose: message.onClose,
         content: message.content,
-        footer: message.footer
+        footer: message.footer,
+        showIcon: message.showIcon ?? true,
+        showTimer: message.showTimer ?? (timer ? true : !!message.timerFixed),
+        timerFixed: message.timerFixed === true,
+        life: message.life
       }
     });
   }
