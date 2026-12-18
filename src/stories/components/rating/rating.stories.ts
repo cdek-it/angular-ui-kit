@@ -1,27 +1,18 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormsModule } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
+import { fn } from 'storybook/test';
 import { ExtraRatingComponent } from '../../../lib/components/rating/rating.component';
-import { RatingReadonlyComponent, ReadOnly } from './examples/rating-readonly.component';
-import { Disabled, RatingDisabledComponent } from './examples/rating-disabled.component';
-import { Clearable, RatingClearableComponent } from './examples/rating-clearable.component';
-
-type RatingArgs = ExtraRatingComponent;
+import { RatingArgs } from './examples/rating-source';
+import { Default, RatingDefaultComponent } from './examples/rating-default.component';
+import { Disabled } from './examples/rating-disabled.component';
+import { Readonly } from './examples/rating-readonly.component';
+import { Interactive } from './examples/rating-interactive.component';
+import { ShowLabels } from './examples/rating-show-labels.component';
 
 const meta: Meta<RatingArgs> = {
   title: 'Components/Form/Rating',
   component: ExtraRatingComponent,
-  tags: ['autodocs'],
-  decorators: [
-    moduleMetadata({
-      imports: [
-        ExtraRatingComponent,
-        FormsModule,
-        RatingReadonlyComponent,
-        RatingDisabledComponent,
-        RatingClearableComponent
-      ]
-    })
-  ],
+  tags: ['autodocs', 'rating'],
+  decorators: [moduleMetadata({ imports: [RatingDefaultComponent] })],
   parameters: {
     designTokens: { prefix: '--p-rating' },
     docs: {
@@ -35,101 +26,42 @@ import { ExtraRatingComponent } from '@cdek-it/angular-ui-kit/components/rating'
     }
   },
   argTypes: {
-    // ── Свойства ────────────────────────────────────────────────
-    stars: {
-      control: 'number',
-      description: 'Количество отображаемых звёзд',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: '5' },
-        type: { summary: 'number' }
-      }
-    },
-    readonly: {
-      control: 'boolean',
-      description: 'Режим только для чтения — значение нельзя изменить',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
-    clearable: {
-      control: 'boolean',
-      description: 'Показывать кнопку сброса оценки слева от звёзд',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
-    autofocus: { table: { disable: true } },
-    clearAriaLabel: { table: { disable: true } },
-
-    // ── События ───────────────────────────────────────────────
-    onRate: {
-      control: false,
-      description: 'Событие изменения оценки',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<ExtraRatingRateEvent>' }
-      }
-    },
-    onClear: {
-      control: false,
-      description: 'Событие сброса оценки кнопкой (clearable)',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<void>' }
-      }
-    },
-    onFocus: {
-      control: false,
-      description: 'Событие фокуса',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<FocusEvent>' }
-      }
-    },
-    onBlur: {
-      control: false,
-      description: 'Событие потери фокуса',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<FocusEvent>' }
-      }
-    }
+    stars: { control: 'number', description: 'Количество отображаемых звёзд' },
+    readonly: { control: 'boolean', description: 'Режим только для чтения — значение нельзя изменить' },
+    autofocus: { control: 'boolean', description: 'Ставит фокус на рейтинг после первого рендера' },
+    size: { control: 'select', options: ['small', 'base', 'large'], description: 'Размер звёзд: small, base, large' },
+    variant: { control: 'select', options: ['display', 'interactive'], description: 'Вариант отображения рейтинга' },
+    showLabels: { control: 'boolean', description: 'Показывать текстовые подписи под звёздами' },
+    labelMin: { control: 'text', description: 'Подпись минимальной оценки' },
+    labelMax: { control: 'text', description: 'Подпись максимальной оценки' },
+    ariaLabel: { control: 'text', description: 'Текст для скринридеров, если нет видимой подписи' },
+    ariaLabelledBy: { control: 'text', description: 'id элемента, текст которого подписывает рейтинг' },
+    disabled: { control: 'boolean', description: 'Отключённое состояние' },
+    value: { control: 'number', description: 'Текущая оценка' },
+    onRate: { control: false, description: 'Событие изменения оценки' },
+    onClear: { control: false, description: 'Событие сброса оценки' },
+    onFocus: { control: false, description: 'Событие фокуса' },
+    onBlur: { control: false, description: 'Событие потери фокуса' }
   },
   args: {
     stars: 5,
     readonly: false,
-    clearable: false
+    autofocus: false,
+    size: 'small',
+    variant: 'display',
+    showLabels: false,
+    labelMin: 'Неудобно',
+    labelMax: 'Очень удобно',
+    ariaLabel: 'Оценка',
+    ariaLabelledBy: undefined,
+    disabled: false,
+    value: 3,
+    onRate: fn(),
+    onClear: fn(),
+    onFocus: fn(),
+    onBlur: fn()
   }
 };
-
 export default meta;
-type Story = StoryObj<RatingArgs>;
 
-// ── Default ──────────────────────────────────────────────────────────────────
-export const Default: Story = {
-  name: 'Default',
-  render: (args) => {
-    const parts: string[] = [`[(ngModel)]="value"`];
-    if (args.stars !== 5) parts.push(`[stars]="${args.stars}"`);
-    if (args.readonly) parts.push(`[readonly]="true"`);
-    if (args.clearable) parts.push(`[clearable]="true"`);
-
-    const template = `<extra-rating\n  ${parts.join('\n  ')}\n></extra-rating>`;
-    return { props: { ...args, value: 3 }, template };
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.'
-      }
-    }
-  }
-};
-
-// ── Re-exports from example components ────────────────────────────────────
-export { ReadOnly, Disabled, Clearable };
+export { Default, Disabled, Readonly, Interactive, ShowLabels };
