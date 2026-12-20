@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StoryObj } from '@storybook/angular';
 import { ExtraCheckboxComponent } from '../../../../lib/components/checkbox/checkbox.component';
 
 const template = `
-<div class="flex flex-col gap-4">
-  <extra-checkbox [formControl]="control" label="Обычный" caption="Управляется через FormControl"></extra-checkbox>
-  <extra-checkbox [formControl]="disabled" label="Disabled" caption="Управляется через FormControl.disable()"></extra-checkbox>
-  <extra-checkbox [formControl]="invalid" label="Invalid" caption="Invalid определяется автоматически из NgControl"></extra-checkbox>
-</div>
+<extra-checkbox
+  [formControl]="control"
+  label="Согласен с условиями"
+  caption="Управляется через FormControl"
+></extra-checkbox>
 `;
 
 @Component({
@@ -19,22 +19,60 @@ const template = `
   template
 })
 export class CheckboxStatesComponent {
-  control = new FormControl(false);
-  disabled = new FormControl({ value: true, disabled: true });
-  invalid = new FormControl(false, Validators.requiredTrue);
+  @Input() mode: 'disabled' | 'invalid' = 'disabled';
+  readonly disabled = new FormControl({ value: false, disabled: true });
+  readonly invalid = (() => {
+    const control = new FormControl(false, Validators.requiredTrue);
+    control.markAsTouched();
+    return control;
+  })();
+
+  get control(): FormControl<boolean | null> {
+    return this.mode === 'disabled' ? this.disabled : this.invalid;
+  }
 }
 
-export const States: StoryObj = {
+export const Disabled: StoryObj = {
+  name: 'Disabled',
   render: () => ({
-    template: `<app-checkbox-states></app-checkbox-states>`
+    props: { mode: 'disabled' },
+    template: `<app-checkbox-states [mode]="mode"></app-checkbox-states>`
   }),
   parameters: {
     controls: { disable: true },
     docs: {
-      description: {
-        story:
-          'Состояния disabled и invalid управляются через FormControl: disable() / Validators (invalid вычисляется из NgControl автоматически).'
-      },
+      source: {
+        language: 'ts',
+        code: `
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ExtraCheckboxComponent } from '@cdek-it/angular-ui-kit';
+
+@Component({
+  standalone: true,
+  imports: [ExtraCheckboxComponent, ReactiveFormsModule],
+  template: \`
+    <extra-checkbox [formControl]="control" label="Согласен с условиями"></extra-checkbox>
+  \`,
+})
+export class CheckboxDisabledExample {
+  control = new FormControl({ value: false, disabled: true });
+}
+        `
+      }
+    }
+  }
+};
+
+export const Error: StoryObj = {
+  name: 'Error',
+  render: () => ({
+    props: { mode: 'invalid' },
+    template: `<app-checkbox-states [mode]="mode"></app-checkbox-states>`
+  }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
       source: {
         language: 'ts',
         code: `
@@ -43,23 +81,18 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ExtraCheckboxComponent } from '@cdek-it/angular-ui-kit';
 
 @Component({
-  selector: 'app-checkbox-states',
   standalone: true,
   imports: [ExtraCheckboxComponent, ReactiveFormsModule],
   template: \`
-    <extra-checkbox [formControl]="control" label="Обычный"></extra-checkbox>
-
-    <!-- disabled через FormControl -->
-    <extra-checkbox [formControl]="disabled" label="Disabled"></extra-checkbox>
-
-    <!-- invalid через Validators (красная рамка определяется из NgControl) -->
-    <extra-checkbox [formControl]="invalid" label="Invalid"></extra-checkbox>
+    <extra-checkbox [formControl]="control" label="Согласен с условиями"></extra-checkbox>
   \`,
 })
-export class CheckboxStatesComponent {
-  control = new FormControl(false);
-  disabled = new FormControl({ value: true, disabled: true });
-  invalid = new FormControl(false, Validators.requiredTrue);
+export class CheckboxInvalidExample {
+  control = new FormControl(false, Validators.requiredTrue);
+
+  constructor() {
+    this.control.markAsTouched();
+  }
 }
         `
       }
