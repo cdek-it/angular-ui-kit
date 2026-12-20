@@ -1,17 +1,18 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   forwardRef,
   inject,
   Injector,
   Input,
-  OnChanges,
   OnInit,
   Output,
-  SimpleChanges,
+  signal,
   viewChild
 } from '@angular/core';
 import {
@@ -27,6 +28,7 @@ import {
 } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { Checkbox, CheckboxChangeEvent } from 'primeng/checkbox';
+import { ExtraCaptionComponent } from '../caption/caption.component';
 
 export type ExtraCheckboxLabelPosition = 'right' | 'left';
 
@@ -40,7 +42,7 @@ let nextInputId = 0;
 @Component({
   selector: 'extra-checkbox',
   standalone: true,
-  imports: [Checkbox, FormsModule, NgTemplateOutlet],
+  imports: [Checkbox, FormsModule, NgTemplateOutlet, ExtraCaptionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   providers: [
@@ -66,7 +68,7 @@ let nextInputId = 0;
             }}</label>
           }
           @if (caption) {
-            <div class="checkbox-caption" [class.checkbox-caption--disabled]="disabled">{{ caption }}</div>
+            <extra-caption class="checkbox-caption" [id]="inputId + '-caption'">{{ caption }}</extra-caption>
           }
         </div>
       </div>
@@ -81,23 +83,33 @@ let nextInputId = 0;
         [disabled]="disabled"
         [readonly]="readonly"
         [indeterminate]="indeterminate"
-        [class.p-checkbox-indeterminate]="indeterminate"
         [invalid]="invalid"
         [inputId]="inputId"
-        [ariaLabel]="ariaLabel"
+        [ariaLabel]="ariaLabel || (!label ? 'Выбор' : undefined)"
+        [pt]="{
+          input: {
+            'aria-describedby': caption ? inputId + '-caption' : undefined,
+            'aria-invalid': invalid ? 'true' : null
+          }
+        }"
         [ariaLabelledBy]="ariaLabelledBy"
-        [tabindex]="tabindex"
+        [tabindex]="disabled ? -1 : (tabindex ?? 0)"
         (onChange)="onChangeHandler($event)"
+        (onBlur)="markTouched()"
       ></p-checkbox>
     </ng-template>
   `
 })
-export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnChanges, Validator {
+export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, Validator {
   private readonly _injector = inject(Injector);
+  private readonly cdr = inject(ChangeDetectorRef);
   private _ngControl: NgControl | null = null;
   private readonly _checkbox = viewChild(Checkbox);
+  private readonly _indeterminate = signal(false);
+  private _required = false;
 
   constructor() {
+    afterRenderEffect({ write: () => this.syncIndeterminate() });
     afterNextRender(() => {
       if (this.autofocus && !this.disabled) this._checkbox()?.focus();
     });
@@ -110,10 +122,28 @@ export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnC
   @Input() label = '';
   @Input() labelPosition: ExtraCheckboxLabelPosition = 'right';
   @Input() caption = '';
-  @Input() indeterminate = false;
+  @Input({ transform: booleanAttribute })
+  set indeterminate(value: boolean) {
+    this._indeterminate.set(value);
+  }
+
+  get indeterminate(): boolean {
+    return this._indeterminate();
+  }
+
   @Input({ transform: booleanAttribute }) readonly = false;
   /** Поле обязательно для заполнения (должно быть отмечено); в Angular работает как NG_VALIDATORS-валидатор. */
-  @Input({ transform: booleanAttribute }) required = false;
+  @Input({ transform: booleanAttribute })
+  set required(value: boolean) {
+    if (this._required === value) return;
+    this._required = value;
+    this._onValidatorChange();
+  }
+
+  get required(): boolean {
+    return this._required;
+  }
+
   @Input() ariaLabel: string | undefined = undefined;
   @Input() ariaLabelledBy: string | undefined = undefined;
   @Input({ transform: booleanAttribute }) autofocus = false;
@@ -130,8 +160,10 @@ export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnC
     this._onValidatorChange = fn;
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['required']) this._onValidatorChange();
+  /** PrimeNG рисует минус, но не выставляет нативный indeterminate у input. */
+  private syncIndeterminate(): void {
+    const input = this._checkbox()?.inputViewChild?.nativeElement as HTMLInputElement | undefined;
+    if (input) input.indeterminate = this.indeterminate;
   }
 
   @Output() onChange = new EventEmitter<ExtraCheckboxChangeEvent>();
@@ -143,7 +175,7 @@ export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnC
   modelValue = false;
 
   get invalid(): boolean {
-    return this._ngControl?.invalid ?? false;
+    return !!(this._ngControl?.invalid && (this._ngControl.touched || this._ngControl.dirty));
   }
 
   private _onChange: (value: boolean) => void = () => {};
@@ -157,8 +189,13 @@ export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnC
     this.onChange.emit({ checked, originalEvent: event.originalEvent as Event });
   }
 
+  markTouched(): void {
+    this._onTouched();
+  }
+
   writeValue(value: boolean): void {
     this.modelValue = !!value;
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: boolean) => void): void {
@@ -171,5 +208,6 @@ export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnC
 
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
+    this.cdr.markForCheck();
   }
 }

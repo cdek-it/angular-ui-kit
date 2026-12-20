@@ -1,4 +1,4 @@
-[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=484-5316&m=dev)
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v3.0?node-id=16-13529&m=dev)
 
 # ExtraCheckbox
 
@@ -31,7 +31,7 @@
 
 # ExtraCheckboxChangeEvent
 
-Событие изменения состояния, передаётся в `change`.
+Событие изменения состояния, передаётся в `change`. В Angular доступно как `(onChange)`.
 
 | Свойство        | Описание           | Типизация |
 | --------------- | ------------------ | --------- |

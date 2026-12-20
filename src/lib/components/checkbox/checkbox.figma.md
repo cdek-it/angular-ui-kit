@@ -5,19 +5,44 @@ import:
   symbol: ExtraCheckboxComponent
   from: '@cdek-it/angular-ui-kit'
 figma:
-  fileKey: 'Khh7arsuXss3ncqy1Dz3OZ'
+  fileKey: 'Q1BWgZ7zoV5UzlBOnjW0cM'
   nodeId: '16:13529'
-  componentKey: 'ce267dfcda08b2861c4aa2aea4af70194735c9f0'
   name: '<Checkbox>'
 status: stable
 updated: '2026-12-14'
 ---
 
-## Overview
+## Модель и состояния
 
-`ExtraCheckbox` — флажок для одиночного выбора «да/нет». Компонент сам рендерит подпись (`label`) и пояснение (`caption`) рядом с боксом — внешняя обёртка `<label>` не нужна. Оборачивает PrimeNG `p-checkbox` в бинарном режиме и реализует `ControlValueAccessor`, поэтому работает с `[(ngModel)]` и реактивными формами (`formControl` / `formControlName`).
+`ExtraCheckboxComponent` оборачивает бинарный PrimeNG Checkbox. Значение — `boolean`, передаётся через `[(ngModel)]`, `formControl` или `formControlName`. Изменение пользователем вызывает `onChange` с `{ checked, originalEvent }`.
+
+| Figma                      | Angular                                     |
+| -------------------------- | ------------------------------------------- |
+| `checked`                  | Значение формы                              |
+| `indeterminate`            | `[indeterminate]`                           |
+| `state=disabled`           | Отключённый FormControl                     |
+| `state=danger`             | Невалидный контрол после touched или dirty  |
+| `state=hover/focus`        | Наведение / клавиатурный фокус              |
+| `show-label`, `label-text` | `label`; пустая строка скрывает подпись     |
+| `show-caption`             | `caption`; пустая строка скрывает пояснение |
 
 Компонент соответствует Figma-компоненту `<Checkbox>` (nodeId `16:13529`) с VARIANT-свойствами `state` (default, hover, focus, danger, disabled), `checked` и `indeterminate`. Иконки галочки и минуса в боксе соответствуют DS и не настраиваются — отдельного инпута для иконки нет.
+
+Все десять входов перечислены в [API](../../../../docs/components-api/checkbox.md). `disabled` и `invalid` определяются формой; `binary`, `value`, `size`, `variant` и `checkboxIcon` не входят в API обёртки.
+
+## Пример
+
+```html
+<extra-checkbox
+  [formControl]="acceptControl"
+  label="Согласен с условиями"
+  caption="Подтвердите согласие"
+  [required]="true"
+  (onChange)="onAcceptChange($event)"
+></extra-checkbox>
+```
+
+`required` использует `Validators.requiredTrue`. Отключение задаётся при создании контрола или через `control.disable()`. `readonly` оставляет элемент доступным для фокуса, запрещая изменение значения. Blur отмечает контрол touched. `autofocus` применяется после рендера к доступному полю.
 
 ## Props mapping
 
@@ -108,11 +133,17 @@ Figma: `<Checkbox>` в шаблоне подписи поля с caption
 
 Не используются.
 
-## Related
+## Геометрия и иконки
 
-- [Токены](../../figma-code-connect/tokens.md) — цветовые токены состояний и `invalid`
-- [Conventions](../../figma-code-connect/conventions.md) — соглашения маппинга Figma → Angular
-- [ExtraRadiobutton](../radiobutton/radiobutton.figma.md) — та же раскладка label/caption и работа с формами
+Проверены 15 вариантов в каждой теме: default, hover, focus, disabled, danger для пустого, отмеченного и неопределённого состояния. Квадрат 24×24, радиус 8, расстояние до подписи 12, верхний отступ текста 2, label 14/20. Caption использует общий `ExtraCaptionComponent` с типографикой 14/14. При фокусе и ошибке рамка заменяется внешним кольцом 2.
+
+Галочка и минус — контуры Tabler Icons, которые рисуются через clip-path поверх SVG PrimeNG без загрузки шрифта и внешних ресурсов. Пользовательские шаблоны иконок не заменяются.
+
+Общая ширина при `label="label"`, `caption="Caption"` около 100,7 px против 102 в Figma: разница возникает в метриках текста и шрифтовой иконки общего Caption. Ширина остаётся по содержимому, чтобы поддерживать произвольные подписи.
+
+## Доступность
+
+Label связан с внутренним input уникальным id. Caption подключён через `aria-describedby`. Без label используется доступное имя «Выбор», которое можно заменить через `ariaLabel` или `ariaLabelledBy`. Отключённое поле исключается из Tab-порядка; `tabindex` применяется к доступному полю.
 
 ## Do / Don't
 
@@ -125,3 +156,9 @@ Figma: `<Checkbox>` в шаблоне подписи поля с caption
 - Не передавайте `binary`, `value`, `size`, `variant`, `checkboxIcon`, `inputId` — у обёртки их нет
 - Не подменяйте иконку галочки/минуса стилями приложения — она уже соответствует DS
 - Не оборачивайте компонент во внешний `<label>` — подпись задаётся через `label`
+
+## Related
+
+- [Токены](../../figma-code-connect/tokens.md) — цветовые токены состояний и `invalid`
+- [Conventions](../../figma-code-connect/conventions.md) — соглашения маппинга Figma → Angular
+- [ExtraRadiobutton](../radiobutton/radiobutton.figma.md) — та же раскладка label/caption и работа с формами
