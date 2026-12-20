@@ -69,7 +69,7 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
   .p-select.p-component {
     width: 100%;
     border-width: ${dt('select.extend.borderWidth')};
-    line-height: ${dt('fonts.lineHeight.250')};
+    line-height: ${dt('fonts.lineHeight.400')};
 
     /* select.dropdown.width приходит из DS как {dimension.size.1700} = 17rem (272px):
        зона chevron съедает почти всю строку и выдавливает подпись поля в многоточие,
@@ -78,7 +78,17 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     --p-select-dropdown-width: calc(${dt('select.root.paddingX')} * 2 + ${dt('select.extend.iconSize')});
   }
 
+  /* line-height по Figma sizing: form/lineHeight (small 18 / base 20 / large 22 / xlarge 26) */
+  .p-select.p-component.p-select-sm {
+    line-height: ${dt('fonts.lineHeight.300')};
+  }
+
+  .p-select.p-component.p-select-lg {
+    line-height: ${dt('fonts.lineHeight.450')};
+  }
+
   .p-select.p-component.p-select-xlg {
+    line-height: ${dt('fonts.lineHeight.550')};
     --p-select-dropdown-width: calc(${dt('select.extend.extXlg.paddingX')} * 2 + ${dt('select.extend.iconSize')});
   }
 

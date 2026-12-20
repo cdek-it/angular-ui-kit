@@ -80,8 +80,16 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 
 /* ─── Базовые стили ─── */
 .p-inputtext {
-  line-height: ${dt('fonts.lineHeight.250')};
+  line-height: ${dt('fonts.lineHeight.400')};
   font-family: ${dt('fonts.fontFamily.base')};
+}
+
+/* line-height по размерам — Figma sizing: form/lineHeight (small 18 / base 20 / large 22 / xlarge 26) */
+.p-inputtext.p-inputtext-sm {
+  line-height: ${dt('fonts.lineHeight.300')};
+}
+.p-inputtext.p-inputtext-lg {
+  line-height: ${dt('fonts.lineHeight.450')};
 }
 
 .p-inputtext::placeholder {
@@ -118,6 +126,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 /* ─── Extra Large ─── */
 .p-inputtext.p-inputtext-xlg {
   font-size: ${dt('inputtext.extend.extXlg.fontSize')};
+  line-height: ${dt('fonts.lineHeight.550')};
   padding: ${dt('inputtext.extend.extXlg.paddingY')} ${dt('inputtext.extend.extXlg.paddingX')};
 }
 
