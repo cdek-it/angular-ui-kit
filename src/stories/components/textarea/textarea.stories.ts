@@ -26,6 +26,7 @@ const meta: Meta<TextareaArgs> = {
       description: {
         component: `Многострочное текстовое поле для ввода данных.
 
+
 \`\`\`typescript
 import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`

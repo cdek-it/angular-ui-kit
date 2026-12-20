@@ -28,6 +28,7 @@ const meta: Meta<ToggleSwitchArgs> = {
       description: {
         component: `Переключатель-свитч для мгновенного включения/выключения одной бинарной настройки.
 
+
 \`\`\`typescript
 import { ExtraToggleSwitchComponent } from '@cdek-it/angular-ui-kit/components/toggleswitch';
 \`\`\`

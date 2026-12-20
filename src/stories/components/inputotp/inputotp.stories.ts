@@ -24,6 +24,7 @@ const meta: Meta<InputOtpArgs> = {
       description: {
         component: `Компонент для ввода одноразовых паролей (OTP).
 
+
 \`\`\`typescript
 import { ExtraInputOtpComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`

@@ -29,6 +29,7 @@ const meta: Meta<StepperDefaultComponent> = {
       description: {
         component: `Мастер пошаговых действий (wizard): последовательность этапов с индикатором и панелью контента.
 
+
 \`\`\`typescript
 import { ExtraStepperComponent, ExtraStepperItemComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`

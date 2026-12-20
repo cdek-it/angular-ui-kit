@@ -29,6 +29,7 @@ const meta: Meta<SliderArgs> = {
       description: {
         component: `Слайдер позволяет выбрать числовое значение или диапазон путём перемещения ползунка.
 
+
 \`\`\`typescript
 import { ExtraSliderComponent } from '@cdek-it/angular-ui-kit/components/slider';
 \`\`\`
