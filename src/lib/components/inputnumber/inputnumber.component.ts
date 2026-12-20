@@ -159,7 +159,7 @@ let nextInputId = 0;
         [ariaRequired]="required"
         [ariaLabelledBy]="ariaLabelledBy"
         [autofocus]="autofocus && !disabled"
-        [tabindex]="disabled ? -1 : tabindex"
+        [tabindex]="disabled ? -1 : (tabindex ?? 0)"
         [fluid]="fluid"
         [min]="min"
         [max]="max"
@@ -291,7 +291,10 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
   }
 
   clearValue(): void {
-    if (!this.disabled && !this.readonly) this.number()?.clear();
+    if (this.disabled || this.readonly) return;
+    const number = this.number();
+    number?.clear();
+    number?.input?.nativeElement.focus();
   }
 
   handleClear(): void {

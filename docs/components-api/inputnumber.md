@@ -18,7 +18,7 @@
 | `suffix`              | текст после значения внутри поля                                                | `string`                            | —            |
 | `clearable`           | отображение иконки для очистки поля                                             | `boolean`                           | `false`      |
 | `caption`             | текст пояснения под полем                                                       | `string`                            | `''`         |
-| `captionSeverity`     | вариант подписи (цвет и иконка): `base`, `success`, `warning`, `danger`, `info` | `ExtraCaptionSeverity`              | `base`       |
+| `captionSeverity`     | вариант подписи (цвет и иконка)                                                 | `ExtraCaptionSeverity`              | `base`       |
 | `info`                | текст с доп. информацией (показывается в тултипе иконки ti-info-circle)         | `string`                            | `''`         |
 | `size`                | размер поля                                                                     | `small \| base \| large \| xlarge`  | `base`       |
 | `readonly`            | только для чтения                                                               | `boolean`                           | `false`      |
@@ -53,6 +53,16 @@
 | `input` | срабатывает при вводе значения   | `(event: ExtraInputNumberInputEvent) => void` |
 | `clear` | срабатывает при очистке значения | `() => void`                                  |
 
+# ExtraCaptionSeverity
+
+| Значение  | Описание                 |
+| --------- | ------------------------ |
+| `base`    | нейтральное пояснение    |
+| `success` | сообщение об успехе      |
+| `warning` | предупреждение           |
+| `danger`  | сообщение об ошибке      |
+| `info`    | информационное сообщение |
+
 # ExtraInputNumberInputEvent
 
 Событие ввода значения, передаётся в `input`.
@@ -67,6 +77,6 @@
 
 Модель — `number | null`. Disabled задаётся формой. `[required]="true"` добавляет маркер обязательности и `Validators.required`; invalid отображается после touched или dirty. Ввод, ArrowUp/Down и кнопки меняют модель. После blur ограниченное min/max значение возвращается во внешнюю форму, контрол отмечается touched.
 
-FloatLabel совместим с кнопками; поле высотой 56 при любом size. В покое placeholder скрыт и label остаётся 14/20; при заполнении label поднимается и становится 12/14. Очистка работает в том числе для нуля, возвращает null и вызывает `clear`; недоступна в readonly/disabled. Caption связан с input через aria-describedby; без label доступное имя по умолчанию — «Число».
+FloatLabel совместим с кнопками. В пустом поле placeholder скрыт и label остаётся по центру, при заполнении label поднимается. Очистка работает в том числе для нуля, возвращает null и вызывает `clear`; недоступна в readonly/disabled. Caption связан с input через aria-describedby; без label доступное имя по умолчанию — «Число».
 
-Без clearable и label/caption сохраняется прямая DOM-структура PrimeNG для InputGroup. При clearable появляется обёртка доступной кнопки очистки. Размеры small/base/large/xlarge: высота 36/42/50/56, шрифт 14/16/18/20.
+Без clearable и label/caption сохраняется прямая DOM-структура PrimeNG для InputGroup. При clearable появляется обёртка доступной кнопки очистки.

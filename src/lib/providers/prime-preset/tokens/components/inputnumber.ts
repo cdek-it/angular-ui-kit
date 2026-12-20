@@ -99,4 +99,14 @@ export const inputnumberCss = ({ dt }: { dt: (token: string) => string }): strin
 .extra-inputnumber .p-floatlabel:has(input:not(.p-filled)) input::placeholder { color: transparent; }
 .extra-inputnumber .p-floatlabel:has(.p-invalid) > .extra-inputnumber-label { color: ${dt('color.fg.status.danger.hover')}; }
 .extra-inputnumber .p-floatlabel:has(.p-inputnumber-horizontal) > .extra-inputnumber-label { margin-inline-start: ${dt('inputnumber.button.width')}; }
+.extra-inputnumber .p-floatlabel:has(.p-inputnumber-vertical) {
+  --extra-inputnumber-vertical-button-height: calc(${dt('inputnumber.button.verticalPadding')} * 2 + ${dt('inputnumber.extend.extButton.iconSize')} + ${dt('inputnumber.extend.borderWidth')});
+}
+.extra-inputnumber .p-floatlabel .p-inputnumber-vertical .p-inputnumber-button {
+  box-sizing: border-box;
+  block-size: var(--extra-inputnumber-vertical-button-height);
+}
+.extra-inputnumber .p-floatlabel:has(.p-inputnumber-vertical) > .extra-inputnumber-label {
+  margin-block-start: var(--extra-inputnumber-vertical-button-height);
+}
 `;

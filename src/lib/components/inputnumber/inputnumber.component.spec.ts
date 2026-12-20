@@ -2,7 +2,7 @@ import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideExtraThemes } from '../../providers/theme-preset';
-import { ExtraInputNumberComponent } from './inputnumber.component';
+import { ExtraInputNumberButtonLayout, ExtraInputNumberComponent } from './inputnumber.component';
 
 @Component({
   imports: [ReactiveFormsModule, ExtraInputNumberComponent],
@@ -11,15 +11,20 @@ import { ExtraInputNumberComponent } from './inputnumber.component';
     label="Amount"
     [clearable]="true"
     [showButtons]="true"
-    buttonLayout="horizontal"
+    [buttonLayout]="buttonLayout"
+    [floatLabel]="floatLabel"
     [min]="min"
     [max]="max"
+    [tabindex]="tabindex"
   />`
 })
 class ReactiveHost {
   control = new FormControl<number | null>(null);
   min: number | undefined;
   max: number | undefined;
+  tabindex: number | undefined;
+  buttonLayout: ExtraInputNumberButtonLayout = 'horizontal';
+  floatLabel = false;
 }
 
 @Component({
@@ -47,6 +52,7 @@ describe('ExtraInputNumberComponent: формы и очистка', () => {
     await fixture.whenStable();
     const control = fixture.componentInstance.control;
     const input = field(fixture.nativeElement);
+    expect(input.getAttribute('tabindex')).toBe('0');
     for (const value of [42, 0, null]) {
       control.setValue(value);
       await fixture.whenStable();
@@ -55,9 +61,15 @@ describe('ExtraInputNumberComponent: формы и очистка', () => {
     control.disable();
     await fixture.whenStable();
     expect(input.disabled).toBeTrue();
+    expect(input.getAttribute('tabindex')).toBe('-1');
     control.enable();
     await fixture.whenStable();
     expect(input.disabled).toBeFalse();
+    expect(input.getAttribute('tabindex')).toBe('0');
+    fixture.componentInstance.tabindex = 3;
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    expect(input.getAttribute('tabindex')).toBe('3');
   });
 
   it('clamp min/max при blur возвращает ограниченное значение во внешнюю форму', async () => {
@@ -84,11 +96,47 @@ describe('ExtraInputNumberComponent: формы и очистка', () => {
     await fixture.whenStable();
     const clear: HTMLButtonElement = fixture.nativeElement.querySelector('.extra-inputnumber-clear');
     expect(clear.getAttribute('aria-label')).toBe('Очистить поле');
+    clear.focus();
     clear.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.control.value).toBeNull();
     expect(field(fixture.nativeElement).value).toBe('');
     expect(fixture.nativeElement.querySelector('.extra-inputnumber-clear')).toBeNull();
+    expect(document.activeElement).toBe(field(fixture.nativeElement));
+  });
+
+  it('FloatLabel остаётся внутри поля при вертикальном расположении кнопок', async () => {
+    const fixture = TestBed.createComponent(ReactiveHost);
+    const host = fixture.componentInstance;
+    host.floatLabel = true;
+    await fixture.whenStable();
+    const input = field(fixture.nativeElement);
+    const label: HTMLLabelElement = fixture.nativeElement.querySelector('label');
+    label.style.transition = 'none';
+
+    for (const value of [null, 42]) {
+      host.buttonLayout = 'horizontal';
+      host.control.setValue(value);
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+      const offset = label.getBoundingClientRect().top - input.getBoundingClientRect().top;
+
+      host.buttonLayout = 'vertical';
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+      const inputRect = input.getBoundingClientRect();
+      const labelRect = label.getBoundingClientRect();
+      expect(labelRect.top - inputRect.top).toBeCloseTo(offset, 1);
+      expect(labelRect.top).toBeGreaterThanOrEqual(inputRect.top);
+      expect(labelRect.bottom).toBeLessThanOrEqual(inputRect.bottom);
+
+      if (value !== null) {
+        const clear: HTMLButtonElement = fixture.nativeElement.querySelector('.extra-inputnumber-clear');
+        const clearRect = clear.getBoundingClientRect();
+        expect(clearRect.top).toBeGreaterThanOrEqual(inputRect.top);
+        expect(clearRect.bottom).toBeLessThanOrEqual(inputRect.bottom);
+      }
+    }
   });
 
   it('ngModel поддерживает ввод и внешнее обновление', async () => {
