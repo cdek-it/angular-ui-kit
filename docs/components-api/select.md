@@ -25,7 +25,7 @@ Single-select: выбор одного значения из списка. У о
 | `required`           | поле обязательно для заполнения                                                 | `boolean`                                            | `false`                               |
 | `loading`            | состояние загрузки опций                                                        | `boolean`                                            | `false`                               |
 | `caption`            | текст пояснения под полем                                                       | `string`                                             | `''`                                  |
-| `captionSeverity`    | вариант подписи (цвет и иконка): `base`, `success`, `warning`, `danger`, `info` | `ExtraCaptionSeverity`                               | `base`                                |
+| `captionSeverity`    | вариант пояснения (цвет и иконка)                                               | `ExtraCaptionSeverity`                               | `base`                                |
 | `info`               | текст с доп. информацией (показывается в тултипе иконки ti-info-circle)         | `string`                                             | `''`                                  |
 | `size`               | размер поля                                                                     | `small \| base \| large \| xlarge`                   | `base`                                |
 | `fluid`              | растягивает поле на всю ширину контейнера                                       | `boolean`                                            | `false`                               |
@@ -44,6 +44,16 @@ Single-select: выбор одного значения из списка. У о
 | Описание           | Angular                                         | Vue          | React   | Типизация | По умолчанию |
 | ------------------ | ----------------------------------------------- | ------------ | ------- | --------- | ------------ |
 | выбранное значение | `ngModel` \| `formControl` \| `formControlName` | `modelValue` | `value` | `any`     | `null`       |
+
+# ExtraCaptionSeverity
+
+| Значение  | Описание                 |
+| --------- | ------------------------ |
+| `base`    | нейтральное пояснение    |
+| `success` | сообщение об успехе      |
+| `warning` | предупреждение           |
+| `danger`  | сообщение об ошибке      |
+| `info`    | информационное сообщение |
 
 # События
 
