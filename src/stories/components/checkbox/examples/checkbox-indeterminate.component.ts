@@ -58,7 +58,7 @@ export class CheckboxIndeterminateComponent {
   }
 }
 
-export const Indeterminate: StoryObj = {
+export const IndeterminateTree: StoryObj = {
   render: () => ({
     template: `<app-checkbox-indeterminate></app-checkbox-indeterminate>`
   }),
