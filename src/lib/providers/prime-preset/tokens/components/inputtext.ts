@@ -215,6 +215,6 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 .p-floatlabel:has(.p-inputtext.p-filled) > label,
 .p-floatlabel:has(.p-inputtext:-webkit-autofill) > label {
   font-size: ${dt('floatlabel.root.active.fontSize')};
-  line-height: ${dt('fonts.lineHeight.150')};
+  line-height: ${dt('fonts.lineHeight.200')};
 }
 `;
