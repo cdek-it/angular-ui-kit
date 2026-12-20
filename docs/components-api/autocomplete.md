@@ -19,7 +19,7 @@
 | `showCheckbox`        | отображать чекбокс у option                                                   | `boolean`                                                        | `false`      |
 | `clearable`           | отображение иконки для очистки поля                                           | `boolean`                                                        | `false`      |
 | `caption`             | текст пояснения под полем                                                     | `string`                                                         | `''`         |
-| `captionSeverity`     | вариант extra-caption: цвет и иконка пояснения                                | `ExtraCaptionSeverity`                                           | `'base'`     |
+| `captionSeverity`     | вариант пояснения (цвет и иконка)                                              | `ExtraCaptionSeverity`                                           | `'base'`     |
 | `info`                | текст с доп. информацией (показывается в тултипе иконки ti-info-circle)       | `string`                                                         | `''`         |
 | `size`                | размер поля                                                                   | `small \| base \| large \| xlarge`                               | `base`       |
 | `fluid`               | растягивает поле на всю ширину контейнера                                     | `boolean`                                                        | `false`      |
@@ -55,6 +55,16 @@
 | Описание                                     | Angular                                         | Vue          | React   | Типизация      | По умолчанию |
 | -------------------------------------------- | ----------------------------------------------- | ------------ | ------- | -------------- | ------------ |
 | выбранное значение (при `multiple` — массив) | `ngModel` \| `formControl` \| `formControlName` | `modelValue` | `value` | `any \| any[]` | `null`       |
+
+# ExtraCaptionSeverity
+
+| Значение  | Описание                 |
+| --------- | ------------------------ |
+| `base`    | нейтральное пояснение    |
+| `success` | сообщение об успехе      |
+| `warning` | предупреждение           |
+| `danger`  | сообщение об ошибке      |
+| `info`    | информационное сообщение |
 
 # ExtraAutoCompleteCompleteEvent
 
