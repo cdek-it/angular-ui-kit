@@ -27,6 +27,7 @@ import {
 } from '@angular/forms';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { InputNumber } from 'primeng/inputnumber';
+import { InputIcon } from 'primeng/inputicon';
 import { FloatLabel } from 'primeng/floatlabel';
 import { SharedModule } from 'primeng/api';
 import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/tooltip';
@@ -51,6 +52,7 @@ let nextInputId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     InputNumber,
+    InputIcon,
     SharedModule,
     FormsModule,
     NgClass,
@@ -124,14 +126,15 @@ let nextInputId = 0;
         <span class="extra-inputnumber-field" [class.extra-inputnumber-field--fluid]="fluid">
           <ng-container [ngTemplateOutlet]="numberTpl" />
           @if (modelValue !== null && !disabled && !readonly) {
-            <button
-              type="button"
-              class="p-inputnumber-clear-icon extra-inputnumber-clear"
+            <p-inputicon
+              class="p-inputnumber-clear-icon extra-inputnumber-clear ti ti-x"
+              role="button"
               aria-label="Очистить поле"
+              tabindex="0"
               (click)="clearValue()"
-            >
-              <i class="ti ti-x" aria-hidden="true"></i>
-            </button>
+              (keydown.enter)="clearValue()"
+              (keydown.space)="$event.preventDefault(); clearValue()"
+            ></p-inputicon>
           }
         </span>
       } @else {

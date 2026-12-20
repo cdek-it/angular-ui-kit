@@ -1,7 +1,7 @@
 export const inputnumberCss = ({ dt }: { dt: (token: string) => string }): string => `
 .extra-inputnumber-field { position: relative; display: inline-flex; max-width: 100%; }
 .extra-inputnumber-field--fluid { width: 100%; }
-.extra-inputnumber-clear { border: 0; padding: 0; background: transparent; cursor: pointer; }
+.extra-inputnumber-clear { cursor: pointer; line-height: 1; }
 .extra-inputnumber { display: inline-flex; flex-direction: column; }
 .extra-inputnumber--left { flex-direction: row; align-items: flex-start; gap: ${dt('dimension.space.350')}; }
 .extra-inputnumber-body { display: flex; flex-direction: column; align-items: flex-start; gap: ${dt('dimension.space.100')}; min-width: 0; }
@@ -31,8 +31,7 @@ export const inputnumberCss = ({ dt }: { dt: (token: string) => string }): strin
 .p-inputnumber-button .ti { font-size: ${dt('inputnumber.extend.extButton.iconSize')}; width: ${dt('inputnumber.extend.extButton.iconSize')}; height: ${dt('inputnumber.extend.extButton.iconSize')}; line-height: 1; }
 .p-inputnumber-button:disabled, .p-inputnumber:has(input[readonly]) .p-inputnumber-button { background: ${dt('inputnumber.extend.field.disabledBackground')}; color: ${dt('color.fg.muted')}; cursor: default; }
 .p-inputnumber-horizontal .p-inputnumber-input:disabled, .p-inputnumber-horizontal .p-inputnumber-input[readonly] { border-radius: 0; }
-.p-inputnumber-clear-icon { display: flex; align-items: center; justify-content: center; top: 50%; transform: translateY(-50%); margin-top: 0; color: ${dt('color.fg.muted')}; }
-.p-inputnumber-clear-icon .ti { font-size: inherit; line-height: 1; }
+.p-inputnumber-clear-icon, .extra-inputnumber-field > .extra-inputnumber-clear { display: flex; align-items: center; justify-content: center; top: 50%; transform: translateY(-50%); margin-top: 0; color: ${dt('color.fg.muted')}; }
 
 .p-inputnumber.p-inputnumber-sm .p-inputnumber-input { height: calc(${dt('inputnumber.extend.field.small.lineHeight')} + ${dt('inputnumber.extend.field.small.paddingY')} * 2 + ${dt('inputnumber.extend.borderWidth')} * 2); font-size: ${dt('inputnumber.extend.field.small.fontSize')}; line-height: ${dt('inputnumber.extend.field.small.lineHeight')}; padding-block: ${dt('inputnumber.extend.field.small.paddingY')}; }
 .extra-inputnumber--left:has(.p-inputnumber-sm) > .extra-inputnumber-label { margin-top: calc((${dt('inputnumber.extend.field.small.lineHeight')} + ${dt('inputnumber.extend.field.small.paddingY')} * 2 + ${dt('inputnumber.extend.borderWidth')} * 2 - ${dt('fonts.lineHeight.200')}) / 2); }

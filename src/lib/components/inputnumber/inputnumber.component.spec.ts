@@ -90,19 +90,29 @@ describe('ExtraInputNumberComponent: формы и очистка', () => {
     expect(fixture.componentInstance.control.touched).toBeTrue();
   });
 
-  it('нулевое значение имеет доступную кнопку очистки и переходит в null', async () => {
+  it('нулевое значение очищается мышью и клавиатурой с возвратом фокуса', async () => {
     const fixture = TestBed.createComponent(ReactiveHost);
-    fixture.componentInstance.control.setValue(0);
-    await fixture.whenStable();
-    const clear: HTMLButtonElement = fixture.nativeElement.querySelector('.extra-inputnumber-clear');
-    expect(clear.getAttribute('aria-label')).toBe('Очистить поле');
-    clear.focus();
-    clear.click();
-    await fixture.whenStable();
-    expect(fixture.componentInstance.control.value).toBeNull();
-    expect(field(fixture.nativeElement).value).toBe('');
-    expect(fixture.nativeElement.querySelector('.extra-inputnumber-clear')).toBeNull();
-    expect(document.activeElement).toBe(field(fixture.nativeElement));
+    for (const key of [null, 'Enter', ' ']) {
+      fixture.componentInstance.control.setValue(0);
+      await fixture.whenStable();
+      const clear: HTMLElement = fixture.nativeElement.querySelector('p-inputicon.extra-inputnumber-clear');
+      expect(clear.getAttribute('aria-label')).toBe('Очистить поле');
+      expect(clear.getAttribute('role')).toBe('button');
+      expect(clear.tabIndex).toBe(0);
+      clear.focus();
+      if (key === null) {
+        clear.click();
+      } else {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        clear.dispatchEvent(event);
+        if (key === ' ') expect(event.defaultPrevented).toBeTrue();
+      }
+      await fixture.whenStable();
+      expect(fixture.componentInstance.control.value).toBeNull();
+      expect(field(fixture.nativeElement).value).toBe('');
+      expect(fixture.nativeElement.querySelector('.extra-inputnumber-clear')).toBeNull();
+      expect(document.activeElement).toBe(field(fixture.nativeElement));
+    }
   });
 
   it('FloatLabel остаётся внутри поля при вертикальном расположении кнопок', async () => {
@@ -131,11 +141,31 @@ describe('ExtraInputNumberComponent: формы и очистка', () => {
       expect(labelRect.bottom).toBeLessThanOrEqual(inputRect.bottom);
 
       if (value !== null) {
-        const clear: HTMLButtonElement = fixture.nativeElement.querySelector('.extra-inputnumber-clear');
+        const clear: HTMLElement = fixture.nativeElement.querySelector('.extra-inputnumber-clear');
         const clearRect = clear.getBoundingClientRect();
         expect(clearRect.top).toBeGreaterThanOrEqual(inputRect.top);
         expect(clearRect.bottom).toBeLessThanOrEqual(inputRect.bottom);
       }
+    }
+  });
+
+  it('иконка очистки располагается внутри поля при любом расположении кнопок', async () => {
+    const fixture = TestBed.createComponent(ReactiveHost);
+    const host = fixture.componentInstance;
+    host.control.setValue(42);
+    for (const layout of ['stacked', 'horizontal', 'vertical'] as const) {
+      host.buttonLayout = layout;
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+
+      const input = field(fixture.nativeElement);
+      const clear: HTMLElement = fixture.nativeElement.querySelector('p-inputicon.extra-inputnumber-clear');
+      const inputRect = input.getBoundingClientRect();
+      const clearRect = clear.getBoundingClientRect();
+      expect(clearRect.left).toBeGreaterThanOrEqual(inputRect.left);
+      expect(clearRect.right).toBeLessThanOrEqual(inputRect.right);
+      expect(clearRect.top + clearRect.height / 2).toBeCloseTo(inputRect.top + inputRect.height / 2, 1);
+      expect(clearRect.left).toBeGreaterThanOrEqual(inputRect.right - parseFloat(getComputedStyle(input).paddingRight));
     }
   });
 
