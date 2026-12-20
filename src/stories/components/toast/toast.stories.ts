@@ -6,6 +6,7 @@ import { ToastWithCloseButtonComponent, WithCloseButton } from './examples/toast
 import { Slots, ToastSlotsComponent } from './examples/toast-slots.component';
 import { ToastWidthComponent, Width } from './examples/toast-width.component';
 import { Position, ToastPositionComponent } from './examples/toast-position.component';
+import { FixedTimer, ToastFixedTimerComponent } from './examples/toast-fixed-timer.component';
 
 const meta: Meta<ExtraToastComponent> = {
   title: 'Components/Feedback/Toast',
@@ -20,7 +21,8 @@ const meta: Meta<ExtraToastComponent> = {
         ToastWithCloseButtonComponent,
         ToastSlotsComponent,
         ToastWidthComponent,
-        ToastPositionComponent
+        ToastPositionComponent,
+        ToastFixedTimerComponent
       ]
     })
   ],
@@ -82,11 +84,13 @@ export class AppComponent {
       }
     },
     key: {
-      table: { disable: true }
+      control: 'text',
+      description: 'Ключ группы уведомлений — сообщения приходят только в контейнер с тем же ключом'
     },
     life: {
       control: 'number',
-      description: 'Время (мс) до автоматического закрытия — общий дефолт контейнера, переопределяется полем `life` сообщения',
+      description:
+        'Время (мс) до автоматического закрытия — общий дефолт контейнера, переопределяется полем `life` сообщения',
       table: {
         category: 'Props',
         defaultValue: { summary: '5000' },
@@ -104,4 +108,4 @@ export class AppComponent {
 export default meta;
 
 // ── Re-exports from example components ────────────────────────────────────
-export { Severities as Default, WithCloseButton, Slots, Width, Position };
+export { Severities as Default, WithCloseButton, Slots, Width, Position, FixedTimer };
