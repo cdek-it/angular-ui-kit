@@ -92,6 +92,7 @@ let nextInputId = 0;
         [autofocus]="autofocus"
         [tabindex]="tabindex ?? 0"
         [attr.aria-busy]="loading ? 'true' : null"
+        (click)="handleClick($event)"
         (onChange)="onChangeHandler($event)"
       >
         <ng-template #handle>
@@ -174,6 +175,11 @@ export class ExtraToggleSwitchComponent implements ControlValueAccessor, OnInit,
   handleBlur(event: FocusEvent): void {
     this._onTouched();
     this.onBlur.emit(event);
+  }
+
+  /** PrimeNG блокирует изменение модели, а нативный checkbox требует отмены действия браузера. */
+  handleClick(event: MouseEvent): void {
+    if (this.readonly || this.loading) event.preventDefault();
   }
 
   onChangeHandler(event: ToggleSwitchChangeEvent): void {

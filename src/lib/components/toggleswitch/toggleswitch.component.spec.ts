@@ -69,10 +69,17 @@ describe('ExtraToggleSwitchComponent: формы и подписи', () => {
 
   it('readonly блокирует переключение без disabled-класса', async () => {
     const fixture = await make((host) => (host.readonly = true));
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
     switchEl(fixture.nativeElement).click();
     await fixture.whenStable();
     expect(fixture.componentInstance.control.value).toBeFalse();
     expect(switchEl(fixture.nativeElement).classList.contains('p-disabled')).toBeFalse();
+
+    input.click();
+    await fixture.whenStable();
+    expect(input.checked).toBeFalse();
+    expect(input.getAttribute('aria-checked')).toBe('false');
+    expect(fixture.componentInstance.control.value).toBeFalse();
   });
 
   it('required делает контрол невалидным, пока свитч выключен', async () => {
@@ -114,6 +121,40 @@ describe('ExtraToggleSwitchComponent: формы и подписи', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.control.value).toBeFalse();
   });
+
+  for (const checked of [false, true]) {
+    it(`loading сохраняет нативное состояние ${checked} и восстанавливает взаимодействие`, async () => {
+      const fixture = await make((host) => {
+        host.control.setValue(checked);
+        host.loading = true;
+        host.label = 'Переключатель';
+      });
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+      const label: HTMLLabelElement = fixture.nativeElement.querySelector('label');
+      const control = fixture.componentInstance.control;
+
+      input.click();
+      await fixture.whenStable();
+      expect(input.checked).toBe(checked);
+      expect(input.getAttribute('aria-checked')).toBe(String(checked));
+      expect(control.value).toBe(checked);
+
+      label.click();
+      await fixture.whenStable();
+      expect(input.checked).toBe(checked);
+      expect(control.value).toBe(checked);
+
+      fixture.componentInstance.loading = false;
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+
+      input.click();
+      await fixture.whenStable();
+      expect(input.checked).toBe(!checked);
+      expect(input.getAttribute('aria-checked')).toBe(String(!checked));
+      expect(control.value).toBe(!checked);
+    });
+  }
 
   it('tabindex без значения не превращается в NaN', async () => {
     const fixture = await make();
