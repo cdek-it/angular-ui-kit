@@ -1,6 +1,6 @@
 import {
-  AfterViewInit,
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -10,10 +10,9 @@ import {
   inject,
   Injector,
   Input,
-  OnChanges,
   OnInit,
   Output,
-  SimpleChanges,
+  signal,
   viewChild
 } from '@angular/core';
 import {
@@ -101,13 +100,16 @@ let nextInputId = 0;
     </ng-template>
   `
 })
-export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnChanges, AfterViewInit, Validator {
+export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, Validator {
   private readonly _injector = inject(Injector);
   private readonly cdr = inject(ChangeDetectorRef);
   private _ngControl: NgControl | null = null;
   private readonly _checkbox = viewChild(Checkbox);
+  private readonly _indeterminate = signal(false);
+  private _required = false;
 
   constructor() {
+    afterRenderEffect({ write: () => this.syncIndeterminate() });
     afterNextRender(() => {
       if (this.autofocus && !this.disabled) this._checkbox()?.focus();
     });
@@ -120,10 +122,28 @@ export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnC
   @Input() label = '';
   @Input() labelPosition: ExtraCheckboxLabelPosition = 'right';
   @Input() caption = '';
-  @Input({ transform: booleanAttribute }) indeterminate = false;
+  @Input({ transform: booleanAttribute })
+  set indeterminate(value: boolean) {
+    this._indeterminate.set(value);
+  }
+
+  get indeterminate(): boolean {
+    return this._indeterminate();
+  }
+
   @Input({ transform: booleanAttribute }) readonly = false;
   /** Поле обязательно для заполнения (должно быть отмечено); в Angular работает как NG_VALIDATORS-валидатор. */
-  @Input({ transform: booleanAttribute }) required = false;
+  @Input({ transform: booleanAttribute })
+  set required(value: boolean) {
+    if (this._required === value) return;
+    this._required = value;
+    this._onValidatorChange();
+  }
+
+  get required(): boolean {
+    return this._required;
+  }
+
   @Input() ariaLabel: string | undefined = undefined;
   @Input() ariaLabelledBy: string | undefined = undefined;
   @Input({ transform: booleanAttribute }) autofocus = false;
@@ -138,15 +158,6 @@ export class ExtraCheckboxComponent implements ControlValueAccessor, OnInit, OnC
 
   registerOnValidatorChange(fn: () => void): void {
     this._onValidatorChange = fn;
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['required']) this._onValidatorChange();
-    if (changes['indeterminate']) queueMicrotask(() => this.syncIndeterminate());
-  }
-
-  ngAfterViewInit(): void {
-    this.syncIndeterminate();
   }
 
   /** PrimeNG рисует минус, но не выставляет нативный indeterminate у input. */
