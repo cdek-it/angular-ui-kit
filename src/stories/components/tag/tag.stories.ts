@@ -18,13 +18,12 @@ const meta: Meta<TagArgs> = {
   parameters: {
     designTokens: { prefix: '--p-tag' },
     docs: {
+      source: { language: 'html', type: 'code', transform: () => '<extra-tag value="Tag"></extra-tag>' },
       description: {
         component: `Маркер для элементов интерфейса.
 
-Реализован по спецификации \`docs/components-api/tag.md\`.
-
 \`\`\`typescript
-import { ExtraTagComponent } from '@cdek-it/angular-ui-kit';
+import { ExtraTagComponent } from '@cdek-it/angular-ui-kit/components/tag';
 \`\`\``
       }
     }
@@ -104,5 +103,3 @@ export const Default: Story = {
     }
   }
 };
-
-export { Severity, WithIcon, Rounded };
