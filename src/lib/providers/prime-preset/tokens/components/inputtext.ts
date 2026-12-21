@@ -3,7 +3,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 /* ─── Раскладка обёртки с label/caption ───
    Шаблон ExtraInputTextComponent оборачивает поле в .extra-inputtext только когда задан
    label или caption. Без этих правил div остаётся block-элементом: inline-label при
-   label-position="default" встаёт в одну строку с полем, а при "left" — наоборот,
+   labelPosition="top" встаёт в одну строку с полем, а при "left" — наоборот,
    выдавливается на строку выше (label-position работает ровно наоборот спецификации). */
 .extra-inputtext {
   display: flex;
@@ -30,7 +30,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
   gap: ${dt('dimension.space.100')};
 }
 
-/* Обёртки поля (clearable → p-iconfield, label-position="float" → p-floatlabel) собственной
+/* Обёртки поля (clearable → p-iconfield, floatLabel → p-floatlabel) собственной
    ширины не имеют, поэтому при align-items: flex-start схлопываются по содержимому и
    [fluid]="true" внутри них перестаёт работать. Ширину задаём явно: align-self: stretch
    не помогает — у .p-iconfield ширина не auto. */

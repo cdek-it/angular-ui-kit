@@ -30,7 +30,7 @@ import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/toolti
 import { ExtraCaptionComponent, ExtraCaptionSeverity } from '@cdek-it/angular-ui-kit/components/caption';
 
 export type ExtraInputTextSize = 'small' | 'base' | 'large' | 'xlarge';
-export type ExtraInputTextLabelPosition = 'default' | 'float' | 'left';
+export type ExtraInputTextLabelPosition = 'top' | 'left';
 export type ExtraInputTextType = 'text' | 'password';
 
 let nextInputId = 0;
@@ -65,12 +65,12 @@ let nextInputId = 0;
     <!-- Без label/caption поле не оборачиваем — сохраняем прежнюю DOM-структуру
          (важно для p-inputgroup, где input обязан быть прямым flex-элементом). -->
     @if (label || caption) {
-      <div class="extra-inputtext" [class.extra-inputtext--left]="labelPosition === 'left'">
-        @if (label && labelPosition === 'left') {
+      <div class="extra-inputtext" [class.extra-inputtext--left]="labelPosition === 'left' && !floatLabel">
+        @if (label && labelPosition === 'left' && !floatLabel) {
           <ng-container [ngTemplateOutlet]="labelTpl" />
         }
         <div class="extra-inputtext-body">
-          @if (labelPosition === 'float') {
+          @if (floatLabel) {
             <p-floatlabel variant="in">
               <ng-container [ngTemplateOutlet]="fieldTpl" />
               @if (label) {
@@ -78,7 +78,7 @@ let nextInputId = 0;
               }
             </p-floatlabel>
           } @else {
-            @if (label && labelPosition === 'default') {
+            @if (label && labelPosition === 'top') {
               <ng-container [ngTemplateOutlet]="labelTpl" />
             }
             <ng-container [ngTemplateOutlet]="fieldTpl" />
@@ -98,7 +98,7 @@ let nextInputId = 0;
           <span class="extra-inputtext-required" aria-hidden="true">*</span>
         }
         {{ label }}
-        @if (info && labelPosition !== 'float') {
+        @if (info && !floatLabel) {
           <i class="extra-inputtext-label-icon ti ti-info-circle" [extra-tooltip]="info"></i>
         }
       </label>
@@ -182,7 +182,9 @@ export class ExtraInputTextComponent implements ControlValueAccessor, OnInit, On
   @Input() label = '';
   /** Показывает маркер «*» перед лейблом (визуальный, валидацию не включает). */
   @Input() requiredMark = false;
-  @Input() labelPosition: ExtraInputTextLabelPosition = 'default';
+  @Input() labelPosition: ExtraInputTextLabelPosition = 'top';
+  /** Плавающий лейбл внутри поля (PrimeNG `p-floatlabel`); перекрывает `labelPosition`. */
+  @Input({ transform: booleanAttribute }) floatLabel = false;
   @Input({ transform: booleanAttribute }) clearable = false;
   @Input({ transform: booleanAttribute }) readonly = false;
   @Input() caption = '';

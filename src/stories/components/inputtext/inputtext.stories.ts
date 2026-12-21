@@ -58,12 +58,22 @@ import { ExtraInputTextComponent } from '@cdek-it/angular-ui-kit';
     },
     labelPosition: {
       control: 'select',
-      options: ['default', 'float', 'left'],
+      options: ['top', 'left'],
+      if: { arg: 'floatLabel', truthy: false },
       description: 'Положение лейбла',
       table: {
         category: 'Свойства',
-        defaultValue: { summary: 'default' },
-        type: { summary: "'default' | 'float' | 'left'" }
+        defaultValue: { summary: 'top' },
+        type: { summary: "'top' | 'left'" }
+      }
+    },
+    floatLabel: {
+      control: 'boolean',
+      description: 'Плавающий лейбл внутри поля',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
       }
     },
     requiredMark: {
@@ -236,7 +246,8 @@ import { ExtraInputTextComponent } from '@cdek-it/angular-ui-kit';
   args: {
     placeholder: 'Placeholder',
     label: 'Label',
-    labelPosition: 'default',
+    labelPosition: 'top',
+    floatLabel: false,
     requiredMark: true,
     clearable: false,
     readonly: false,
@@ -272,8 +283,9 @@ const renderInputText = (args: Partial<Omit<InputTextArgs, 'onClear'>>) => {
 
   if (args.placeholder) parts.push(`placeholder="${escape(args.placeholder)}"`);
   if (args.label) parts.push(`label="${escape(args.label)}"`);
-  if (args.labelPosition && args.labelPosition !== 'default')
+  if (!args.floatLabel && args.labelPosition && args.labelPosition !== 'top')
     parts.push(`labelPosition="${escape(args.labelPosition)}"`);
+  if (args.floatLabel) parts.push(`[floatLabel]="true"`);
   if (args.requiredMark) parts.push(`[requiredMark]="true"`);
   if (args.clearable) parts.push(`[clearable]="true"`);
   if (args.readonly) parts.push(`[readonly]="true"`);
@@ -339,7 +351,7 @@ export const Readonly: Story = {
 
 export const FloatLabel: Story = {
   name: 'FloatLabel',
-  args: { labelPosition: 'float', label: 'FloatLabel' },
+  args: { floatLabel: true, label: 'FloatLabel' },
   render: (args) => renderInputText(args)
 };
 
