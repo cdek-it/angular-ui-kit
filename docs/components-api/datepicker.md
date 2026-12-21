@@ -39,16 +39,6 @@
 | `showOtherMonths` | показывает дни соседних месяцев | `boolean` | `true` |
 | `selectOtherMonths` | разрешает выбирать дни соседних месяцев | `boolean` | `false` |
 | `inputId` | id поля, связанный с label | `string` | уникальный id |
-| `invalid` | явная невалидность; также учитывается touched/dirty связанного NgControl | `boolean` | `false` |
-
-`view="date"` сохраняется для существующих шаблонов; каноническое имя режима дней — `day`.
-`view="time"` показывает только панель времени. При `inline=true` label/caption и поле ввода не рендерятся.
-`floatLabel=true` перекрывает `labelPosition` и подавляет placeholder; метка поднимается при фокусе или значении.
-`required` подключён как NG_VALIDATORS-валидатор. `disabled` задаётся через FormControl, не через Input.
-
-Миграция: **BREAKING** `size="medium"` → `size="base"`; `[showClear]` → `[clearable]`.
-
-Названия месяцев и дней недели, а также подписи кнопок навигации для скринридера берутся из перевода PrimeNG (`providePrimeNG({ translation })`, `PrimeNG.setTranslation`); по умолчанию `provideExtraThemes()` задаёт русский.
 
 # Стекозависимые пропсы
 
@@ -58,24 +48,23 @@
 
 # События
 
-| Событие       | Описание                                     | Типизация                                         |
-| ------------- | -------------------------------------------- | ------------------------------------------------- |
-| `input`       | срабатывает при ручном вводе значения в поле | `(event: Event) => void`                          |
-| `select`      | срабатывает при выборе даты в календаре      | `(value: Date) => void`                           |
-| `clear`       | срабатывает при очистке значения             | `() => void`                                      |
-| `show`        | срабатывает при открытии календаря           | `() => void`                                      |
-| `hide`        | срабатывает при закрытии календаря           | `() => void`                                      |
-| `monthChange` | срабатывает при смене месяца                 | `(event: ExtraDatePickerViewChangeEvent) => void` |
-| `yearChange`  | срабатывает при смене года                   | `(event: ExtraDatePickerViewChangeEvent) => void` |
-| `todayClick`  | срабатывает при клике по кнопке «Сегодня»    | `(value: Date) => void`                           |
-| `clearClick`  | срабатывает при клике по кнопке «Очистить»   | `() => void`                                      |
-
-| `focus` | получение фокуса полем | `(event: Event) => void` |
-| `blur` | потеря фокуса полем, помечает FormControl touched | `(event: Event) => void` |
+| Событие       | Описание                                          | Типизация                                         |
+| ------------- | ------------------------------------------------- | ------------------------------------------------- |
+| `input`       | срабатывает при ручном вводе значения в поле      | `(event: Event) => void`                          |
+| `select`      | срабатывает при выборе даты в календаре           | `(value: Date) => void`                           |
+| `clear`       | срабатывает при очистке значения                  | `() => void`                                      |
+| `show`        | срабатывает при открытии календаря                | `() => void`                                      |
+| `hide`        | срабатывает при закрытии календаря                | `() => void`                                      |
+| `monthChange` | срабатывает при смене месяца                      | `(event: ExtraDatePickerViewChangeEvent) => void` |
+| `yearChange`  | срабатывает при смене года                        | `(event: ExtraDatePickerViewChangeEvent) => void` |
+| `todayClick`  | срабатывает при клике по кнопке «Сегодня»         | `(value: Date) => void`                           |
+| `clearClick`  | срабатывает при клике по кнопке «Очистить»        | `() => void`                                      |
+| `focus`       | получение фокуса полем                            | `(event: Event) => void`                          |
+| `blur`        | потеря фокуса полем, помечает FormControl touched | `(event: Event) => void`                          |
 
 # ExtraDatePickerViewChangeEvent
 
-Событие смены месяца/года, передаётся в `onMonthChange` и `onYearChange`.
+Событие смены месяца/года, передаётся в `monthChange` и `yearChange`.
 
 | Свойство | Описание        | Типизация |
 | -------- | --------------- | --------- |

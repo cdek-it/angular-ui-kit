@@ -94,7 +94,7 @@ import { ExtraDatePickerComponent } from '@cdek-it/angular-ui-kit';
     },
     invalid: {
       control: 'boolean',
-      description: 'Флаг невалидности поля (меняет цвет границ)',
+      description: 'Невалидность поля, управляется через FormControl',
       table: {
         category: 'Props',
         defaultValue: { summary: 'false' }

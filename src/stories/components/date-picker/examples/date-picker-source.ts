@@ -8,7 +8,6 @@ export type DatePickerArgs = Pick<
   | 'showButtonBar'
   | 'showTime'
   | 'inline'
-  | 'invalid'
   | 'readonly'
   | 'placeholder'
   | 'dateFormat'
@@ -47,7 +46,7 @@ export type DatePickerArgs = Pick<
   | 'onHide'
   | 'onTodayClick'
   | 'onClearClick'
-> & { hourFormat: string | number; disabled: boolean; value: Date | Date[] | number | null };
+> & { hourFormat: string | number; disabled: boolean; invalid: boolean; value: Date | Date[] | number | null };
 
 export interface DatePickerSourceOptions {
   selector: string;
@@ -175,6 +174,7 @@ export function buildDatePickerSource(
   const formImports = args.invalid
     ? 'FormControl, ReactiveFormsModule, Validators'
     : 'FormControl, ReactiveFormsModule';
+  const touchedBlock = args.invalid ? '\n\n  constructor() {\n    this.control.markAsTouched();\n  }' : '';
   const template =
     '    <extra-date-picker\n' +
     attributes.map((attribute) => '      ' + attribute).join('\n') +
@@ -194,7 +194,7 @@ ${escapeTemplate(template)}
   \`
 })
 export class ${className} {
-  control = new FormControl<Date | Date[] | null>(${initial}${validators});${fields.length ? '\n' + fields.join('\n') : ''}
+  control = new FormControl<Date | Date[] | null>(${initial}${validators});${fields.length ? '\n' + fields.join('\n') : ''}${touchedBlock}
 }
 `;
 }

@@ -7,15 +7,18 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   EventEmitter,
   forwardRef,
   inject,
   Input,
+  OnInit,
   OnDestroy,
   Output,
   ViewChild
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { Subscription } from 'rxjs';
 import {
   FormsModule,
   ControlValueAccessor,
@@ -298,14 +301,44 @@ export type ExtraDatePickerIconDisplay = 'input' | 'button';
     </ng-template>
   `
 })
-export class ExtraDatePickerComponent implements ControlValueAccessor, AfterViewInit, OnDestroy, OnChanges, Validator {
+export class ExtraDatePickerComponent
+  implements ControlValueAccessor, OnInit, AfterViewInit, OnDestroy, OnChanges, Validator
+{
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly primeng = inject(PrimeNG);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private ngControl: NgControl | null = null;
+  private observedControl: AbstractControl | null = null;
+  private controlEvents?: Subscription;
   private onValidatorChange: () => void = () => {};
-  private explicitInvalid = false;
+  private _onChange: (value: Date | Date[] | null) => void = () => {};
+  private _onTouched: () => void = () => {};
+  private inputPtCache?: { key: string; value: Record<string, unknown> };
+  private selectOverlayGuard: ((e: MouseEvent) => void) | null = null;
+  private panelMouseoverHandler: ((e: Event) => void) | null = null;
+  private panelMouseleaveHandler: (() => void) | null = null;
+  private rangeStart: Date | null = null;
 
   private readonly instanceId = nextInstanceId++;
+
+  @ViewChild('dpRef') dpRef!: DatePicker;
+
+  months = this.buildMonths();
+  readonly years = YEARS;
+
+  dpCurrentMonth = new Date().getMonth();
+  dpCurrentYear = new Date().getFullYear();
+
+  hourInput = '00';
+  minuteInput = '00';
+
+  readonly hourInputId = `extra-date-picker-hour-${this.instanceId}`;
+  readonly minuteInputId = `extra-date-picker-minute-${this.instanceId}`;
+
+  modelValue: Date | Date[] | null = null;
+  disabled = false;
+  overlayOpen = false;
 
   @Input() dateFormat = 'dd.mm.yy';
   @Input() selectionMode: ExtraDatePickerSelectionMode = 'single';
@@ -319,9 +352,6 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
   @Input({ transform: booleanAttribute }) clearable = false;
   @Input() placeholder: string | undefined = undefined;
   @Input({ transform: booleanAttribute }) readonly = false;
-  @Input({ transform: booleanAttribute }) set invalid(value: boolean) {
-    this.explicitInvalid = value;
-  }
   @Input() label = '';
   @Input() labelPosition: 'top' | 'left' = 'top';
   @Input({ transform: booleanAttribute }) floatLabel = false;
@@ -358,6 +388,15 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
   @Output() onTodayClick = new EventEmitter<Date>();
   @Output() onClearClick = new EventEmitter<void>();
 
+  constructor() {
+    // Month names come from the PrimeNG translation; rebuild them when it changes at runtime.
+    // markForCheck also refreshes the nav button labels, which read the translation in the template
+    this.primeng.translationObserver.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.months = this.buildMonths();
+      this.cdr.markForCheck();
+    });
+  }
+
   get primeView(): 'date' | 'month' | 'year' {
     return this.view === 'month' || this.view === 'year' ? this.view : 'date';
   }
@@ -375,40 +414,30 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
       .join(' ');
   }
 
-  @ViewChild('dpRef') dpRef!: DatePicker;
-
-  months = this.buildMonths();
-  readonly years = YEARS;
-
-  dpCurrentMonth = new Date().getMonth();
-  dpCurrentYear = new Date().getFullYear();
-
-  hourInput = '00';
-  minuteInput = '00';
-
-  readonly hourInputId = `extra-date-picker-hour-${this.instanceId}`;
-  readonly minuteInputId = `extra-date-picker-minute-${this.instanceId}`;
-
-  modelValue: Date | Date[] | null = null;
-  disabled = false;
-  overlayOpen = false;
-
   get invalid(): boolean {
-    const control = this.injector.get(NgControl, null, { self: true, optional: true });
-    return !this.overlayOpen && (this.explicitInvalid || !!(control?.invalid && (control.touched || control.dirty)));
+    return !this.overlayOpen && !!(this.ngControl?.invalid && (this.ngControl.touched || this.ngControl.dirty));
   }
 
-  private inputPtCache?: { key: string; value: Record<string, unknown> };
-
   get inputPt(): Record<string, unknown> {
-    const key = `${this.autocomplete}|${this.invalid}`;
+    const invalid = this.invalid;
+    const key = `${this.autocomplete}|${invalid}`;
     if (this.inputPtCache?.key !== key) {
       this.inputPtCache = {
         key,
-        value: { pcInputText: { root: { autocomplete: this.autocomplete, 'aria-invalid': this.invalid ? 'true' : null } } }
+        value: { pcInputText: { root: { autocomplete: this.autocomplete, 'aria-invalid': invalid ? 'true' : null } } }
       };
     }
     return this.inputPtCache.value;
+  }
+
+  get primeSize(): 'small' | 'large' | undefined {
+    if (this.size === 'small') return 'small';
+    if (this.size === 'large' || this.size === 'xlarge') return 'large';
+    return undefined;
+  }
+
+  ngOnInit(): void {
+    this.ngControl = this.injector.get(NgControl, null, { self: true, optional: true });
   }
 
   validate(control: AbstractControl): ValidationErrors | null {
@@ -423,27 +452,14 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
     if (changes['required']) this.onValidatorChange();
     if (this.dpRef && this.inline) this.syncTimeInputs();
   }
+
   onInputBlur(event: Event): void {
     this._onTouched();
     this.onBlur.emit(event);
   }
 
-  constructor() {
-    // Month names come from the PrimeNG translation; rebuild them when it changes at runtime.
-    // markForCheck also refreshes the nav button labels, which read the translation in the template
-    this.primeng.translationObserver.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.months = this.buildMonths();
-      this.cdr.markForCheck();
-    });
-  }
-
-  get primeSize(): 'small' | 'large' | undefined {
-    if (this.size === 'small') return 'small';
-    if (this.size === 'large' || this.size === 'xlarge') return 'large';
-    return undefined;
-  }
-
   ngAfterViewInit(): void {
+    this.observeControl();
     // Sync initial month/year for inline mode (panel renders immediately)
     if (this.inline) {
       queueMicrotask(() => {
@@ -451,6 +467,17 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
         this.syncTimeInputs();
       });
     }
+  }
+
+  private observeControl(): void {
+    const control = this.ngControl?.control ?? null;
+    if (this.observedControl === control) return;
+    this.controlEvents?.unsubscribe();
+    this.observedControl = control;
+    this.controlEvents = control?.events
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.cdr.markForCheck());
+    this.cdr.markForCheck();
   }
 
   private buildMonths(): { name: string; value: number }[] {
@@ -607,8 +634,6 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
     this.cdr.markForCheck();
   }
 
-  private selectOverlayGuard: ((e: MouseEvent) => void) | null = null;
-
   private attachSelectOverlayGuard(): void {
     if (this.selectOverlayGuard) return;
     this.selectOverlayGuard = (e: MouseEvent) => {
@@ -627,10 +652,6 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
   }
 
   // ── Range hover preview ──────────────────────────────────────────────────
-
-  private panelMouseoverHandler: ((e: Event) => void) | null = null;
-  private panelMouseleaveHandler: (() => void) | null = null;
-  private rangeStart: Date | null = null;
 
   onPanelShow(): void {
     this.overlayOpen = true;
@@ -661,11 +682,9 @@ export class ExtraDatePickerComponent implements ControlValueAccessor, AfterView
 
   // ── ControlValueAccessor ──────────────────────────────────────────────────
 
-  private _onChange: (value: Date | Date[] | null) => void = () => {};
-  private _onTouched: () => void = () => {};
-
   writeValue(value: Date | Date[] | null): void {
     this.modelValue = value ?? null;
+    this.observeControl();
     if (this.inline) queueMicrotask(() => this.syncTimeInputs());
     this.cdr.markForCheck();
   }
