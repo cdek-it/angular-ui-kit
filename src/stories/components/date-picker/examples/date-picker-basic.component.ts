@@ -1,20 +1,14 @@
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ExtraDatePickerComponent } from '../../../../lib/components/date-picker/date-picker.component';
+import { StoryObj } from '@storybook/angular';
+import { datePickerRender, datePickerSource } from './date-picker-default.component';
+import { DatePickerArgs } from './date-picker-source';
 
-const template = `
-<extra-date-picker
-  [formControl]="dateControl"
-  placeholder="Выберите дату доставки"
-></extra-date-picker>
-`;
-
-@Component({
-  selector: 'app-date-picker-basic',
-  standalone: true,
-  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
-  template,
-})
-export class DatePickerBasicComponent {
-  dateControl = new FormControl<Date | null>(null);
-}
+export const Default: StoryObj<DatePickerArgs> = {
+  args: {},
+  render: (args) => datePickerRender(args),
+  parameters: {
+    docs: {
+      description: { story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.' },
+      source: datePickerSource('app-date-picker-basic', 'DatePickerBasicComponent')
+    }
+  }
+};
