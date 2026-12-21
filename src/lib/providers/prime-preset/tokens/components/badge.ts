@@ -2,8 +2,6 @@ export const badgeCss = ({ dt }: { dt: (token: string) => string }): string => `
 .p-badge.p-component {
   font-family: ${dt('fonts.fontFamily.heading')};
   line-height: ${dt('fonts.lineHeight.250')};
-  /* Figma: корень бейджа HUG — высота складывается из line-height и padding. */
-  height: auto;
 }
 
 .p-badge.p-badge-sm {
