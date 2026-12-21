@@ -1,5 +1,16 @@
 import type { Aria, Translation } from 'primeng/api';
 
+declare module 'primeng/api' {
+  interface Aria {
+    /** Доступное имя контрола без label (кит). */
+    select?: string;
+    password?: string;
+    showPassword?: string;
+    hidePassword?: string;
+    clearPassword?: string;
+  }
+}
+
 // Полный перевод: без любого ключа PrimeNG молча подставит английский текст,
 // поэтому пропуск — ошибка компиляции (в том числе после обновления PrimeNG)
 type FullTranslation = Required<Omit<Translation, 'aria'>> & { aria: Required<Aria> };
@@ -98,6 +109,11 @@ export const RU_TRANSLATION: FullTranslation = {
     selectAll: 'Выбрать всё',
     unselectAll: 'Снять всё',
     close: 'Закрыть',
+    select: 'Выбор',
+    password: 'Пароль',
+    showPassword: 'Показать пароль',
+    hidePassword: 'Скрыть пароль',
+    clearPassword: 'Очистить пароль',
     previous: 'Назад',
     next: 'Вперёд',
     navigation: 'Навигация',

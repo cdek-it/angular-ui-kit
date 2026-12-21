@@ -28,6 +28,7 @@ import { drawerCss } from './tokens/components/drawer';
 import { datePickerCss } from './tokens/components/date-picker';
 import { accordionCss } from './tokens/components/accordion';
 import { badgeCss } from './tokens/components/badge';
+import { breadcrumbCss } from './tokens/components/breadcrumb';
 import { chipCss } from './tokens/components/chip';
 import { dataTableCss } from './tokens/components/data-table';
 import { dialogCss } from './tokens/components/dialog';
@@ -133,7 +134,7 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
       ...(tokens.components.select as unknown as ComponentsDesignTokens['select']),
       css: selectCss
     },
-    passwordCss: {
+    password: {
       ...(tokens.components.password as unknown as ComponentsDesignTokens['password']),
       css: passwordCss
     },
@@ -164,6 +165,10 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
     badge: {
       ...(tokens.components.badge as unknown as ComponentsDesignTokens['badge']),
       css: badgeCss
+    },
+    breadcrumb: {
+      ...(tokens.components.breadcrumb as unknown as ComponentsDesignTokens['breadcrumb']),
+      css: breadcrumbCss
     },
     chip: {
       ...(tokens.components.chip as unknown as ComponentsDesignTokens['chip']),

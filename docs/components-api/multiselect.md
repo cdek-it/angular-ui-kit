@@ -25,7 +25,7 @@
 | `optionGroupChildren` | наименование поля группы со списком дочерних опций                              | `string`                                                       | `'items'`                 |
 | `group`               | включает группировку опций (данные — `ExtraMultiSelectGroup[]`)                 | `boolean`                                                      | `false`                   |
 | `caption`             | текст пояснения под полем                                                       | `string`                                                       | `''`                      |
-| `captionSeverity`     | вариант подписи (цвет и иконка): `base`, `success`, `warning`, `danger`, `info` | `ExtraCaptionSeverity`                                         | `base`                    |
+| `captionSeverity`     | вариант пояснения (цвет и иконка)                                               | `ExtraCaptionSeverity`                                         | `base`                    |
 | `info`                | текст с доп. информацией (показывается в тултипе иконки ti-info-circle)         | `string`                                                       | `''`                      |
 | `size`                | размер поля                                                                     | `small \| base \| large \| xlarge`                             | `base`                    |
 | `readonly`            | только для чтения                                                               | `boolean`                                                      | `false`                   |
@@ -45,6 +45,16 @@
 | Описание           | Angular                                         | Vue          | React   | Типизация | По умолчанию |
 | ------------------ | ----------------------------------------------- | ------------ | ------- | --------- | ------------ |
 | выбранные значения | `ngModel` \| `formControl` \| `formControlName` | `modelValue` | `value` | `any[]`   | `null`       |
+
+# ExtraCaptionSeverity
+
+| Значение  | Описание                 |
+| --------- | ------------------------ |
+| `base`    | нейтральное пояснение    |
+| `success` | сообщение об успехе      |
+| `warning` | предупреждение           |
+| `danger`  | сообщение об ошибке      |
+| `info`    | информационное сообщение |
 
 # ExtraMultiSelectOption
 

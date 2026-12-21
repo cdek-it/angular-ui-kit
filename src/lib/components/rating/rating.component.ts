@@ -112,7 +112,7 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
     afterNextRender(() => {
       queueMicrotask(() => {
         if (this.autofocus && !this.disabled && !this.isReadonly) {
-          const inputs = [...(this.rating?.nativeElement.querySelectorAll<HTMLInputElement>('input') ?? [])];
+          const inputs = Array.from(this.rating?.nativeElement.querySelectorAll<HTMLInputElement>('input') ?? []);
           (inputs.find((_input, index) => index + 1 === this.modelValue) ?? inputs[0])?.focus();
         }
       });
@@ -170,7 +170,7 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
     const option = event.target.closest('.p-rating-option');
     if (option)
       this.hoverValue =
-        [...(this.rating?.nativeElement.querySelectorAll('.p-rating-option') ?? [])].indexOf(option) + 1;
+        Array.from(this.rating?.nativeElement.querySelectorAll('.p-rating-option') ?? []).indexOf(option) + 1;
   }
 
   handleKeydown(event: KeyboardEvent): void {
@@ -179,7 +179,9 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
     if (this.disabled || this.isReadonly) return;
     this.hoverValue = 0;
     this.hoverLocked = true;
-    const inputs = [...(this.rating?.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [])];
+    const inputs = Array.from(
+      this.rating?.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? []
+    );
     if (!inputs.length) return;
     const current = Math.max(0, inputs.indexOf(event.target as HTMLInputElement));
     let next = current;

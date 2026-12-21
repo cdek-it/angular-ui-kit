@@ -1,5 +1,6 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { PrimeNG, providePrimeNG } from 'primeng/config';
 import { RU_TRANSLATION } from '../../providers/prime-preset/locale/ru';
@@ -21,6 +22,99 @@ const EN_MONTHS = [
 ];
 
 const baseProviders = [provideZonelessChangeDetection(), provideNoopAnimations()];
+
+@Component({
+  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
+  template: '<extra-date-picker [formControl]="control" [required]="required" />'
+})
+class DatePickerFormHost {
+  control = new FormControl<Date | null>(null);
+  required = false;
+}
+
+@Component({
+  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
+  template: '<form [formGroup]="form"><extra-date-picker formControlName="date" /></form>'
+})
+class DatePickerNamedFormHost {
+  form = new FormGroup({ date: new FormControl<Date | null>(null) });
+}
+
+describe('ExtraDatePickerComponent: валидация формы', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: baseProviders }));
+
+  it('проверяет обязательность через валидатор Angular', async () => {
+    const fixture = TestBed.createComponent(DatePickerFormHost);
+    fixture.componentInstance.required = true;
+    await fixture.whenStable();
+    const control = fixture.componentInstance.control;
+
+    expect(control.hasError('required')).toBeTrue();
+    control.setValue(new Date(2026, 11, 21));
+    await fixture.whenStable();
+    expect(control.valid).toBeTrue();
+  });
+
+  it('обновляет aria-invalid при изменении ошибок и состояния touched внешнего контрола', async () => {
+    const fixture = TestBed.createComponent(DatePickerFormHost);
+    await fixture.whenStable();
+    const control = fixture.componentInstance.control;
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input.p-datepicker-input');
+
+    control.setErrors({ custom: true });
+    await fixture.whenStable();
+    expect(input.hasAttribute('aria-invalid')).toBeFalse();
+
+    control.markAsTouched();
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+
+    control.setErrors(null);
+    await fixture.whenStable();
+    expect(input.hasAttribute('aria-invalid')).toBeFalse();
+
+    control.setErrors({ custom: true });
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('обновляет невалидность поля с formControlName', async () => {
+    const fixture = TestBed.createComponent(DatePickerNamedFormHost);
+    await fixture.whenStable();
+    const control = fixture.componentInstance.form.controls.date;
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input.p-datepicker-input');
+
+    control.markAsTouched();
+    control.setErrors({ custom: true });
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+
+    control.setErrors(null);
+    await fixture.whenStable();
+    expect(input.hasAttribute('aria-invalid')).toBeFalse();
+  });
+
+  it('учитывает ошибки нового FormControl при замене контрола', async () => {
+    const fixture = TestBed.createComponent(DatePickerFormHost);
+    await fixture.whenStable();
+    const original = fixture.componentInstance.control;
+    fixture.componentInstance.control = new FormControl<Date | null>(null);
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+
+    const control = fixture.componentInstance.control;
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input.p-datepicker-input');
+    original.markAsTouched();
+    original.setErrors({ custom: true });
+    await fixture.whenStable();
+    expect(input.hasAttribute('aria-invalid')).toBeFalse();
+
+    control.markAsTouched();
+    control.setErrors({ custom: true });
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+});
 
 describe('ExtraDatePickerComponent: локализация', () => {
   let fixture: ComponentFixture<ExtraDatePickerComponent>;

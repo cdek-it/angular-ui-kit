@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { providePrimeNG } from 'primeng/config';
@@ -36,7 +36,7 @@ describe('ExtraSelectComponent: семантика', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [GroupedHostComponent, EditableHostComponent],
-      providers: [provideNoopAnimations(), providePrimeNG({})]
+      providers: [provideZonelessChangeDetection(), provideNoopAnimations(), providePrimeNG({})]
     }).compileComponents();
   });
 

@@ -1,21 +1,14 @@
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ExtraDatePickerComponent } from '../../../../lib/components/date-picker/date-picker.component';
+import { StoryObj } from '@storybook/angular';
+import { datePickerRender, datePickerSource } from './date-picker-default.component';
+import { DatePickerArgs } from './date-picker-source';
 
-const template = `
-<extra-date-picker
-  [formControl]="dateControl"
-  [showTime]="true"
-  placeholder="Дата и время отправки"
-></extra-date-picker>
-`;
-
-@Component({
-  selector: 'app-date-picker-time',
-  standalone: true,
-  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
-  template,
-})
-export class DatePickerTimeComponent {
-  dateControl = new FormControl<Date | null>(null);
-}
+export const Time: StoryObj<DatePickerArgs> = {
+  args: { showTime: true },
+  render: (args) => datePickerRender(args),
+  parameters: {
+    docs: {
+      description: { story: 'Выбор даты и времени для указания точного момента отправки.' },
+      source: datePickerSource('app-date-picker-time', 'DatePickerTimeComponent')
+    }
+  }
+};
