@@ -20,12 +20,12 @@
 | `requiredMark`    | `boolean`                    | `false`            | Только визуальная звёздочка, без валидатора.                               |
 | `clearable`       | `boolean`                    | `false`            | Кнопка очистки непустого значения; отсутствует у disabled/readonly.        |
 | `info`            | `string`                     | `""`               | Текст tooltip на иконке лейбла; иконка скрыта у FloatLabel.                |
-| `promptLabel`     | `string`                     | `"Введите пароль"` | Текст для пустого пароля в панели.                                         |
-| `weakLabel`       | `string`                     | `"Слабый"`         | Текст слабого пароля.                                                      |
-| `mediumLabel`     | `string`                     | `"Средний"`        | Текст среднего пароля.                                                     |
-| `strongLabel`     | `string`                     | `"Надёжный"`       | Текст надёжного пароля.                                                    |
+| `promptLabel`     | `string`                     | `""`               | Текст для пустого пароля в панели, по умолчанию из словаря PrimeNG.         |
+| `weakLabel`       | `string`                     | `""`               | Текст слабого пароля, по умолчанию из словаря PrimeNG.                      |
+| `mediumLabel`     | `string`                     | `""`               | Текст среднего пароля, по умолчанию из словаря PrimeNG.                     |
+| `strongLabel`     | `string`                     | `""`               | Текст надёжного пароля, по умолчанию из словаря PrimeNG.                    |
 | `inputStyleClass` | `string \| undefined`        | —                  | Дополнительные CSS-классы внутреннего input.                               |
-| `ariaLabel`       | `string \| undefined`        | —                  | Доступное имя поля; без label используется «Пароль».                       |
+| `ariaLabel`       | `string \| undefined`        | —                  | Доступное имя поля; без label и ariaLabelledBy берётся из словаря PrimeNG.  |
 | `ariaLabelledBy`  | `string \| undefined`        | —                  | ID внешнего элемента, задающего доступное имя.                             |
 | `appendTo`        | `any`                        | `"body"`           | Место панели: body, self или HTMLElement.                                  |
 | `autofocus`       | `boolean`                    | `false`            | Фокус при монтировании включённого поля.                                   |

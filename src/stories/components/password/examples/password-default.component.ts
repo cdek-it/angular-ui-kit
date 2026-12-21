@@ -112,10 +112,10 @@ export class PasswordDefaultComponent {
   @Input() requiredMark = false;
   @Input() clearable = false;
   @Input() info = '';
-  @Input() promptLabel = 'Введите пароль';
-  @Input() weakLabel = 'Слабый';
-  @Input() mediumLabel = 'Средний';
-  @Input() strongLabel = 'Надёжный';
+  @Input() promptLabel = '';
+  @Input() weakLabel = '';
+  @Input() mediumLabel = '';
+  @Input() strongLabel = '';
   @Input() inputStyleClass: string | undefined;
   @Input() ariaLabel: string | undefined;
   @Input() ariaLabelledBy: string | undefined;

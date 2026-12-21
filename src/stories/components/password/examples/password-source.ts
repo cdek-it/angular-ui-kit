@@ -100,12 +100,12 @@ function passwordAttributes(a: PasswordArgs): string[] {
   if (a.requiredMark) parts.push('[requiredMark]="true"');
   if (a.clearable) parts.push('[clearable]="true"');
   if (a.info) parts.push(`info="${escapeAttribute(a.info)}"`);
-  if (a.promptLabel && a.promptLabel !== 'Введите пароль') {
+  if (a.promptLabel) {
     parts.push(`promptLabel="${escapeAttribute(a.promptLabel)}"`);
   }
-  if (a.weakLabel && a.weakLabel !== 'Слабый') parts.push(`weakLabel="${escapeAttribute(a.weakLabel)}"`);
-  if (a.mediumLabel && a.mediumLabel !== 'Средний') parts.push(`mediumLabel="${escapeAttribute(a.mediumLabel)}"`);
-  if (a.strongLabel && a.strongLabel !== 'Надёжный') parts.push(`strongLabel="${escapeAttribute(a.strongLabel)}"`);
+  if (a.weakLabel) parts.push(`weakLabel="${escapeAttribute(a.weakLabel)}"`);
+  if (a.mediumLabel) parts.push(`mediumLabel="${escapeAttribute(a.mediumLabel)}"`);
+  if (a.strongLabel) parts.push(`strongLabel="${escapeAttribute(a.strongLabel)}"`);
   if (a.inputStyleClass) parts.push(`inputStyleClass="${escapeAttribute(a.inputStyleClass)}"`);
   if (a.ariaLabel) parts.push(`ariaLabel="${escapeAttribute(a.ariaLabel)}"`);
   if (a.ariaLabelledBy) parts.push(`ariaLabelledBy="${escapeAttribute(a.ariaLabelledBy)}"`);

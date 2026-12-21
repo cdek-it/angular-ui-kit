@@ -18,10 +18,9 @@ export const passwordCss = ({ dt }: { dt: (token: string) => string }): string =
 .p-password.extra-password-field .p-password-input:disabled { opacity: 1; background: ${dt('password.extend.field.disabledBackground')}; color: ${dt('color.fg.muted')}; }
 .p-password.extra-password-field .p-password-input:enabled:read-only { background: ${dt('password.extend.field.readonlyBackground')}; }
 .p-password.extra-password-field .p-password-toggle-mask-icon, .p-password.extra-password-field .p-password-clear-icon { display: flex; align-items: center; justify-content: center; top: 50%; transform: translateY(-50%); margin: 0; color: ${dt('password.icon.color')}; inset-inline-end: ${dt('password.extend.field.paddingX')}; }
-.extra-password-mask-toggle, .extra-password-clear { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.extra-password-mask-toggle, .extra-password-clear { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; font-size: inherit; line-height: 1; cursor: pointer; }
 .extra-password-mask-toggle:disabled { cursor: default; }
 .extra-password-mask-toggle:focus-visible, .extra-password-clear:focus-visible { outline: ${dt('password.extend.field.focusRingWidth')} solid ${dt('password.extend.field.hoverBorderColor')}; outline-offset: ${dt('dimension.space.50')}; border-radius: ${dt('dimension.borderRadius.100')}; }
-.extra-password-mask-toggle i, .extra-password-clear i { font-size: inherit; line-height: 1; }
 .p-password-overlay { width: 0; box-sizing: border-box; border: 0; outline: ${dt('password.extend.borderWidth')} solid ${dt('password.overlay.borderColor')}; font-family: ${dt('fonts.fontFamily.base')}; }
 .p-password-overlay > small { font-family: ${dt('fonts.fontFamily.base')}; font-size: ${dt('fonts.fontSize.200')}; line-height: ${dt('fonts.lineHeight.300')}; }
 .p-password-meter-text { font-family: ${dt('fonts.fontFamily.base')}; font-size: ${dt('fonts.fontSize.200')}; font-weight: ${dt('fonts.fontWeight.regular')}; line-height: ${dt('fonts.lineHeight.300')}; color: ${dt('password.overlay.color')}; }

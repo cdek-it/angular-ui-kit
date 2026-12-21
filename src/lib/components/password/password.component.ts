@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  computed,
   ContentChild,
   Directive,
   EventEmitter,
@@ -28,11 +29,15 @@ import {
   Validators
 } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Password } from 'primeng/password';
-import { PrimeTemplate } from 'primeng/api';
+import { PrimeTemplate, type Translation } from 'primeng/api';
+import { PrimeNG } from 'primeng/config';
 import { FloatLabel } from 'primeng/floatlabel';
+import { map } from 'rxjs';
 import { ExtraCaptionComponent, ExtraCaptionSeverity } from '@cdek-it/angular-ui-kit/components/caption';
 import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/tooltip';
+import { RU_TRANSLATION } from '@cdek-it/angular-ui-kit/providers';
 
 export type ExtraPasswordSize = 'small' | 'base' | 'large' | 'xlarge';
 export type ExtraPasswordLabelPosition = 'top' | 'left';
@@ -142,7 +147,7 @@ export class ExtraPasswordFooterDirective {}
         [fluid]="fluid"
         [invalid]="invalid"
         [inputId]="inputId"
-        [ariaLabel]="ariaLabel ?? (!label && !ariaLabelledBy ? 'Пароль' : undefined)"
+        [ariaLabel]="resolvedAriaLabel"
         [ariaLabelledBy]="ariaLabelledBy"
         [appendTo]="appendTo"
         [autofocus]="autofocus"
@@ -157,38 +162,32 @@ export class ExtraPasswordFooterDirective {}
       >
         <ng-template #showicon>
           <button
-            class="extra-password-mask-toggle"
+            class="extra-password-mask-toggle ti ti-eye"
             type="button"
-            aria-label="Показать пароль"
+            [attr.aria-label]="passwordAria().showPassword"
             [attr.aria-controls]="inputId"
             [disabled]="disabled"
             (mousedown)="$event.preventDefault()"
-          >
-            <i class="ti ti-eye" aria-hidden="true"></i>
-          </button>
+          ></button>
         </ng-template>
         <ng-template #hideicon>
           <button
-            class="extra-password-mask-toggle"
+            class="extra-password-mask-toggle ti ti-eye-off"
             type="button"
-            aria-label="Скрыть пароль"
+            [attr.aria-label]="passwordAria().hidePassword"
             [attr.aria-controls]="inputId"
             [disabled]="disabled"
             (mousedown)="$event.preventDefault()"
-          >
-            <i class="ti ti-eye-off" aria-hidden="true"></i>
-          </button>
+          ></button>
         </ng-template>
         <ng-template #clearicon>
           <button
-            class="extra-password-clear"
+            class="extra-password-clear ti ti-x"
             type="button"
-            aria-label="Очистить пароль"
+            [attr.aria-label]="passwordAria().clearPassword"
             [attr.aria-controls]="inputId"
             (mousedown)="$event.preventDefault()"
-          >
-            <i class="ti ti-x" aria-hidden="true"></i>
-          </button>
+          ></button>
         </ng-template>
         @if (headerTemplate) {
           <ng-template pTemplate="header">
@@ -207,7 +206,23 @@ export class ExtraPasswordFooterDirective {}
 export class ExtraPasswordComponent implements ControlValueAccessor, OnInit, OnChanges, Validator {
   private readonly _injector = inject(Injector);
   private readonly _cdr = inject(ChangeDetectorRef);
+  private readonly _primeng = inject(PrimeNG);
   private _ngControl: NgControl | null = null;
+  private readonly _ariaTranslation = toSignal(
+    this._primeng.translationObserver.pipe(map((translation: Translation) => translation.aria)),
+    { initialValue: this._primeng.translation.aria }
+  );
+
+  readonly passwordAria = computed(() => {
+    const aria = this._ariaTranslation();
+    const defaults = RU_TRANSLATION.aria;
+    return {
+      password: aria?.password ?? defaults.password,
+      showPassword: aria?.showPassword ?? defaults.showPassword,
+      hidePassword: aria?.hidePassword ?? defaults.hidePassword,
+      clearPassword: aria?.clearPassword ?? defaults.clearPassword
+    };
+  });
 
   @ContentChild(ExtraPasswordHeaderDirective, { read: TemplateRef }) headerTemplate: TemplateRef<any> | null = null;
   @ContentChild(ExtraPasswordFooterDirective, { read: TemplateRef }) footerTemplate: TemplateRef<any> | null = null;
@@ -229,10 +244,10 @@ export class ExtraPasswordComponent implements ControlValueAccessor, OnInit, OnC
   @Input({ transform: booleanAttribute }) requiredMark = false;
   @Input({ transform: booleanAttribute }) clearable = false;
   @Input() info = '';
-  @Input() promptLabel = 'Введите пароль';
-  @Input() weakLabel = 'Слабый';
-  @Input() mediumLabel = 'Средний';
-  @Input() strongLabel = 'Надёжный';
+  @Input() promptLabel = '';
+  @Input() weakLabel = '';
+  @Input() mediumLabel = '';
+  @Input() strongLabel = '';
   @Input() inputStyleClass: string | undefined = undefined;
   @Input() ariaLabel: string | undefined = undefined;
   @Input() ariaLabelledBy: string | undefined = undefined;
@@ -247,19 +262,43 @@ export class ExtraPasswordComponent implements ControlValueAccessor, OnInit, OnC
   /** Только для чтения; PrimeNG не пробрасывает readonly — ставим атрибут через passthrough. */
   @Input({ transform: booleanAttribute }) readonly = false;
 
+  @Output() onClear = new EventEmitter<void>();
+  @Output() onFocus = new EventEmitter<Event>();
+  @Output() onBlur = new EventEmitter<Event>();
+
+  /** Уникальный id поля для связи label ↔ input. */
+  readonly inputId = `extra-password-${nextInputId++}`;
+
+  readonly captionId = `${this.inputId}-caption`;
+
+  disabled = false;
+  modelValue: string | null = null;
+
+  private _onChange: (value: string | null) => void = () => {};
+  private _onTouched: () => void = () => {};
   private _onValidatorChange: () => void = () => {};
 
-  /** NG_VALIDATORS: `[required]="true"` делает контрол невалидным, пока поле пусто. */
-  validate(control: AbstractControl): ValidationErrors | null {
-    return this.required ? Validators.required(control) : null;
+  get invalid(): boolean {
+    return !!(this._ngControl?.invalid && (this._ngControl.touched || this._ngControl.dirty));
   }
 
-  registerOnValidatorChange(fn: () => void): void {
-    this._onValidatorChange = fn;
+  get resolvedAriaLabel(): string | undefined {
+    return this.ariaLabel ?? (!this.label && !this.ariaLabelledBy ? this.passwordAria().password : undefined);
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['required']) this._onValidatorChange();
+  get rootClass(): string {
+    return 'extra-password-field extra-password-field--' + this.size;
+  }
+
+  get sizeClass(): string {
+    if (this.size === 'small') return 'p-inputtext-sm';
+    if (this.size === 'large') return 'p-inputtext-lg';
+    if (this.size === 'xlarge') return 'p-inputtext-lg p-inputtext-xlg';
+    return '';
+  }
+
+  get computedInputStyleClass(): string {
+    return [this.sizeClass, this.inputStyleClass].filter(Boolean).join(' ');
   }
 
   /** `readonly` у p-password нет — атрибут на внутренний input через pt-секцию pcInputText.root. */
@@ -281,44 +320,22 @@ export class ExtraPasswordComponent implements ControlValueAccessor, OnInit, OnC
     };
   }
 
-  @Output() onClear = new EventEmitter<void>();
-  @Output() onFocus = new EventEmitter<Event>();
-  @Output() onBlur = new EventEmitter<Event>();
-
-  /** Уникальный id поля для связи label ↔ input. */
-  readonly inputId = `extra-password-${nextInputId++}`;
-
-  readonly captionId = `${this.inputId}-caption`;
-
-  disabled = false;
-
-  get invalid(): boolean {
-    return !!(this._ngControl?.invalid && (this._ngControl.touched || this._ngControl.dirty));
-  }
-
   ngOnInit(): void {
     this._ngControl = this._injector.get(NgControl, null, { self: true, optional: true });
   }
 
-  get rootClass(): string {
-    return 'extra-password-field extra-password-field--' + this.size;
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['required']) this._onValidatorChange();
   }
 
-  get sizeClass(): string {
-    if (this.size === 'small') return 'p-inputtext-sm';
-    if (this.size === 'large') return 'p-inputtext-lg';
-    if (this.size === 'xlarge') return 'p-inputtext-lg p-inputtext-xlg';
-    return '';
+  /** NG_VALIDATORS: `[required]="true"` делает контрол невалидным, пока поле пусто. */
+  validate(control: AbstractControl): ValidationErrors | null {
+    return this.required ? Validators.required(control) : null;
   }
 
-  get computedInputStyleClass(): string {
-    return [this.sizeClass, this.inputStyleClass].filter(Boolean).join(' ');
+  registerOnValidatorChange(fn: () => void): void {
+    this._onValidatorChange = fn;
   }
-
-  modelValue: string | null = null;
-
-  private _onChange: (value: string | null) => void = () => {};
-  private _onTouched: () => void = () => {};
 
   handleChange(value: string | null): void {
     this.modelValue = value;

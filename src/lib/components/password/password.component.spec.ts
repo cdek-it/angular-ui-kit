@@ -2,6 +2,10 @@ import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { By } from '@angular/platform-browser';
+import { PrimeNG } from 'primeng/config';
+import { Password } from 'primeng/password';
+import { RU_TRANSLATION } from '../../providers/prime-preset/locale/ru';
 import { provideExtraThemes } from '../../providers/theme-preset';
 import { ExtraPasswordComponent } from './password.component';
 
@@ -143,8 +147,88 @@ describe('ExtraPasswordComponent: формы и управление парол�
     expect(input(fixture.nativeElement).type).toBe('text');
     expect(fixture.componentInstance.control.value).toBe('secret');
     expect(fixture.nativeElement.querySelector('.extra-password-mask-toggle').getAttribute('aria-label')).toBe(
-      'Скрыть пароль'
+      RU_TRANSLATION.aria.hidePassword
     );
+  });
+
+  it('локализует доступные имена и подсказки, включая смену языка после рендера', async () => {
+    const fixture = TestBed.createComponent(ReactiveHost);
+    fixture.componentInstance.control.setValue('secret');
+    await fixture.whenStable();
+    const primeng = TestBed.inject(PrimeNG);
+    const password: Password = fixture.debugElement.query(By.directive(Password)).componentInstance;
+    const toggle = () => fixture.nativeElement.querySelector('.extra-password-mask-toggle') as HTMLButtonElement;
+    const clear = () => fixture.nativeElement.querySelector('.extra-password-clear') as HTMLButtonElement;
+
+    expect(input(fixture.nativeElement).getAttribute('aria-label')).toBe(RU_TRANSLATION.aria.password);
+    expect(toggle().getAttribute('aria-label')).toBe(RU_TRANSLATION.aria.showPassword);
+    expect(clear().getAttribute('aria-label')).toBe(RU_TRANSLATION.aria.clearPassword);
+    expect(password.promptText()).toBe(RU_TRANSLATION.passwordPrompt);
+    expect(password.weakText()).toBe(RU_TRANSLATION.weak);
+    expect(password.mediumText()).toBe(RU_TRANSLATION.medium);
+    expect(password.strongText()).toBe(RU_TRANSLATION.strong);
+
+    primeng.setTranslation({
+      aria: {
+        password: 'Password',
+        showPassword: 'Show password',
+        hidePassword: 'Hide password',
+        clearPassword: 'Clear password'
+      },
+      passwordPrompt: 'Enter password',
+      weak: 'Weak',
+      medium: 'Medium',
+      strong: 'Strong'
+    });
+    await fixture.whenStable();
+    expect(input(fixture.nativeElement).getAttribute('aria-label')).toBe('Password');
+    expect(toggle().getAttribute('aria-label')).toBe('Show password');
+    expect(clear().getAttribute('aria-label')).toBe('Clear password');
+    expect(toggle().classList.contains('ti-eye')).toBeTrue();
+    expect(clear().classList.contains('ti-x')).toBeTrue();
+    expect(password.promptText()).toBe('Enter password');
+    expect(password.weakText()).toBe('Weak');
+    expect(password.mediumText()).toBe('Medium');
+    expect(password.strongText()).toBe('Strong');
+
+    toggle().click();
+    await fixture.whenStable();
+    expect(toggle().classList.contains('ti-eye-off')).toBeTrue();
+    expect(toggle().getAttribute('aria-label')).toBe('Hide password');
+
+    primeng.setTranslation({ aria: { close: 'Close' } });
+    await fixture.whenStable();
+    expect(input(fixture.nativeElement).getAttribute('aria-label')).toBe(RU_TRANSLATION.aria.password);
+    expect(toggle().getAttribute('aria-label')).toBe(RU_TRANSLATION.aria.hidePassword);
+    expect(clear().getAttribute('aria-label')).toBe(RU_TRANSLATION.aria.clearPassword);
+  });
+
+  it('сохраняет явно заданные подписи и тексты надёжности пароля', async () => {
+    const fixture = TestBed.createComponent(ExtraPasswordComponent);
+    fixture.componentRef.setInput('ariaLabel', 'Custom name');
+    fixture.componentRef.setInput('promptLabel', 'Custom prompt');
+    fixture.componentRef.setInput('weakLabel', 'Custom weak');
+    fixture.componentRef.setInput('mediumLabel', 'Custom medium');
+    fixture.componentRef.setInput('strongLabel', 'Custom strong');
+    await fixture.whenStable();
+    const password: Password = fixture.debugElement.query(By.directive(Password)).componentInstance;
+
+    expect(input(fixture.nativeElement).getAttribute('aria-label')).toBe('Custom name');
+    expect(password.promptText()).toBe('Custom prompt');
+    expect(password.weakText()).toBe('Custom weak');
+    expect(password.mediumText()).toBe('Custom medium');
+    expect(password.strongText()).toBe('Custom strong');
+
+    fixture.componentRef.setInput('ariaLabel', undefined);
+    fixture.componentRef.setInput('label', 'Visible name');
+    await fixture.whenStable();
+    expect(input(fixture.nativeElement).getAttribute('aria-label')).toBeNull();
+
+    fixture.componentRef.setInput('label', '');
+    fixture.componentRef.setInput('ariaLabelledBy', 'external-label');
+    await fixture.whenStable();
+    expect(input(fixture.nativeElement).getAttribute('aria-label')).toBeNull();
+    expect(input(fixture.nativeElement).getAttribute('aria-labelledby')).toBe('external-label');
   });
 
   it('поддерживает ngModel и formControlName без регистрации внутреннего ngModel в родительской форме', async () => {
