@@ -81,7 +81,7 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
        зона chevron съедает почти всю строку и выдавливает подпись поля в многоточие,
        а .p-select-clear-icon позиционируется от этой же переменной и уезжает к середине.
        Переопределяем саму переменную — за ней следуют обе точки использования.
-       min-width берём из extend.width, а не из dropdown.width: значение токена в CSS
+       min-width берём из root.width, а не из dropdown.width: значение токена в CSS
        разворачивается в переменную --p-select-dropdown-width, и её переопределение
        (40px) превращало поле в карлик во float-режиме. */
     --p-select-dropdown-width: calc(${dt('select.root.paddingX')} * 2 + ${dt('select.root.iconSize')});

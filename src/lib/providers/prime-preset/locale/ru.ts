@@ -4,6 +4,10 @@ declare module 'primeng/api' {
   interface Aria {
     /** Доступное имя контрола без label (кит). */
     select?: string;
+    password?: string;
+    showPassword?: string;
+    hidePassword?: string;
+    clearPassword?: string;
   }
 }
 
@@ -106,6 +110,10 @@ export const RU_TRANSLATION: FullTranslation = {
     unselectAll: 'Снять всё',
     close: 'Закрыть',
     select: 'Выбор',
+    password: 'Пароль',
+    showPassword: 'Показать пароль',
+    hidePassword: 'Скрыть пароль',
+    clearPassword: 'Очистить пароль',
     previous: 'Назад',
     next: 'Вперёд',
     navigation: 'Навигация',

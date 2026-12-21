@@ -73,7 +73,7 @@ import { ExtraInputTextComponent } from '@cdek-it/angular-ui-kit';
     },
     floatLabel: {
       control: 'boolean',
-      description: 'Плавающий лейбл внутри поля (перекрывает labelPosition)',
+      description: 'Плавающий лейбл внутри поля',
       table: {
         category: 'Свойства',
         defaultValue: { summary: 'false' },
@@ -292,4 +292,16 @@ const ReactiveForms: Story = {
   }
 };
 
-export { Default, Properties, Error, Disabled, Readonly, FloatLabel, Clearable, Fluid, ReactiveForms, Labels, LabelLeft };
+export {
+  Default,
+  Properties,
+  Error,
+  Disabled,
+  Readonly,
+  FloatLabel,
+  Clearable,
+  Fluid,
+  ReactiveForms,
+  Labels,
+  LabelLeft
+};

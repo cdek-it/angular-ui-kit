@@ -3,7 +3,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 /* ─── Раскладка обёртки с label/caption ───
    Шаблон ExtraInputTextComponent оборачивает поле в .extra-inputtext только когда задан
    label или caption. Без этих правил div остаётся block-элементом: inline-label при
-   label-position="default" встаёт в одну строку с полем, а при "left" — наоборот,
+   labelPosition="top" встаёт в одну строку с полем, а при "left" — наоборот,
    выдавливается на строку выше (label-position работает ровно наоборот спецификации). */
 .extra-inputtext {
   display: flex;
@@ -76,7 +76,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 
 /* ─── Базовые стили ─── */
 .p-inputtext {
-  line-height: ${dt('fonts.lineHeight.250')};
+  line-height: ${dt('fonts.lineHeight.400')};
   font-family: ${dt('fonts.fontFamily.base')};
 }
 
@@ -90,7 +90,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
   font-family: ${dt('fonts.fontFamily.base')};
 }
 
-.p-floatlabel:has(.p-inputtext) label {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext) label {
   font-family: ${dt('fonts.fontFamily.base')};
   color: ${dt('floatlabel.root.color')};
 }
@@ -150,10 +150,10 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 
 /* ─── Межстрочный интервал по размерам (Figma: form.lineHeight в модах small / large / xlarge) ─── */
 .p-inputtext.p-inputtext-sm {
-  line-height: ${dt('fonts.lineHeight.200')};
+  line-height: ${dt('fonts.lineHeight.300')};
 }
 .p-inputtext.p-inputtext-lg {
-  line-height: ${dt('fonts.lineHeight.400')};
+  line-height: ${dt('fonts.lineHeight.450')};
 }
 
 /* ─── Extra Large ─── */
@@ -196,24 +196,24 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
    Поле выше обычного (min-height 56) и с радиусом 14; контент центрируется внутри min-height,
    поэтому поднятый лейбл стоит на 2px выше значения floatlabel.in.active.top, а текст ввода — на 2px
    выше paddingTop (Figma: лейбл y=12, ввод y=26 при paddingTop 10 и контенте 28 в поле 56). */
-.p-floatlabel:has(.p-inputtext) .p-inputtext {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext) .p-inputtext {
   height: ${dt('inputtext.extend.extXlg.height')};
   border-radius: ${dt('dimension.borderRadius.400')};
 }
 /* В покое лейбл остаётся «лейблом» и при заданном placeholder (Figma: has-placeholder=true);
    PrimeNG в этом случае поднимает его правилом :has(input[placeholder]), поэтому селектор усилен :not() */
-.p-floatlabel:has(.p-inputtext:not(:focus):not(.p-filled):not(:-webkit-autofill)) > label {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext:not(:focus):not(.p-filled):not(:-webkit-autofill)) > label {
   top: 50%;
   margin-top: calc(${dt('fonts.lineHeight.400')} / -2);
   font-size: ${dt('fonts.fontSize.200')};
   line-height: ${dt('fonts.lineHeight.400')};
 }
-.p-floatlabel:has(.p-inputtext:not(:focus)) .p-inputtext::placeholder {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext:not(:focus)) .p-inputtext::placeholder {
   color: transparent;
 }
-.p-floatlabel:has(.p-inputtext:focus) > label,
-.p-floatlabel:has(.p-inputtext.p-filled) > label,
-.p-floatlabel:has(.p-inputtext:-webkit-autofill) > label {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext:focus) > label,
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext.p-filled) > label,
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext:-webkit-autofill) > label {
   font-size: ${dt('floatlabel.root.active.fontSize')};
   line-height: ${dt('fonts.lineHeight.200')};
 }

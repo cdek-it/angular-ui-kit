@@ -28,7 +28,7 @@ import {
 } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { Checkbox, CheckboxChangeEvent } from 'primeng/checkbox';
-import { ExtraCaptionComponent } from '../caption/caption.component';
+import { ExtraCaptionComponent } from '@cdek-it/angular-ui-kit/components/caption';
 
 export type ExtraCheckboxLabelPosition = 'right' | 'left';
 
