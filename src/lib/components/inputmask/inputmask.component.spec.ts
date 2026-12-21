@@ -67,6 +67,23 @@ describe('ExtraInputMaskComponent: маска, формы и подпись', ()
       host.control.updateValueAndValidity();
     });
     expect(fixture.componentInstance.control.invalid).toBeTrue();
+    expect(input(fixture.nativeElement).getAttribute('aria-required')).toBe('true');
+    expect(input(fixture.nativeElement).getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('обновляет aria-invalid при изменении ошибок внешнего контрола', async () => {
+    const fixture = await make();
+    const control = fixture.componentInstance.control;
+
+    expect(input(fixture.nativeElement).hasAttribute('aria-invalid')).toBeFalse();
+
+    control.setErrors({ custom: true });
+    await fixture.whenStable();
+    expect(input(fixture.nativeElement).getAttribute('aria-invalid')).toBe('true');
+
+    control.setErrors(null);
+    await fixture.whenStable();
+    expect(input(fixture.nativeElement).hasAttribute('aria-invalid')).toBeFalse();
   });
 
   it('подпись рисует общий extra-caption с severity', async () => {
