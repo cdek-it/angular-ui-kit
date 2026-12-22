@@ -10,6 +10,7 @@ import { cardCss } from './tokens/components/card';
 import { checkboxCss } from './tokens/components/checkbox';
 import { inputmaskCss } from './tokens/components/inputmask';
 import { inputtextCss } from './tokens/components/inputtext';
+import { floatlabelCss } from './tokens/components/floatlabel';
 import { progressspinnerCss } from './tokens/components/progressspinner';
 import { passwordCss } from './tokens/components/password';
 import { tagCss } from './tokens/components/tag';
@@ -53,12 +54,17 @@ import { autocompleteCss } from './tokens/components/autocomplete';
 import { popoverCss } from './tokens/components/popover';
 import { selectbuttonCss } from './tokens/components/selectbutton';
 import { fileuploadCss } from './tokens/components/fileupload';
+import { imageCss } from './tokens/components/image';
 
 const presetTokens: Preset<AuraBaseDesignTokens> = {
   primitive: tokens.primitive as unknown as AuraBaseDesignTokens['primitive'],
   semantic: tokens.semantic as unknown as AuraBaseDesignTokens['semantic'],
   components: {
     ...(tokens.components as unknown as ComponentsDesignTokens),
+    image: {
+      ...((tokens.components as unknown as Record<string, object>)['image'] ?? {}),
+      css: imageCss
+    },
     avatar: {
       ...(tokens.components.avatar as unknown as ComponentsDesignTokens['avatar']),
       css: avatarCss
@@ -91,6 +97,10 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
       ...(tokens.components.inputtext as unknown as ComponentsDesignTokens['inputtext']),
       css: inputtextCss
     },
+    floatlabel: {
+      ...(tokens.components.floatlabel as unknown as ComponentsDesignTokens['floatlabel']),
+      css: floatlabelCss
+    },
     inputmask: {
       css: inputmaskCss
     },
@@ -118,7 +128,7 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
       ...(tokens.components.select as unknown as ComponentsDesignTokens['select']),
       css: selectCss
     },
-    passwordCss: {
+    password: {
       ...(tokens.components.password as unknown as ComponentsDesignTokens['password']),
       css: passwordCss
     },

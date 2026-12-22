@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { Badge } from 'primeng/badge';
 
 export type ExtraBadgeSeverity = 'primary' | 'info' | 'success' | 'warning' | 'danger';
-export type ExtraBadgeSize = 'base' | 'large' | 'xlarge';
+export type ExtraBadgeSize = 'small' | 'base' | 'large';
 
 type PrimeBadgeSeverity = ReturnType<Badge['severity']>;
 type PrimeBadgeSize = ReturnType<Badge['size']>;
