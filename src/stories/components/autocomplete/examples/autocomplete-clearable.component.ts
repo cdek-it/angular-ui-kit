@@ -6,25 +6,15 @@ import { ExtraAutoCompleteComponent } from '../../../../lib/components/autocompl
 const CITIES = ['Новосибирск', 'Москва', 'Санкт-Петербург', 'Екатеринбург'];
 
 const template = `
-<div class="flex flex-col gap-4">
-  <extra-auto-complete
-    [formControl]="filled"
-    [suggestions]="filtered"
-    (completeMethod)="search($event)"
-    [clearable]="true"
-    label="С очисткой"
-    placeholder="Начните ввод..."
-    caption="Иконка × появляется при наличии значения"
-  ></extra-auto-complete>
-  <extra-auto-complete
-    [formControl]="empty"
-    [suggestions]="filtered"
-    (completeMethod)="search($event)"
-    [clearable]="true"
-    label="С очисткой (пустое)"
-    placeholder="Начните ввод..."
-  ></extra-auto-complete>
-</div>
+<extra-auto-complete
+  [formControl]="control"
+  [suggestions]="filtered"
+  (completeMethod)="search($event)"
+  [clearable]="true"
+  label="С очисткой"
+  placeholder="Начните ввод..."
+  caption="Caption"
+></extra-auto-complete>
 `;
 
 @Component({
@@ -35,8 +25,7 @@ const template = `
   template
 })
 export class AutoCompleteClearableComponent {
-  filled = new FormControl('Новосибирск');
-  empty = new FormControl<string | null>(null);
+  control = new FormControl('Новосибирск');
   filtered: string[] = [];
 
   search(event: { query: string }): void {
@@ -74,6 +63,7 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
       [clearable]="true"
       label="С очисткой"
       placeholder="Начните ввод..."
+      caption="Caption"
     ></extra-auto-complete>
   \`,
 })
@@ -82,8 +72,8 @@ export class AutoCompleteClearableComponent {
   filtered: string[] = [];
 
   search(event: { query: string }): void {
-    this.filtered = ['Новосибирск', 'Москва'].filter((c) =>
-      c.toLowerCase().includes((event.query || '').toLowerCase())
+    this.filtered = ['Новосибирск', 'Москва'].filter((city) =>
+      city.toLowerCase().includes((event.query || '').toLowerCase())
     );
   }
 }

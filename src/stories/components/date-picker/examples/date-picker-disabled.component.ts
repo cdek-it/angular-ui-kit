@@ -1,20 +1,14 @@
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ExtraDatePickerComponent } from '../../../../lib/components/date-picker/date-picker.component';
+import { StoryObj } from '@storybook/angular';
+import { datePickerRender, datePickerSource } from './date-picker-default.component';
+import { DatePickerArgs } from './date-picker-source';
 
-const template = `
-<extra-date-picker
-  [formControl]="dateControl"
-  placeholder="Дата заблокирована"
-></extra-date-picker>
-`;
-
-@Component({
-  selector: 'app-date-picker-disabled',
-  standalone: true,
-  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
-  template,
-})
-export class DatePickerDisabledComponent {
-  dateControl = new FormControl<Date | null>({ value: null, disabled: true });
-}
+export const Disabled: StoryObj<DatePickerArgs> = {
+  args: { disabled: true },
+  render: (args) => datePickerRender(args),
+  parameters: {
+    docs: {
+      description: { story: 'Заблокированное поле выбора даты (через FormControl).' },
+      source: datePickerSource('app-date-picker-disabled', 'DatePickerDisabledComponent')
+    }
+  }
+};

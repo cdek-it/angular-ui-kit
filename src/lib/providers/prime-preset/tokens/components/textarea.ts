@@ -3,7 +3,7 @@ export const textareaCss = ({ dt }: { dt: (token: string) => string }): string =
 /* --- Base --- */
 .p-textarea {
   border-width: ${dt('textarea.extend.borderWidth')};
-  line-height: ${dt('fonts.lineHeight.250')};
+  line-height: ${dt('fonts.lineHeight.400')};
   min-height: ${dt('textarea.extend.minHeight')};
   font-family: ${dt('fonts.fontFamily.base')};
 }
@@ -16,9 +16,17 @@ export const textareaCss = ({ dt }: { dt: (token: string) => string }): string =
   font-family: ${dt('fonts.fontFamily.base')};
 }
 
-/* --- Sizes --- */
+/* --- Sizes ---
+   line-height по Figma sizing: form/lineHeight (small 18 / base 20 / large 22 / xlarge 26) */
+.p-textarea.p-textarea-sm {
+  line-height: ${dt('fonts.lineHeight.300')};
+}
+.p-textarea.p-textarea-lg {
+  line-height: ${dt('fonts.lineHeight.450')};
+}
 .p-textarea.p-textarea-xlg {
   font-size: ${dt('textarea.extend.extXlg.fontSize')};
+  line-height: ${dt('fonts.lineHeight.550')};
   padding: ${dt('textarea.extend.extXlg.paddingY')} ${dt('textarea.extend.extXlg.paddingX')};
 }
 
