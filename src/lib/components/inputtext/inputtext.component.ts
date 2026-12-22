@@ -27,6 +27,7 @@ import { IconField } from 'primeng/iconfield';
 import { InputIcon } from 'primeng/inputicon';
 import { FloatLabel } from 'primeng/floatlabel';
 import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/tooltip';
+import { ExtraCaptionComponent, ExtraCaptionSeverity } from '@cdek-it/angular-ui-kit/components/caption';
 
 export type ExtraInputTextSize = 'small' | 'base' | 'large' | 'xlarge';
 export type ExtraInputTextLabelPosition = 'top' | 'left';
@@ -37,7 +38,16 @@ let nextInputId = 0;
 @Component({
   selector: 'extra-input-text',
   standalone: true,
-  imports: [InputText, IconField, InputIcon, FloatLabel, NgClass, NgTemplateOutlet, ExtraTooltipDirective],
+  imports: [
+    InputText,
+    IconField,
+    InputIcon,
+    FloatLabel,
+    NgClass,
+    NgTemplateOutlet,
+    ExtraTooltipDirective,
+    ExtraCaptionComponent
+  ],
   host: { style: 'display: contents' },
   providers: [
     {
@@ -55,7 +65,6 @@ let nextInputId = 0;
     <!-- Без label/caption поле не оборачиваем — сохраняем прежнюю DOM-структуру
          (важно для p-inputgroup, где input обязан быть прямым flex-элементом). -->
     @if (label || caption) {
-      <!-- floatLabel перекрывает labelPosition: лейбл уезжает внутрь поля, строчной раскладки нет -->
       <div class="extra-inputtext" [class.extra-inputtext--left]="labelPosition === 'left' && !floatLabel">
         @if (label && labelPosition === 'left' && !floatLabel) {
           <ng-container [ngTemplateOutlet]="labelTpl" />
@@ -75,7 +84,7 @@ let nextInputId = 0;
             <ng-container [ngTemplateOutlet]="fieldTpl" />
           }
           @if (caption) {
-            <div class="extra-inputtext-caption">{{ caption }}</div>
+            <extra-caption [severity]="captionSeverity">{{ caption }}</extra-caption>
           }
         </div>
       </div>
@@ -85,8 +94,11 @@ let nextInputId = 0;
 
     <ng-template #labelTpl>
       <label class="extra-inputtext-label" [for]="inputId">
+        @if (requiredMark) {
+          <span class="extra-inputtext-required" aria-hidden="true">*</span>
+        }
         {{ label }}
-        @if (info) {
+        @if (info && !floatLabel) {
           <i class="extra-inputtext-label-icon ti ti-info-circle" [extra-tooltip]="info"></i>
         }
       </label>
@@ -103,8 +115,8 @@ let nextInputId = 0;
             [fluid]="fluid"
             [type]="type"
             [disabled]="disabled"
-            [invalid]="invalid"
             [readOnly]="readonly"
+            [invalid]="invalid"
             [autofocus]="autofocus"
             [attr.placeholder]="placeholder || null"
             [attr.name]="name || null"
@@ -139,8 +151,8 @@ let nextInputId = 0;
           [fluid]="fluid"
           [type]="type"
           [disabled]="disabled"
-          [invalid]="invalid"
           [readOnly]="readonly"
+          [invalid]="invalid"
           [autofocus]="autofocus"
           [attr.placeholder]="placeholder || null"
           [attr.name]="name || null"
@@ -168,17 +180,20 @@ export class ExtraInputTextComponent implements ControlValueAccessor, OnInit, On
 
   @Input() placeholder = '';
   @Input() label = '';
+  /** Показывает маркер «*» перед лейблом (визуальный, валидацию не включает). */
+  @Input() requiredMark = false;
   @Input() labelPosition: ExtraInputTextLabelPosition = 'top';
   /** Плавающий лейбл внутри поля (PrimeNG `p-floatlabel`); перекрывает `labelPosition`. */
   @Input({ transform: booleanAttribute }) floatLabel = false;
   @Input({ transform: booleanAttribute }) clearable = false;
+  @Input({ transform: booleanAttribute }) readonly = false;
   @Input() caption = '';
+  @Input() captionSeverity: ExtraCaptionSeverity = 'base';
   @Input() info = '';
   @Input() size: ExtraInputTextSize = 'base';
   /** Растягивает поле на всю ширину контейнера. */
   @Input({ transform: booleanAttribute }) fluid = false;
   @Input() type: ExtraInputTextType = 'text';
-  @Input({ transform: booleanAttribute }) readonly = false;
   /** Поле обязательно для заполнения; в Angular работает как NG_VALIDATORS-валидатор. */
   @Input({ transform: booleanAttribute }) required = false;
   @Input() name: string | undefined = undefined;

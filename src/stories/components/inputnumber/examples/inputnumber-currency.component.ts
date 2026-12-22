@@ -1,20 +1,18 @@
 import { StoryObj } from '@storybook/angular';
-import { InputNumberArgs, inputNumberSource, renderInputNumber } from '../inputnumber-story';
+import { inputNumberRender, inputNumberSource } from './inputnumber-default.component';
+import { InputNumberArgs } from './inputnumber-source';
 
 export const Currency: StoryObj<InputNumberArgs> = {
   name: 'Currency',
-  render: (args) => renderInputNumber(args, 1250),
-  args: {
-    suffix: ' ₽',
-    useGrouping: true
-  },
+  args: { mode: 'currency', currency: 'RUB', locale: 'ru-RU', value: 1234.5 },
+  render: (args) => inputNumberRender(args),
   parameters: {
     docs: {
       description: {
         story:
           'Форматирование значения как валюты через `suffix`. Режим `mode="currency"` не используется из-за известного бага PrimeNG с кареткой.'
       },
-      source: inputNumberSource
+      source: inputNumberSource('app-inputnumber-currency', 'InputNumberCurrencyComponent')
     }
   }
 };

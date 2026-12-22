@@ -11,23 +11,25 @@ import {
   OnChanges,
   OnInit,
   Output,
-  SimpleChanges
+  SimpleChanges,
+  viewChild
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   ControlValueAccessor,
   FormControl,
+  ReactiveFormsModule,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
   NgControl,
-  ReactiveFormsModule,
   ValidationErrors,
   Validator,
   Validators
 } from '@angular/forms';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { InputNumber } from 'primeng/inputnumber';
+import { InputIcon } from 'primeng/inputicon';
 import { FloatLabel } from 'primeng/floatlabel';
 import { SharedModule } from 'primeng/api';
 import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/tooltip';
@@ -53,14 +55,15 @@ let nextInputId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     InputNumber,
-    InputNumberBoundsDirective,
+    InputIcon,
     SharedModule,
     ReactiveFormsModule,
+    InputNumberBoundsDirective,
     NgClass,
     NgTemplateOutlet,
     FloatLabel,
-    ExtraCaptionComponent,
-    ExtraTooltipDirective
+    ExtraTooltipDirective,
+    ExtraCaptionComponent
   ],
   host: { style: 'display: contents' },
   providers: [
@@ -80,7 +83,11 @@ let nextInputId = 0;
     <!-- Без label/caption поле не оборачиваем — сохраняем прежнюю DOM-структуру
          (важно для p-inputgroup, где input обязан быть прямым flex-элементом). -->
     @if (label || caption) {
-      <div class="extra-inputnumber" [class.extra-inputnumber--left]="labelPosition === 'left'">
+      <div
+        class="extra-inputnumber"
+        [class.extra-inputnumber--left]="labelPosition === 'left' && !floatLabel"
+        [class.extra-inputnumber--fluid]="fluid"
+      >
         @if (label && labelPosition === 'left' && !floatLabel) {
           <ng-container [ngTemplateOutlet]="labelTpl" />
         }
@@ -102,7 +109,7 @@ let nextInputId = 0;
             <div class="extra-inputnumber-hint" role="alert">{{ rangeState.hint() }}</div>
           }
           @if (caption) {
-            <extra-caption [id]="captionId" [severity]="captionSeverity">{{ caption }}</extra-caption>
+            <extra-caption [id]="inputId + '-caption'" [severity]="captionSeverity">{{ caption }}</extra-caption>
           }
         </div>
       </div>
@@ -123,77 +130,69 @@ let nextInputId = 0;
     </ng-template>
 
     <ng-template #fieldTpl>
+      @if (clearable) {
+        <span class="extra-inputnumber-field" [class.extra-inputnumber-field--fluid]="fluid">
+          <ng-container [ngTemplateOutlet]="numberTpl" />
+          @if (modelValue !== null && !disabled && !readonly) {
+            <p-inputicon
+              class="p-inputnumber-clear-icon extra-inputnumber-clear ti ti-x"
+              role="button"
+              aria-label="Очистить поле"
+              tabindex="0"
+              (click)="clearValue()"
+              (keydown.enter)="clearValue()"
+              (keydown.space)="$event.preventDefault(); clearValue()"
+            ></p-inputicon>
+          }
+        </span>
+      } @else {
+        <ng-container [ngTemplateOutlet]="numberTpl" />
+      }
+    </ng-template>
+    <ng-template #numberTpl>
       <p-inputNumber
         extraInputNumberBounds
         [attr.title]="rangeState.hint()"
         [ngClass]="sizeClass"
         [inputStyleClass]="inputSizeClass"
         [inputId]="inputId"
-        [showButtons]="showButtons && !floatLabel"
+        [showButtons]="showButtons"
         [buttonLayout]="buttonLayout"
         [mode]="mode"
         [currency]="currency"
         [locale]="locale"
-        [placeholder]="placeholder || null"
+        [placeholder]="placeholder"
         [invalid]="rangeInvalid"
         [readonly]="readonly"
         [name]="name ?? ''"
         [autocomplete]="autocomplete"
-        [ariaLabel]="ariaLabel"
+        [ariaLabel]="ariaLabel || (!label ? 'Число' : undefined)"
+        [ariaDescribedBy]="caption ? inputId + '-caption' : undefined"
+        [ariaRequired]="required"
         [ariaLabelledBy]="ariaLabelledBy"
-        [ariaDescribedBy]="caption ? captionId : null"
-        [autofocus]="autofocus"
-        [tabindex]="tabindex ?? (disabled ? -1 : 0)"
+        [autofocus]="autofocus && !disabled"
+        [tabindex]="disabled ? -1 : (tabindex ?? 0)"
         [fluid]="fluid"
         [min]="min"
         [max]="max"
         [step]="step"
         [prefix]="prefix"
         [suffix]="suffix"
-        [showClear]="clearable && !readonly"
         [minFractionDigits]="minFractionDigits"
         [maxFractionDigits]="maxFractionDigits"
         [useGrouping]="useGrouping"
         [incrementButtonIcon]="incrementButtonIcon"
         [decrementButtonIcon]="decrementButtonIcon"
         [formControl]="innerControl"
-        (onInput)="emitInput($event)"
-        (onClear)="onClear.emit()"
+        (onInput)="handleInput($event)"
+        (onClear)="handleClear()"
         (onBlur)="onTouched()"
       >
         @if (!incrementButtonIcon) {
-          <ng-template pTemplate="incrementbuttonicon">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </ng-template>
+          <ng-template pTemplate="incrementbuttonicon"><i class="ti ti-plus" aria-hidden="true"></i></ng-template>
         }
         @if (!decrementButtonIcon) {
-          <ng-template pTemplate="decrementbuttonicon">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M5 12h14" />
-            </svg>
-          </ng-template>
+          <ng-template pTemplate="decrementbuttonicon"><i class="ti ti-minus" aria-hidden="true"></i></ng-template>
         }
       </p-inputNumber>
     </ng-template>
@@ -202,12 +201,13 @@ let nextInputId = 0;
 export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, OnChanges, Validator {
   private readonly _injector = inject(Injector);
   private readonly _cdr = inject(ChangeDetectorRef);
-  readonly rangeState = inject(InputNumberRangeState);
   private _ngControl: NgControl | null = null;
+  private readonly number = viewChild(InputNumber);
+  readonly rangeState = inject(InputNumberRangeState);
   protected readonly innerControl = new FormControl<number | null>(null);
 
   constructor() {
-    this.innerControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this._onChange(value));
+    this.innerControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => this.handleModelChange(value));
   }
 
   ngOnInit(): void {
@@ -217,19 +217,19 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
   @Input() placeholder = '';
   @Input() label = '';
   @Input() labelPosition: ExtraInputNumberLabelPosition = 'top';
-  @Input() floatLabel = false;
-  @Input() clearable = false;
+  @Input({ transform: booleanAttribute }) floatLabel = false;
+  @Input({ transform: booleanAttribute }) clearable = false;
   @Input() caption = '';
   @Input() captionSeverity: ExtraCaptionSeverity = 'base';
   @Input() info = '';
   @Input() size: ExtraInputNumberSize = 'base';
-  @Input() showButtons = false;
+  @Input({ transform: booleanAttribute }) showButtons = false;
   @Input() buttonLayout: ExtraInputNumberButtonLayout = 'stacked';
   @Input() mode: ExtraInputNumberMode = 'decimal';
   @Input() currency: string | undefined;
   @Input() locale: string | undefined;
-  @Input() readonly = false;
-  @Input() fluid = false;
+  @Input({ transform: booleanAttribute }) readonly = false;
+  @Input({ transform: booleanAttribute }) fluid = false;
   @Input() min: number | undefined;
   @Input() max: number | undefined;
   @Input() step = 1;
@@ -237,7 +237,7 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
   @Input() suffix: string | undefined;
   @Input() minFractionDigits: number | undefined;
   @Input() maxFractionDigits: number | undefined;
-  @Input() useGrouping = true;
+  @Input({ transform: booleanAttribute }) useGrouping = true;
   @Input() incrementButtonIcon: string | undefined;
   @Input() decrementButtonIcon: string | undefined;
   /** Поле обязательно для заполнения; в Angular работает как NG_VALIDATORS-валидатор. */
@@ -266,17 +266,13 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
 
   /** Уникальный id поля для связи label ↔ input. */
   readonly inputId = `extra-input-number-${nextInputId++}`;
-  readonly captionId = `${this.inputId}-caption`;
 
-  get disabled(): boolean {
-    return this.innerControl.disabled;
-  }
+  disabled = false;
 
   get invalid(): boolean {
-    return this._ngControl?.invalid ?? false;
+    return !!(this._ngControl?.invalid && (this._ngControl.touched || this._ngControl.dirty));
   }
 
-  /** Выход за min/max подсвечивает поле и показывает подсказку. */
   get rangeInvalid(): boolean {
     return this.invalid || this.rangeState.invalid();
   }
@@ -288,23 +284,48 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
   }
 
   get sizeClass(): Record<string, boolean> {
-    return { 'p-inputnumber-xlg': this.size === 'xlarge' };
+    return {
+      'p-inputnumber-sm': this.size === 'small',
+      'p-inputnumber-base': this.size === 'base',
+      'p-inputnumber-lg': this.size === 'large',
+      'p-inputnumber-xlg': this.size === 'xlarge'
+    };
   }
 
   @Output() onInput = new EventEmitter<ExtraInputNumberInputEvent>();
-
-  /** PrimeNG отдаёт formattedValue предыдущего шага — берём текст из самого поля. */
-  emitInput(event: ExtraInputNumberInputEvent): void {
-    const input = event.originalEvent?.target as HTMLInputElement | null;
-    this.onInput.emit({ ...event, formattedValue: input?.value ?? event.formattedValue });
-  }
   @Output() onClear = new EventEmitter<void>();
+
+  modelValue: number | null = null;
 
   private _onChange: (value: number | null) => void = () => {};
   onTouched: () => void = () => {};
 
+  handleInput(event: ExtraInputNumberInputEvent): void {
+    this.onInput.emit({ ...event, formattedValue: this.number()?.input?.nativeElement.value ?? event.formattedValue });
+  }
+
+  handleModelChange(value: number | null): void {
+    if (this.modelValue === value) return;
+    this.modelValue = value;
+    this._onChange(value);
+    this._cdr.markForCheck();
+  }
+
+  clearValue(): void {
+    if (this.disabled || this.readonly) return;
+    const number = this.number();
+    number?.clear();
+    number?.input?.nativeElement.focus();
+  }
+
+  handleClear(): void {
+    this.handleModelChange(null);
+    this.onClear.emit();
+  }
+
   writeValue(value: number | null): void {
-    this.innerControl.setValue(value ?? null, { emitEvent: false });
+    this.modelValue = value ?? null;
+    this.innerControl.setValue(this.modelValue, { emitEvent: false });
     this._cdr.markForCheck();
   }
 
@@ -317,6 +338,7 @@ export class ExtraInputNumberComponent implements ControlValueAccessor, OnInit, 
   }
 
   setDisabledState(isDisabled: boolean): void {
+    this.disabled = isDisabled;
     if (isDisabled) this.innerControl.disable({ emitEvent: false });
     else this.innerControl.enable({ emitEvent: false });
     this._cdr.markForCheck();
