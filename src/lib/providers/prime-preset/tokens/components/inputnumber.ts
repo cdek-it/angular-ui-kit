@@ -94,8 +94,8 @@ export const inputnumberCss = ({ dt }: { dt: (token: string) => string }): strin
   font-size: ${dt('fonts.fontSize.100')};
 }
 
-.extra-inputnumber .p-floatlabel:has(input:not(.p-filled)) > .extra-inputnumber-label { top: ${dt('dimension.size.450')}; font-size: ${dt('fonts.fontSize.200')}; line-height: ${dt('fonts.lineHeight.400')}; }
-.extra-inputnumber .p-floatlabel:has(input:not(.p-filled)) input::placeholder { color: transparent; }
+.extra-inputnumber .p-floatlabel:not(:has(:is(input:focus, input.p-filled, input:-webkit-autofill, .p-inputwrapper-focus, .p-inputwrapper-filled))) > .extra-inputnumber-label { top: ${dt('dimension.size.450')}; font-size: ${dt('fonts.fontSize.200')}; line-height: ${dt('fonts.lineHeight.400')}; }
+.extra-inputnumber .p-floatlabel:not(:has(:is(input:focus, input.p-filled, input:-webkit-autofill, .p-inputwrapper-focus, .p-inputwrapper-filled))) input::placeholder { color: transparent; }
 .extra-inputnumber .p-floatlabel:has(.p-invalid) > .extra-inputnumber-label { color: ${dt('color.fg.status.danger.hover')}; }
 .extra-inputnumber .p-floatlabel:has(.p-inputnumber-horizontal) > .extra-inputnumber-label { margin-inline-start: ${dt('inputnumber.button.width')}; }
 .extra-inputnumber .p-floatlabel:has(.p-inputnumber-vertical) {
@@ -107,5 +107,13 @@ export const inputnumberCss = ({ dt }: { dt: (token: string) => string }): strin
 }
 .extra-inputnumber .p-floatlabel:has(.p-inputnumber-vertical) > .extra-inputnumber-label {
   margin-block-start: var(--extra-inputnumber-vertical-button-height);
+}
+/* Подсказка о выходе за min/max — под полем, рядом с caption */
+.extra-inputnumber-hint {
+  margin-top: ${dt('dimension.space.100')};
+  font-family: ${dt('fonts.fontFamily.base')};
+  font-size: ${dt('fonts.fontSize.200')};
+  line-height: ${dt('fonts.lineHeight.300')};
+  color: ${dt('color.fg.status.danger.default')};
 }
 `;

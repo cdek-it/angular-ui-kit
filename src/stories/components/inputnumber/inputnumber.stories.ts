@@ -107,7 +107,7 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
     },
     floatLabel: {
       control: 'boolean',
-      description: 'Плавающий лейбл внутри поля; несовместим со `showButtons`',
+      description: 'Плавающий лейбл внутри поля, поднимается при фокусе или заполнении',
       table: {
         category: 'Свойства',
         defaultValue: { summary: 'false' },
@@ -208,8 +208,7 @@ import { ExtraInputNumberComponent } from '@cdek-it/angular-ui-kit';
     },
     showButtons: {
       control: 'boolean',
-      if: { arg: 'floatLabel', truthy: false },
-      description: 'Отображает кнопки увеличения/уменьшения; недоступно при `floatLabel: true`',
+      description: 'Отображает кнопки увеличения/уменьшения',
       table: {
         category: 'Свойства',
         defaultValue: { summary: 'false' },
