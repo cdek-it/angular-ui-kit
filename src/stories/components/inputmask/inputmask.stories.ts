@@ -42,7 +42,6 @@ const meta: Meta<InputMaskArgs> = {
       description: {
         component: `Поле ввода по маске. Используется для данных в фиксированном формате: дата, телефон, серийный номер и т.д.
 
-
 \`\`\`typescript
 import { ExtraInputMaskComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`

@@ -19,7 +19,6 @@ const meta: Meta<TabsDefaultComponent> = {
       description: {
         component: `Организует контент по вкладкам с возможностью переключения между ними.
 
-
 \`\`\`typescript
 import { ExtraTabsComponent, ExtraTabItemComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`

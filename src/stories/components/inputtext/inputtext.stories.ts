@@ -27,7 +27,6 @@ const meta: Meta<InputTextArgs> = {
       description: {
         component: `Текстовое поле для ввода данных.
 
-
 \`\`\`typescript
 import { ExtraInputTextComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`

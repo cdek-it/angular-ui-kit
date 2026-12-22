@@ -32,7 +32,6 @@ const meta: Meta<ToggleButtonArgs> = {
       description: {
         component: `Кнопка-переключатель для выбора булевого значения.
 
-
 \`\`\`typescript
 import { ExtraToggleButtonComponent } from '@cdek-it/angular-ui-kit/components/togglebutton';
 \`\`\`

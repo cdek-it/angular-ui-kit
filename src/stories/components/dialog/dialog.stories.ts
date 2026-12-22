@@ -34,7 +34,6 @@ const meta: Meta<ExtraDialogComponent> = {
       description: {
         component: `Универсальное окно (модальное или немодальное) для отображения произвольного содержимого.
 
-
 Слоты: content — основной содержимое (обычная проекция); header и footer — через директиву \`extraDialogTemplate\`.
 
 \`\`\`typescript
