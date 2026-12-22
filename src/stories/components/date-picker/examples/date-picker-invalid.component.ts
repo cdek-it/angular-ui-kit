@@ -1,21 +1,14 @@
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ExtraDatePickerComponent } from '../../../../lib/components/date-picker/date-picker.component';
+import { StoryObj } from '@storybook/angular';
+import { datePickerRender, datePickerSource } from './date-picker-default.component';
+import { DatePickerArgs } from './date-picker-source';
 
-const template = `
-<extra-date-picker
-  [formControl]="dateControl"
-  [invalid]="true"
-  placeholder="Некорректная дата"
-></extra-date-picker>
-`;
-
-@Component({
-  selector: 'app-date-picker-invalid',
-  standalone: true,
-  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
-  template,
-})
-export class DatePickerInvalidComponent {
-  dateControl = new FormControl<Date | null>(null);
-}
+export const Error: StoryObj<DatePickerArgs> = {
+  args: { invalid: true, captionSeverity: 'danger' },
+  render: (args) => datePickerRender(args),
+  parameters: {
+    docs: {
+      description: { story: 'Невалидное состояние поля выбора даты.' },
+      source: datePickerSource('app-date-picker-invalid', 'DatePickerInvalidComponent')
+    }
+  }
+};

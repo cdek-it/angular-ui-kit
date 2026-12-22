@@ -15,11 +15,12 @@ const meta: Meta<ExtraBadgeComponent> = {
   ],
   parameters: {
     docs: {
+      source: { language: 'html', type: 'code', transform: () => '<extra-badge value="8"></extra-badge>' },
       description: {
         component: `Компактный индикатор статуса или числового значения. Используется для отображения счётчиков, меток и статусов.
 
 \`\`\`typescript
-import { BadgeModule } from 'primeng/badge';
+import { ExtraBadgeComponent } from '@cdek-it/angular-ui-kit/components/badge';
 \`\`\``
       }
     },
@@ -111,7 +112,3 @@ export const Default: Story = {
 };
 
 // ── Витрины вариантов ────────────────────────────────────────────────────────
-
-export { Severity } from './examples/badge-severity.component';
-export { Sizes } from './examples/badge-sizes.component';
-export { Dot } from './examples/badge-dot.component';
