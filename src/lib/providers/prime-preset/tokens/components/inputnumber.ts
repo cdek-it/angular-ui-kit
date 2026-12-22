@@ -94,8 +94,8 @@ export const inputnumberCss = ({ dt }: { dt: (token: string) => string }): strin
   font-size: ${dt('fonts.fontSize.100')};
 }
 
-.extra-inputnumber .p-floatlabel:has(input:not(.p-filled)) > .extra-inputnumber-label { top: ${dt('dimension.size.450')}; font-size: ${dt('fonts.fontSize.200')}; line-height: ${dt('fonts.lineHeight.400')}; }
-.extra-inputnumber .p-floatlabel:has(input:not(.p-filled)) input::placeholder { color: transparent; }
+.extra-inputnumber .p-floatlabel:not(:has(:is(input:focus, input.p-filled, input:-webkit-autofill, .p-inputwrapper-focus, .p-inputwrapper-filled))) > .extra-inputnumber-label { top: ${dt('dimension.size.450')}; font-size: ${dt('fonts.fontSize.200')}; line-height: ${dt('fonts.lineHeight.400')}; }
+.extra-inputnumber .p-floatlabel:not(:has(:is(input:focus, input.p-filled, input:-webkit-autofill, .p-inputwrapper-focus, .p-inputwrapper-filled))) input::placeholder { color: transparent; }
 .extra-inputnumber .p-floatlabel:has(.p-invalid) > .extra-inputnumber-label { color: ${dt('color.fg.status.danger.hover')}; }
 .extra-inputnumber .p-floatlabel:has(.p-inputnumber-horizontal) > .extra-inputnumber-label { margin-inline-start: ${dt('inputnumber.button.width')}; }
 .extra-inputnumber .p-floatlabel:has(.p-inputnumber-vertical) {

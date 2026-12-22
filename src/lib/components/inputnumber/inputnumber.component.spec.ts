@@ -117,6 +117,45 @@ describe('ExtraInputNumberComponent: формы и очистка', () => {
     }
   });
 
+  it('FloatLabel поднимается при фокусе пустого поля и возвращается после очистки и blur', async () => {
+    const fixture = TestBed.createComponent(ReactiveHost);
+    const host = fixture.componentInstance;
+    host.floatLabel = true;
+    await fixture.whenStable();
+    const input = field(fixture.nativeElement);
+    const label: HTMLLabelElement = fixture.nativeElement.querySelector('label');
+    label.style.transition = 'none';
+    const position = () => label.getBoundingClientRect().top - input.getBoundingClientRect().top;
+    const fontSize = () => getComputedStyle(label).fontSize;
+
+    const restingPosition = position();
+    expect(fontSize()).toBe('14px');
+
+    input.focus();
+    await fixture.whenStable();
+    const raisedPosition = position();
+    expect(raisedPosition).toBeLessThan(restingPosition);
+    expect(fontSize()).toBe('12px');
+
+    host.control.setValue(42);
+    await fixture.whenStable();
+    input.blur();
+    await fixture.whenStable();
+    expect(position()).toBeCloseTo(raisedPosition, 1);
+    expect(fontSize()).toBe('12px');
+
+    input.focus();
+    host.control.reset();
+    await fixture.whenStable();
+    expect(position()).toBeCloseTo(raisedPosition, 1);
+    expect(fontSize()).toBe('12px');
+
+    input.blur();
+    await fixture.whenStable();
+    expect(position()).toBeCloseTo(restingPosition, 1);
+    expect(fontSize()).toBe('14px');
+  });
+
   it('FloatLabel остаётся внутри поля при вертикальном расположении кнопок', async () => {
     const fixture = TestBed.createComponent(ReactiveHost);
     const host = fixture.componentInstance;
