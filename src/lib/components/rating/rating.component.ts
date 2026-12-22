@@ -1,5 +1,5 @@
 import {
-  afterNextRender,
+  AfterViewInit,
   booleanAttribute,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -8,13 +8,21 @@ import {
   EventEmitter,
   forwardRef,
   inject,
+  Injector,
   Input,
   OnChanges,
   Output,
+  PLATFORM_ID,
+  SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { isPlatformBrowser } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR, NgControl, NgModel } from '@angular/forms';
+import type { Translation } from 'primeng/api';
+import { PrimeNG } from 'primeng/config';
 import { Rating } from 'primeng/rating';
+import { RU_TRANSLATION } from '@cdek-it/angular-ui-kit/providers';
 
 export type ExtraRatingValue = number | null;
 export type ExtraRatingSize = 'small' | 'base' | 'large';
@@ -74,23 +82,23 @@ export interface ExtraRatingRateEvent {
       </div>
       @if (showLabels) {
         <div class="extra-rating-labels">
-          <span>{{ labelMin }}</span
-          ><span>{{ labelMax }}</span>
+          <span>{{ resolvedLabelMin }}</span>
+          <span>{{ resolvedLabelMax }}</span>
         </div>
       }
     </div>
   `
 })
-export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
+export class ExtraRatingComponent implements ControlValueAccessor, OnChanges, AfterViewInit {
   @Input() stars = 5;
   @Input({ transform: booleanAttribute }) readonly = false;
   @Input({ transform: booleanAttribute }) autofocus = false;
   @Input() size: ExtraRatingSize = 'small';
   @Input() variant: ExtraRatingVariant = 'interactive';
   @Input({ transform: booleanAttribute }) showLabels = false;
-  @Input() labelMin = 'Неудобно';
-  @Input() labelMax = 'Очень удобно';
-  @Input() ariaLabel = 'Оценка';
+  @Input() labelMin: string | undefined = undefined;
+  @Input() labelMax: string | undefined = undefined;
+  @Input() ariaLabel: string | undefined = undefined;
   @Input() ariaLabelledBy: string | undefined = undefined;
 
   @Output() onRate = new EventEmitter<ExtraRatingRateEvent>();
@@ -100,6 +108,12 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
 
   @ViewChild(Rating, { read: ElementRef }) private rating?: ElementRef<HTMLElement>;
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly injector = inject(Injector);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly primeng = inject(PrimeNG);
+  private readonly translation = toSignal<Translation, Translation>(this.primeng.translationObserver, {
+    initialValue: this.primeng.translation
+  });
   disabled = false;
   modelValue: ExtraRatingValue = null;
   protected hoverValue = 0;
@@ -108,26 +122,37 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
   private onChange: (value: ExtraRatingValue) => void = () => {};
   private onTouched: () => void = () => {};
 
-  constructor() {
-    afterNextRender(() => {
-      queueMicrotask(() => {
-        if (this.autofocus && !this.disabled && !this.isReadonly) {
-          const inputs = Array.from(this.rating?.nativeElement.querySelectorAll<HTMLInputElement>('input') ?? []);
-          (inputs.find((_input, index) => index + 1 === this.modelValue) ?? inputs[0])?.focus();
-        }
-      });
-    });
+  ngAfterViewInit(): void {
+    if (!this.isBrowser || !this.autofocus || this.disabled || this.isReadonly) return;
+    const control = this.injector.get(NgControl, null, { self: true });
+    if (control instanceof NgModel && booleanAttribute(control.isDisabled)) return;
+
+    // NgModel может ещё не передать исходное значение в writeValue.
+    const value = control instanceof NgModel ? control.model : this.modelValue;
+    const inputs = this.rating?.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    (inputs?.[(value ?? 1) - 1] ?? inputs?.[0])?.focus();
   }
 
   get isReadonly(): boolean {
     return this.readonly || this.variant === 'display';
   }
 
+  protected get resolvedLabelMin(): string {
+    return this.labelMin ?? this.translation().ratingLabelMin ?? RU_TRANSLATION.ratingLabelMin;
+  }
+
+  protected get resolvedLabelMax(): string {
+    return this.labelMax ?? this.translation().ratingLabelMax ?? RU_TRANSLATION.ratingLabelMax;
+  }
+
   get ratingPt() {
+    const translation = this.translation();
+    const ariaLabel =
+      this.ariaLabel ?? (this.ariaLabelledBy ? undefined : (translation.aria?.rating ?? RU_TRANSLATION.aria.rating));
     return {
       root: {
         role: 'radiogroup',
-        'aria-label': this.ariaLabel || undefined,
+        'aria-label': ariaLabel || undefined,
         'aria-labelledby': this.ariaLabelledBy || undefined,
         'aria-readonly': this.isReadonly || undefined,
         'aria-disabled': this.disabled || undefined
@@ -136,8 +161,10 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges {
     };
   }
 
-  ngOnChanges(): void {
-    this.hoverValue = 0;
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['stars'] || changes['readonly'] || changes['variant']) {
+      this.hoverValue = 0;
+    }
   }
 
   handleChange(value: ExtraRatingValue): void {

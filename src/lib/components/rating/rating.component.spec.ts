@@ -1,6 +1,8 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { PrimeNG } from 'primeng/config';
+import { RU_TRANSLATION } from '../../providers/prime-preset/locale/ru';
 import { provideExtraThemes } from '../../providers/theme-preset';
 import { ExtraRatingComponent, ExtraRatingRateEvent, ExtraRatingVariant } from './rating.component';
 
@@ -28,11 +30,12 @@ class ReactiveHost {
 
 @Component({
   imports: [FormsModule, ExtraRatingComponent],
-  template: `<extra-rating [(ngModel)]="value" [autofocus]="autofocus" />`
+  template: `<extra-rating [(ngModel)]="value" [autofocus]="autofocus" [disabled]="disabled" />`
 })
 class NgModelHost {
   value: number | null = 2;
   autofocus = false;
+  disabled = false;
 }
 
 @Component({
@@ -54,6 +57,62 @@ describe('ExtraRatingComponent: формы и взаимодействия', () 
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideExtraThemes()] })
   );
 
+  it('берёт подписи и доступное имя из локализации и обновляет их при смене перевода', async () => {
+    const fixture = TestBed.createComponent(ExtraRatingComponent);
+    fixture.componentRef.setInput('showLabels', true);
+    await fixture.whenStable();
+    const labels = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('.extra-rating-labels span') as NodeListOf<HTMLElement>).map(
+        (label) => label.textContent
+      );
+    const group = () => fixture.nativeElement.querySelector('[role="radiogroup"]');
+
+    expect(labels()).toEqual([RU_TRANSLATION.ratingLabelMin, RU_TRANSLATION.ratingLabelMax]);
+    expect(group().getAttribute('aria-label')).toBe(RU_TRANSLATION.aria.rating);
+    expect(inputs(fixture.nativeElement)[0].getAttribute('aria-label')).toBe(RU_TRANSLATION.aria.star);
+    expect(inputs(fixture.nativeElement)[1].getAttribute('aria-label')).toBe('Звёзд: 2');
+
+    TestBed.inject(PrimeNG).setTranslation({
+      ratingLabelMin: 'Difficult',
+      ratingLabelMax: 'Very easy',
+      aria: { ...RU_TRANSLATION.aria, rating: 'Rating', star: '1 star', stars: '{star} stars' }
+    });
+    await fixture.whenStable();
+
+    expect(labels()).toEqual(['Difficult', 'Very easy']);
+    expect(group().getAttribute('aria-label')).toBe('Rating');
+    expect(inputs(fixture.nativeElement)[1].getAttribute('aria-label')).toBe('2 stars');
+  });
+
+  it('сохраняет явно заданные подписи и доступное имя при смене перевода', async () => {
+    const fixture = TestBed.createComponent(ExtraRatingComponent);
+    fixture.componentRef.setInput('showLabels', true);
+    fixture.componentRef.setInput('labelMin', 'Custom min');
+    fixture.componentRef.setInput('labelMax', '');
+    fixture.componentRef.setInput('ariaLabel', 'Custom rating');
+    await fixture.whenStable();
+
+    TestBed.inject(PrimeNG).setTranslation({
+      ratingLabelMin: 'Min',
+      ratingLabelMax: 'Max',
+      aria: { ...RU_TRANSLATION.aria, rating: 'Rating', star: '1 star', stars: '{star} stars' }
+    });
+    await fixture.whenStable();
+
+    const labels = fixture.nativeElement.querySelectorAll('.extra-rating-labels span');
+    expect(labels[0].textContent).toBe('Custom min');
+    expect(labels[1].textContent).toBe('');
+    const group = fixture.nativeElement.querySelector('[role="radiogroup"]');
+    expect(group.getAttribute('aria-label')).toBe('Custom rating');
+    expect(inputs(fixture.nativeElement)[1].getAttribute('aria-label')).toBe('2 stars');
+
+    fixture.componentRef.setInput('ariaLabel', undefined);
+    fixture.componentRef.setInput('ariaLabelledBy', 'external-label');
+    await fixture.whenStable();
+    expect(group.getAttribute('aria-label')).toBeNull();
+    expect(group.getAttribute('aria-labelledby')).toBe('external-label');
+  });
+
   it('autofocus выбирает звезду по модели reactive-формы до обновления checked внутреннего ngModel', async () => {
     const fixture = TestBed.createComponent(ReactiveHost);
     fixture.componentInstance.autofocus = true;
@@ -68,6 +127,15 @@ describe('ExtraRatingComponent: формы и взаимодействия', () 
     fixture.componentInstance.autofocus = true;
     await fixture.whenStable();
     expect(document.activeElement).toBe(inputs(fixture.nativeElement)[1]);
+  });
+
+  it('autofocus не фокусирует отключённый ngModel до передачи disabled в компонент', async () => {
+    const fixture = TestBed.createComponent(NgModelHost);
+    fixture.componentInstance.autofocus = true;
+    fixture.componentInstance.disabled = true;
+    await fixture.whenStable();
+    expect(inputs(fixture.nativeElement).every((input) => input.disabled)).toBeTrue();
+    expect(inputs(fixture.nativeElement)).not.toContain(document.activeElement as HTMLInputElement);
   });
 
   it('отражает setValue/reset и disable/enable в OnPush без событий пользователя', async () => {
@@ -167,6 +235,34 @@ describe('ExtraRatingComponent: формы и взаимодействия', () 
     options(fixture.nativeElement)[6].click();
     await fixture.whenStable();
     expect(fixture.componentInstance.control.value).toBe(7);
+  });
+
+  it('сбрасывает предпросмотр только при изменении шкалы или интерактивности', async () => {
+    const fixture = TestBed.createComponent(ExtraRatingComponent);
+    await fixture.whenStable();
+    const previewCount = () => fixture.nativeElement.querySelectorAll('.extra-rating-preview').length;
+
+    options(fixture.nativeElement)[4].dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+    await fixture.whenStable();
+    expect(previewCount()).toBe(5);
+
+    fixture.componentRef.setInput('labelMin', 'Другая подпись');
+    await fixture.whenStable();
+    expect(previewCount()).toBe(5);
+
+    fixture.componentRef.setInput('readonly', true);
+    await fixture.whenStable();
+    expect(previewCount()).toBe(0);
+
+    fixture.componentRef.setInput('readonly', false);
+    await fixture.whenStable();
+    options(fixture.nativeElement)[4].dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+    await fixture.whenStable();
+    expect(previewCount()).toBe(5);
+
+    fixture.componentRef.setInput('stars', 3);
+    await fixture.whenStable();
+    expect(previewCount()).toBe(0);
   });
 
   it('клавиатурная навигация снимает предпросмотр hover без лишнего изменения модели', async () => {

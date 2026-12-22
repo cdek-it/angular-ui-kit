@@ -17,10 +17,7 @@ export interface RatingSourceOptions {
 const DEFAULTS: Partial<Record<keyof RatingArgs, unknown>> = {
   stars: 5,
   size: 'small',
-  variant: 'interactive',
-  labelMin: 'Неудобно',
-  labelMax: 'Очень удобно',
-  ariaLabel: 'Оценка'
+  variant: 'interactive'
 };
 
 const escapeAttribute = (value: unknown): string =>
@@ -41,7 +38,7 @@ export function buildRatingSource(args: RatingArgs, { selector, className }: Rat
   }
   for (const name of ['size', 'variant', 'labelMin', 'labelMax', 'ariaLabel', 'ariaLabelledBy'] as const) {
     const value = args[name];
-    if (value != null && value !== '' && value !== DEFAULTS[name]) {
+    if (value != null && value !== DEFAULTS[name]) {
       attributes.push(`${name}="${escapeAttribute(value)}"`);
     }
   }

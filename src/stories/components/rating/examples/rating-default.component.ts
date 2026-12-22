@@ -51,9 +51,9 @@ export class RatingDefaultComponent implements OnChanges {
   @Input() size: ExtraRatingSize = 'small';
   @Input() variant: ExtraRatingVariant = 'interactive';
   @Input() showLabels = false;
-  @Input() labelMin = 'Неудобно';
-  @Input() labelMax = 'Очень удобно';
-  @Input() ariaLabel = 'Оценка';
+  @Input() labelMin: string | undefined;
+  @Input() labelMax: string | undefined;
+  @Input() ariaLabel: string | undefined;
   @Input() ariaLabelledBy: string | undefined;
   /** disabled у ExtraRatingComponent не публичный @Input, он приходит через ControlValueAccessor. */
   @Input() disabled = false;
