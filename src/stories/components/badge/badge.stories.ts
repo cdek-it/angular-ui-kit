@@ -1,8 +1,14 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { ExtraBadgeComponent } from '../../../lib/components/badge/badge.component';
-import { BadgeSeverityComponent } from './examples/badge-severity.component';
-import { BadgeSizesComponent } from './examples/badge-sizes.component';
-import { BadgeDotComponent } from './examples/badge-dot.component';
+
+const badgeTemplate = (args: Partial<ExtraBadgeComponent>): string => {
+  const parts: string[] = [];
+  if (args.severity && args.severity !== 'primary') parts.push(`severity="${args.severity}"`);
+  if (args.dot) parts.push('[dot]="true"');
+  else if (args.value !== undefined && args.value !== '') parts.push(`value="${args.value}"`);
+  if (args.size && args.size !== 'base') parts.push(`size="${args.size}"`);
+  return parts.length ? `<extra-badge\n  ${parts.join('\n  ')}\n></extra-badge>` : '<extra-badge></extra-badge>';
+};
 
 const meta: Meta<ExtraBadgeComponent> = {
   title: 'Components/Misc/Badge',
@@ -10,16 +16,21 @@ const meta: Meta<ExtraBadgeComponent> = {
   tags: ['autodocs'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraBadgeComponent, BadgeSeverityComponent, BadgeSizesComponent, BadgeDotComponent]
+      imports: [ExtraBadgeComponent]
     })
   ],
   parameters: {
     docs: {
+      source: {
+        language: 'html',
+        type: 'code',
+        transform: (_source: string, context: { args: Partial<ExtraBadgeComponent> }) => badgeTemplate(context.args)
+      },
       description: {
         component: `Компактный индикатор статуса или числового значения. Используется для отображения счётчиков, меток и статусов.
 
 \`\`\`typescript
-import { BadgeModule } from 'primeng/badge';
+import { ExtraBadgeComponent } from '@cdek-it/angular-ui-kit/components/badge';
 \`\`\``
       }
     },
@@ -43,7 +54,7 @@ import { BadgeModule } from 'primeng/badge';
       table: {
         category: 'Props',
         defaultValue: { summary: "''" },
-        type: { summary: 'string' }
+        type: { summary: 'string | number' }
       }
     },
     dot: {
@@ -57,12 +68,12 @@ import { BadgeModule } from 'primeng/badge';
     },
     size: {
       control: 'select',
-      options: ['base', 'large', 'xlarge'],
+      options: ['small', 'base', 'large'],
       description: 'Размер бейджа',
       table: {
         category: 'Props',
         defaultValue: { summary: "'base'" },
-        type: { summary: "'base' | 'large' | 'xlarge'" }
+        type: { summary: "'small' | 'base' | 'large'" }
       }
     }
   },
@@ -81,20 +92,7 @@ type Story = StoryObj<ExtraBadgeComponent>;
 
 export const Default: Story = {
   name: 'Default',
-  render: (args) => {
-    const parts: string[] = [];
-
-    if (args.severity && args.severity !== 'primary') parts.push(`severity="${args.severity}"`);
-    if (args.dot) parts.push(`[dot]="true"`);
-    else if (args.value) parts.push(`value="${args.value}"`);
-    if (args.size && args.size !== 'base') parts.push(`size="${args.size}"`);
-
-    const template = parts.length
-      ? `<extra-badge\n  ${parts.join('\n  ')}\n></extra-badge>`
-      : `<extra-badge value="8"></extra-badge>`;
-
-    return { props: args, template };
-  },
+  render: (args) => ({ props: args, template: badgeTemplate(args) }),
   args: {
     severity: 'primary',
     value: '8',
@@ -109,9 +107,3 @@ export const Default: Story = {
     }
   }
 };
-
-// ── Витрины вариантов ────────────────────────────────────────────────────────
-
-export { Severity } from './examples/badge-severity.component';
-export { Sizes } from './examples/badge-sizes.component';
-export { Dot } from './examples/badge-dot.component';

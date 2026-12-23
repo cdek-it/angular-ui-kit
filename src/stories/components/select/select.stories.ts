@@ -1,65 +1,17 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
 import { ExtraSelectComponent } from '../../../lib/components/select/select.component';
-import { Filter as FilterStory, SelectFilterComponent } from './examples/select-filter.component';
-import { Grouped as GroupedStory, SelectGroupedComponent } from './examples/select-grouped.component';
-import { Custom as CustomStory, SelectCustomComponent } from './examples/select-custom.component';
-import {
-  SelectedItem as SelectedItemStory,
-  SelectSelectedItemComponent
-} from './examples/select-selected-item.component';
-import { Editable as EditableStory, SelectEditableComponent } from './examples/select-editable.component';
-import { Disabled as DisabledStory } from './examples/select-disabled.component';
-import { Sizes as SizesStory, SelectSizesComponent } from './examples/select-sizes.component';
-import {
-  LabelPosition as LabelPositionStory,
-  SelectLabelPositionComponent
-} from './examples/select-label-position.component';
-
-const BASIC_OPTIONS = [
-  { name: 'Новосибирск', code: 'NSK' },
-  { name: 'Москва', code: 'MSK' },
-  { name: 'Санкт-Петербург', code: 'SPB' },
-  { name: 'Екатеринбург', code: 'EKB' },
-  { name: 'Казань', code: 'KZN' }
-];
-
-/**
- * Контрол истории живёт между рендерами: Storybook вызывает render() на каждое
- * изменение args, и пересоздание FormControl сбрасывало бы выбранное значение —
- * а вместе с ним всё, что видно только у заполненного поля (иконка очистки,
- * отметка выбранного пункта).
- */
-const control = new FormControl(null);
-
-/**
- * `invalid` в сторибуке показывает визуальное состояние, а не результат конкретного
- * правила: с Validators.required поле становится валидным, как только выбрано
- * значение, и переключатель переставал что-либо менять.
- */
-const alwaysInvalid = (): ValidationErrors => ({ invalid: true });
-
-type SelectArgs = Pick<
-  ExtraSelectComponent,
-  | 'size'
-  | 'placeholder'
-  | 'label'
-  | 'labelPosition'
-  | 'floatLabel'
-  | 'caption'
-  | 'info'
-  | 'clearable'
-  | 'showFilter'
-  | 'readonly'
-  | 'showCheckbox'
-  | 'onChange'
-  | 'onShow'
-  | 'onHide'
-  | 'onClear'
-> & {
-  disabled: boolean;
-  invalid: boolean;
-};
+import { OPTIONS, SelectArgs } from './examples/select-source';
+import { Default, SelectDefaultComponent } from './examples/select-default.component';
+import { Error } from './examples/select-error.component';
+import { Readonly } from './examples/select-readonly.component';
+import { Fluid } from './examples/select-fluid.component';
+import { FloatLabel } from './examples/select-float-label.component';
+import { Filter, SelectFilterComponent } from './examples/select-filter.component';
+import { Grouped, SelectGroupedComponent } from './examples/select-grouped.component';
+import { Custom, SelectCustomComponent } from './examples/select-custom.component';
+import { SelectedItem, SelectSelectedItemComponent } from './examples/select-selected-item.component';
+import { Editable, SelectEditableComponent } from './examples/select-editable.component';
+import { Disabled } from './examples/select-disabled.component';
 
 const meta: Meta<SelectArgs> = {
   title: 'Components/Form/Select',
@@ -68,15 +20,12 @@ const meta: Meta<SelectArgs> = {
   decorators: [
     moduleMetadata({
       imports: [
-        ExtraSelectComponent,
-        ReactiveFormsModule,
+        SelectDefaultComponent,
         SelectFilterComponent,
         SelectGroupedComponent,
         SelectCustomComponent,
         SelectSelectedItemComponent,
-        SelectEditableComponent,
-        SelectSizesComponent,
-        SelectLabelPositionComponent
+        SelectEditableComponent
       ]
     })
   ],
@@ -85,8 +34,6 @@ const meta: Meta<SelectArgs> = {
     docs: {
       description: {
         component: `Single-select — выпадающий список для выбора одного значения из набора опций.
-
-Реализован по спецификации [select.md](https://github.com/cdek-it/angular-ui-kit/blob/main/docs/components-api/select.md).
 
 \`\`\`typescript
 import { ExtraSelectComponent } from '@cdek-it/angular-ui-kit';
@@ -105,15 +52,6 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
   },
   argTypes: {
     // ── Свойства (docs/components-api/select.md) ──────────────
-    placeholder: {
-      control: 'text',
-      description: 'Текст подсказки внутри поля',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: "''" },
-        type: { summary: 'string' }
-      }
-    },
     label: {
       control: 'text',
       description: 'Текст названия поля',
@@ -126,6 +64,7 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
     labelPosition: {
       control: 'select',
       options: ['top', 'left'],
+      if: { arg: 'floatLabel', truthy: false },
       description: 'Положение лейбла',
       table: {
         category: 'Свойства',
@@ -151,9 +90,28 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
         type: { summary: 'string' }
       }
     },
+    captionSeverity: {
+      control: 'select',
+      options: ['base', 'success', 'warning', 'danger', 'info'],
+      description: 'Вариант подписи (цвет и иконка)',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: "'base'" },
+        type: { summary: "'base' | 'success' | 'warning' | 'danger' | 'info'" }
+      }
+    },
     info: {
       control: 'text',
       description: 'Текст с доп. информацией (показывается в тултипе иконки ti-info-circle)',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: "''" },
+        type: { summary: 'string' }
+      }
+    },
+    placeholder: {
+      control: 'text',
+      description: 'Текст подсказки внутри поля',
       table: {
         category: 'Свойства',
         defaultValue: { summary: "''" },
@@ -170,8 +128,18 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
         type: { summary: "'small' | 'base' | 'large' | 'xlarge'" }
       }
     },
+    editable: {
+      control: 'boolean',
+      description: 'Разрешить ввод произвольного значения',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
     clearable: {
       control: 'boolean',
+      if: { arg: 'readonly', truthy: false },
       description: 'Отображение иконки для очистки поля',
       table: {
         category: 'Свойства',
@@ -179,7 +147,7 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
         type: { summary: 'boolean' }
       }
     },
-    showCheckbox: {
+    showCheckmark: {
       control: 'boolean',
       description: 'Отображать отметку выбранного option',
       table: {
@@ -190,28 +158,10 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
     },
     showFilter: {
       control: 'boolean',
+      if: { arg: 'editable', truthy: false },
       description: 'Включает строку поиска в выпадающем списке',
       table: {
         category: 'Свойства',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
-    // ── Состояния (управляются через FormControl) ───────────────────
-    disabled: {
-      control: 'boolean',
-      description: 'Отключает взаимодействие — управляется через FormControl',
-      table: {
-        category: 'Состояния',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
-    invalid: {
-      control: 'boolean',
-      description: 'Невалидное состояние — вычисляется из NgControl',
-      table: {
-        category: 'Состояния',
         defaultValue: { summary: 'false' },
         type: { summary: 'boolean' }
       }
@@ -220,121 +170,233 @@ import { ExtraSelectOptionDirective, ExtraSelectSelectedItemDirective, ExtraSele
       control: 'boolean',
       description: 'Режим только для чтения',
       table: {
-        category: 'Состояния',
+        category: 'Свойства',
         defaultValue: { summary: 'false' },
         type: { summary: 'boolean' }
       }
     },
-    // ── События ──────────────────────────────────────────────────
+    loading: {
+      control: 'boolean',
+      description: 'Индикатор загрузки вместо chevron',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    fluid: {
+      control: 'boolean',
+      description: 'Растягивать поле на всю ширину контейнера',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    required: {
+      control: 'boolean',
+      description: 'Поле обязательно для заполнения (NG_VALIDATORS)',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    group: {
+      control: 'boolean',
+      description: 'Группировка опций (options с группами)',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    // ── Данные ─────────────────────────────────────────────────
+    options: {
+      control: 'object',
+      description: 'Массив опций или групп',
+      table: { category: 'Данные', type: { summary: 'ExtraSelectOption[] | ExtraSelectGroup[]' } }
+    },
+    optionLabel: {
+      control: 'text',
+      description: 'Поле опции с текстом',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: 'undefined' },
+        type: { summary: 'string' }
+      }
+    },
+    optionValue: {
+      control: 'text',
+      description: 'Поле опции со значением',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    optionDisabled: {
+      control: 'text',
+      description: 'Поле опции с признаком disabled',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    optionGroupLabel: {
+      control: 'text',
+      description: 'Поле группы с заголовком',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    optionGroupChildren: {
+      control: 'text',
+      description: 'Поле группы со списком опций',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: "'items'" },
+        type: { summary: 'string' }
+      }
+    },
+    // ── Дополнительно ──────────────────────────────────────────
+    ariaLabel: {
+      control: 'text',
+      description: 'Метка для программ экранного доступа',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    ariaLabelledBy: {
+      control: 'text',
+      description: 'ID внешнего элемента-метки',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    autofocus: {
+      control: 'boolean',
+      description: 'Автофокус при монтировании поля',
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    tabindex: {
+      control: { type: 'number', step: 1 },
+      description: 'Порядок перехода по Tab',
+      table: { category: 'Дополнительно', type: { summary: 'number' } }
+    },
+    appendTo: {
+      control: 'text',
+      description: "Куда рендерить панель ('body' или CSS-селектор)",
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: "'body'" },
+        type: { summary: 'string' }
+      }
+    },
+    emptyMessage: {
+      control: 'text',
+      description: 'Текст пустого списка',
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: "'Нет данных'" },
+        type: { summary: 'string' }
+      }
+    },
+    emptyFilterMessage: {
+      control: 'text',
+      description: 'Текст при пустом результате фильтра',
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: "'Результаты не найдены'" },
+        type: { summary: 'string' }
+      }
+    },
+    checkmarkIcon: {
+      control: 'text',
+      description: 'Код иконки отметки выбранной опции',
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: "'ea5e'" },
+        type: { summary: 'string' }
+      }
+    },
+    inputId: {
+      control: 'text',
+      description: 'ID поля для связки с внешним label (генерируется автоматически, если не задан)',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    // ── Внутренние (не контролируются) ─────────────────────────
+    primeSize: { table: { disable: true } },
+    selectClass: { table: { disable: true } },
+    panelStyle: { table: { disable: true } },
+    invalid: { control: 'boolean', description: 'Невалидное состояние — вычисляется из NgControl' },
+    disabled: { control: 'boolean', description: 'Отключает взаимодействие — управляется через FormControl' },
+    modelValue: { table: { disable: true } },
+    // ── События ────────────────────────────────────────────────
     onChange: {
       control: false,
       description: 'Срабатывает при выборе значения',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<ExtraSelectChangeEvent>' }
-      }
+      table: { category: 'События', type: { summary: 'EventEmitter<ExtraSelectChangeEvent>' } }
     },
-    onShow: {
+    onFilter: {
       control: false,
-      description: 'Срабатывает при открытии списка',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<void>' }
-      }
-    },
-    onHide: {
-      control: false,
-      description: 'Срабатывает при закрытии списка',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<void>' }
-      }
+      description: 'Срабатывает при вводе в строку поиска',
+      table: { category: 'События', type: { summary: 'EventEmitter<ExtraSelectFilterEvent>' } }
     },
     onClear: {
       control: false,
       description: 'Срабатывает при очистке значения',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<void>' }
-      }
+      table: { category: 'События', type: { summary: 'EventEmitter<void>' } }
+    },
+    onShow: {
+      control: false,
+      description: 'Срабатывает при открытии списка',
+      table: { category: 'События', type: { summary: 'EventEmitter<void>' } }
+    },
+    onHide: {
+      control: false,
+      description: 'Срабатывает при закрытии списка',
+      table: { category: 'События', type: { summary: 'EventEmitter<void>' } }
+    },
+    onFocus: {
+      control: false,
+      description: 'Срабатывает при получении фокуса',
+      table: { category: 'События', type: { summary: 'EventEmitter<Event>' } }
+    },
+    onBlur: {
+      control: false,
+      description: 'Срабатывает при потере фокуса',
+      table: { category: 'События', type: { summary: 'EventEmitter<Event>' } }
     }
   },
   args: {
-    size: 'base',
-    placeholder: 'Выберите город...',
-    label: '',
-    labelPosition: 'top',
+    label: 'Label',
     floatLabel: false,
-    caption: '',
-    info: '',
-    clearable: true,
+    caption: 'Caption',
+    captionSeverity: 'base',
+    info: 'Info',
+    placeholder: 'Placeholder',
+    size: 'base',
+    editable: false,
+    clearable: false,
+    showCheckmark: true,
     showFilter: false,
     readonly: false,
-    showCheckbox: true,
+    loading: false,
+    fluid: false,
+    required: false,
+    group: false,
+    options: OPTIONS,
+    optionLabel: 'name',
+    optionValue: undefined,
+    optionDisabled: undefined,
+    optionGroupLabel: undefined,
+    optionGroupChildren: 'items',
+    ariaLabel: undefined,
+    ariaLabelledBy: undefined,
+    autofocus: false,
+    tabindex: undefined,
+    appendTo: 'body',
+    emptyMessage: 'Нет данных',
+    emptyFilterMessage: 'Результаты не найдены',
+    checkmarkIcon: 'ea5e',
     disabled: false,
-    invalid: false
+    invalid: false,
+    value: null
   }
 };
 
 export default meta;
-type Story = StoryObj<SelectArgs>;
 
-// ── Default ───────────────────────────────────────────────────────────────────
-
-export const Default: Story = {
-  name: 'Default',
-  render: ({ disabled, invalid, ...args }) => {
-    // disabled и invalid — не свойства компонента: первое приходит через
-    // ControlValueAccessor.setDisabledState, второе вычисляется из NgControl.
-    // Поэтому задаём их состоянием самого контрола, а не входами.
-    disabled ? control.disable() : control.enable();
-    control.setValidators(invalid ? [alwaysInvalid] : []);
-    control.updateValueAndValidity();
-    invalid ? control.markAsTouched() : control.markAsUntouched();
-
-    // В props кладём только реальные входы: Storybook присваивает пропсы прямо
-    // на инстанс ExtraSelectComponent, а invalid у него — геттер без сеттера.
-    return {
-      props: { ...args, control, options: BASIC_OPTIONS },
-      template: `
-        <div class="w-80">
-          <extra-select
-            [formControl]="control"
-            [options]="options"
-            optionLabel="name"
-            [placeholder]="placeholder"
-            [label]="label"
-            [labelPosition]="labelPosition"
-            [floatLabel]="floatLabel"
-            [caption]="caption"
-            [info]="info"
-            [size]="size"
-            [clearable]="clearable"
-            [showFilter]="showFilter"
-            [readonly]="readonly"
-            [showCheckbox]="showCheckbox"
-          ></extra-select>
-        </div>
-      `
-    };
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов; disabled и invalid — не входы компонента и задаются состоянием FormControl.'
-      }
-    }
-  }
-};
-
-// ── Комбинаторные истории ──────────────────────────────────────────────────
-
-export const Filter: Story = FilterStory;
-export const Grouped: Story = GroupedStory;
-export const Custom: Story = CustomStory;
-export const SelectedItem: Story = SelectedItemStory;
-export const Editable: Story = EditableStory;
-export const Sizes: Story = SizesStory;
-export const Disabled: Story = DisabledStory;
-export const LabelPosition: Story = LabelPositionStory;
+export { Default, Error, Disabled, Readonly, Fluid, FloatLabel, Filter, Grouped, Custom, SelectedItem, Editable };
