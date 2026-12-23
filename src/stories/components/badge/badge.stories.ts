@@ -107,3 +107,16 @@ export const Default: Story = {
     }
   }
 };
+
+// ── Dot ──────────────────────────────────────────────────────────────────────
+
+export const Dot: Story = {
+  name: 'Dot',
+  render: (args) => ({ props: args, template: badgeTemplate(args) }),
+  args: {
+    severity: 'primary',
+    value: '',
+    dot: true,
+    size: 'base'
+  }
+};
