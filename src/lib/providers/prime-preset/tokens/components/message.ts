@@ -67,7 +67,7 @@ export const messageCss = ({ dt }: { dt: (token: string) => string }): string =>
     width: ${dt('message.icon.size')};
     height: ${dt('message.icon.size')};
     font-size: ${dt('dimension.size.700')};
-    line-height: ${dt('fonts.lineHeight.none')};
+    line-height: ${dt('fonts.lineHeight.500')};
     overflow: hidden;
   }
 
@@ -75,7 +75,7 @@ export const messageCss = ({ dt }: { dt: (token: string) => string }): string =>
     display: block;
     width: ${dt('dimension.size.700')};
     height: ${dt('dimension.size.700')};
-    line-height: ${dt('fonts.lineHeight.none')};
+    line-height: ${dt('fonts.lineHeight.500')};
   }
 
   /* Текстовый блок: заголовок 16/20, подпись 14/18, отступ сверху 6 */
