@@ -12,13 +12,17 @@ export type ExtraCaptionSeverity = 'base' | 'success' | 'warning' | 'danger' | '
   },
   styleUrl: './caption.component.css',
   template: `
-    <i class="extra-caption-icon ti" [class]="icon" aria-hidden="true"></i>
+    @if (showIcon) {
+      <i class="extra-caption-icon ti" [class]="icon" aria-hidden="true"></i>
+    }
     <span class="extra-caption-text"><ng-content /></span>
   `
 })
 export class ExtraCaptionComponent {
   /** Вариант подписи — соответствует Figma-свойству `variant` у `_<Caption>`. */
   @Input() severity: ExtraCaptionSeverity = 'base';
+
+  @Input() showIcon = true;
 
   get icon(): string {
     return CAPTION_ICONS[this.severity] ?? CAPTION_ICONS.base;

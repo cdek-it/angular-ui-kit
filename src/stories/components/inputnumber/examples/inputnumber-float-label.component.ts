@@ -10,7 +10,7 @@ export const FloatLabel: StoryObj<InputNumberArgs> = {
     docs: {
       description: {
         story:
-          'Плавающая метка внутри поля через `[floatLabel]="true"` — обёртка сама рисует `p-floatlabel` и лейбл, ничего дополнительно оборачивать не нужно. Несовместимо с `showButtons` (кнопки будут скрыты).'
+          'Плавающая метка внутри поля через `[floatLabel]="true"` — обёртка сама рисует `p-floatlabel` и лейбл, ничего дополнительно оборачивать не нужно. Лейбл поднимается при фокусе или заполнении, поддерживаются кнопки `showButtons`.'
       },
       source: inputNumberSource('app-inputnumber-float-label', 'InputNumberFloatLabelComponent')
     }

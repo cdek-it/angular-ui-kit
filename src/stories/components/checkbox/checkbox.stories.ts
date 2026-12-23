@@ -69,7 +69,6 @@ const meta: Meta<CheckboxArgs> = {
       description: {
         component: `Компонент флажка для выбора одного варианта (да/нет).
 
-
 \`\`\`typescript
 import { ExtraCheckboxComponent } from '@cdek-it/angular-ui-kit';
 \`\`\`
