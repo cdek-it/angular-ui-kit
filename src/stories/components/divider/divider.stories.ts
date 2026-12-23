@@ -6,6 +6,10 @@ import {
   WithContent as WithContentStory
 } from './examples/divider-with-content.component';
 import { DividerWithIconComponent, WithIcon as WithIconStory } from './examples/divider-with-icon.component';
+import {
+  DividerWithIconAndLabelComponent,
+  WithIconAndLabel as WithIconAndLabelStory
+} from './examples/divider-with-icon-and-label.component';
 import { AlignLeft as AlignLeftStory, DividerAlignLeftComponent } from './examples/divider-align-left.component';
 import {
   AlignBottom as AlignBottomStory,
@@ -30,6 +34,7 @@ const meta: Meta<DividerArgs> = {
         DividerComponent,
         DividerWithContentComponent,
         DividerWithIconComponent,
+        DividerWithIconAndLabelComponent,
         DividerAlignLeftComponent,
         DividerAlignBottomComponent
       ]
@@ -174,6 +179,10 @@ export const WithContent: Story = WithContentStory as Story;
 // ── WithIcon ──────────────────────────────────────────────────────────────────
 
 export const WithIcon: Story = WithIconStory as Story;
+
+// ── WithIconAndLabel ──────────────────────────────────────────────────────────
+
+export const WithIconAndLabel: Story = WithIconAndLabelStory as Story;
 
 // ── Vertical ──────────────────────────────────────────────────────────────────
 
