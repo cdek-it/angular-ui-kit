@@ -11,7 +11,7 @@ export const Disabled: StoryObj<RatingArgs> = {
         story:
           'Заблокированное состояние — компонент недоступен для взаимодействия. `disabled` не публичный `@Input()`, отключается через форму (`disabled: true` в `FormControl`), см. `ControlValueAccessor.setDisabledState`.'
       },
-      source: ratingSource('app-rating-disabled', 'RatingDisabledComponent')
+      source: ratingSource()
     }
   }
 };

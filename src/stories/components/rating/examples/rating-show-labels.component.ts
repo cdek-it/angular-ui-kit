@@ -7,7 +7,7 @@ export const ShowLabels: StoryObj<RatingArgs> = {
   render: (args) => ratingRender(args),
   parameters: {
     docs: {
-      source: ratingSource('app-rating-show-labels', 'RatingShowLabelsComponent')
+      source: ratingSource()
     }
   }
 };

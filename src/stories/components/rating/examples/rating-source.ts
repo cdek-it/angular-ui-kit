@@ -9,15 +9,10 @@ export type RatingArgs = Omit<Partial<ExtraRatingComponent>, 'onRate' | 'onClear
   onBlur: (event: FocusEvent) => void;
 };
 
-export interface RatingSourceOptions {
-  selector: string;
-  className: string;
-}
-
 const DEFAULTS: Partial<Record<keyof RatingArgs, unknown>> = {
   stars: 5,
   size: 'small',
-  variant: 'interactive'
+  area: 'compact'
 };
 
 const escapeAttribute = (value: unknown): string =>
@@ -26,17 +21,14 @@ const escapeAttribute = (value: unknown): string =>
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;');
 
-const escapeTemplate = (value: string): string =>
-  value.replaceAll('\\', '\\\\').replaceAll('`', '\\`').replaceAll('${', '\\${');
-
-/** Собирает полный TS-код примера из текущих значений Controls. */
-export function buildRatingSource(args: RatingArgs, { selector, className }: RatingSourceOptions): string {
+/** Собирает HTML-сниппет компонента из текущих значений Controls. */
+export function buildRatingSource(args: RatingArgs): string {
   const attributes = ['[formControl]="control"'];
   if (args.stars != null && args.stars !== DEFAULTS.stars) attributes.push(`[stars]="${args.stars}"`);
-  for (const name of ['readonly', 'autofocus', 'showLabels'] as const) {
+  for (const name of ['autofocus', 'showLabels'] as const) {
     if (args[name]) attributes.push(`[${name}]="true"`);
   }
-  for (const name of ['size', 'variant', 'labelMin', 'labelMax', 'ariaLabel', 'ariaLabelledBy'] as const) {
+  for (const name of ['size', 'area', 'labelMin', 'labelMax', 'ariaLabel', 'ariaLabelledBy'] as const) {
     const value = args[name];
     if (value != null && value !== DEFAULTS[name]) {
       attributes.push(`${name}="${escapeAttribute(value)}"`);
@@ -48,39 +40,10 @@ export function buildRatingSource(args: RatingArgs, { selector, className }: Rat
     '(onFocus)="onFocus($event)"',
     '(onBlur)="onBlur($event)"'
   );
-  const template =
-    '    <extra-rating\n' + attributes.map((attribute) => '      ' + attribute).join('\n') + '\n    ></extra-rating>';
-  const value = args.value ?? null;
-  const initial = args.disabled ? `{ value: ${value}, disabled: true }` : String(value);
-
-  return `import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ExtraRatingComponent, ExtraRatingRateEvent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  selector: '${selector}',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ExtraRatingComponent, ReactiveFormsModule],
-  template: \`
-${escapeTemplate(template)}
-  \`
-})
-export class ${className} {
-  control = new FormControl<number | null>(${initial});
-
-  onRate(event: ExtraRatingRateEvent): void {}
-
-  onClear(): void {}
-
-  onFocus(event: FocusEvent): void {}
-
-  onBlur(event: FocusEvent): void {}
-}
-`;
+  return `<extra-rating\n${attributes.map((attribute) => `  ${attribute}`).join('\n')}\n></extra-rating>`;
 }
 
-export const ratingSourceTransform =
-  (options: RatingSourceOptions) =>
-  (_code: string, context: { args: RatingArgs }): string =>
-    buildRatingSource(context.args, options);
+export const ratingSource = () => ({
+  language: 'html',
+  transform: (_code: string, context: { args: RatingArgs }): string => buildRatingSource(context.args)
+});

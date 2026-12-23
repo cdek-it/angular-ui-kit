@@ -13,18 +13,18 @@ import {
   ExtraRatingComponent,
   ExtraRatingRateEvent,
   ExtraRatingSize,
-  ExtraRatingVariant
+  ExtraRatingArea
 } from '../../../../lib/components/rating/rating.component';
-import { RatingArgs, ratingSourceTransform } from './rating-source';
+import { RatingArgs, ratingSource } from './rating-source';
+export { ratingSource };
 
 const template = `
 <extra-rating
   [formControl]="control"
   [stars]="stars"
-  [readonly]="readonly"
   [autofocus]="autofocus"
   [size]="size"
-  [variant]="variant"
+  [area]="area"
   [showLabels]="showLabels"
   [labelMin]="labelMin"
   [labelMax]="labelMax"
@@ -46,10 +46,9 @@ const template = `
 })
 export class RatingDefaultComponent implements OnChanges {
   @Input() stars = 5;
-  @Input() readonly = false;
   @Input() autofocus = false;
   @Input() size: ExtraRatingSize = 'small';
-  @Input() variant: ExtraRatingVariant = 'interactive';
+  @Input() area: ExtraRatingArea = 'compact';
   @Input() showLabels = false;
   @Input() labelMin: string | undefined;
   @Input() labelMax: string | undefined;
@@ -77,10 +76,9 @@ export class RatingDefaultComponent implements OnChanges {
 
 const NAMES = [
   'stars',
-  'readonly',
   'autofocus',
   'size',
-  'variant',
+  'area',
   'showLabels',
   'labelMin',
   'labelMax',
@@ -101,18 +99,13 @@ ${NAMES.map((name) => `  [${name}]="${name}"`).join('\n')}
 ></app-rating-default>`
 });
 
-export const ratingSource = (selector: string, className: string) => ({
-  language: 'ts',
-  transform: ratingSourceTransform({ selector, className })
-});
-
 export const Default: StoryObj<RatingArgs> = {
   args: {},
   render: (args) => ratingRender(args),
   parameters: {
     docs: {
       description: { story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.' },
-      source: ratingSource('app-rating-default', 'RatingDefaultComponent')
+      source: ratingSource()
     }
   }
 };

@@ -2,17 +2,17 @@ import { Meta, moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
 import { ExtraRatingComponent } from '../../../lib/components/rating/rating.component';
 import { RatingArgs } from './examples/rating-source';
-import { Default, RatingDefaultComponent } from './examples/rating-default.component';
-import { Disabled } from './examples/rating-disabled.component';
-import { Readonly } from './examples/rating-readonly.component';
-import { Interactive } from './examples/rating-interactive.component';
-import { ShowLabels } from './examples/rating-show-labels.component';
+import * as RatingDefaultStories from './examples/rating-default.component';
+import * as RatingDisabledStories from './examples/rating-disabled.component';
+import * as RatingReadonlyStories from './examples/rating-readonly.component';
+import * as RatingInteractiveStories from './examples/rating-interactive.component';
+import * as RatingShowLabelsStories from './examples/rating-show-labels.component';
 
 const meta: Meta<RatingArgs> = {
   title: 'Components/Form/Rating',
   component: ExtraRatingComponent,
   tags: ['autodocs', 'rating'],
-  decorators: [moduleMetadata({ imports: [RatingDefaultComponent] })],
+  decorators: [moduleMetadata({ imports: [RatingDefaultStories.RatingDefaultComponent] })],
   parameters: {
     designTokens: { prefix: '--p-rating' },
     docs: {
@@ -27,10 +27,15 @@ import { ExtraRatingComponent } from '@cdek-it/angular-ui-kit/components/rating'
   },
   argTypes: {
     stars: { control: 'number', description: 'Количество отображаемых звёзд' },
-    readonly: { control: 'boolean', description: 'Режим только для чтения — значение нельзя изменить' },
+    readonly: {
+      control: false,
+      description: 'Режим только для чтения — значение нельзя изменить',
+      table: { disable: true }
+    },
+    variant: { control: false, description: 'Вариант отображения рейтинга', table: { disable: true } },
     autofocus: { control: 'boolean', description: 'Ставит фокус на рейтинг после первого рендера' },
     size: { control: 'select', options: ['small', 'base', 'large'], description: 'Размер звёзд: small, base, large' },
-    variant: { control: 'select', options: ['display', 'interactive'], description: 'Вариант отображения рейтинга' },
+    area: { control: 'select', options: ['compact', 'extended'], description: 'Область клика по звёздам' },
     showLabels: { control: 'boolean', description: 'Показывать текстовые подписи под звёздами' },
     labelMin: { control: 'text', description: 'Подпись минимальной оценки. По умолчанию из локализации.' },
     labelMax: { control: 'text', description: 'Подпись максимальной оценки. По умолчанию из локализации.' },
@@ -42,13 +47,12 @@ import { ExtraRatingComponent } from '@cdek-it/angular-ui-kit/components/rating'
     onClear: { control: false, description: 'Событие сброса оценки' },
     onFocus: { control: false, description: 'Событие фокуса' },
     onBlur: { control: false, description: 'Событие потери фокуса' }
-  },
+  } as Meta<RatingArgs>['argTypes'],
   args: {
     stars: 5,
-    readonly: false,
     autofocus: false,
     size: 'small',
-    variant: 'display',
+    area: 'compact',
     showLabels: false,
     labelMin: undefined,
     labelMax: undefined,
@@ -64,4 +68,8 @@ import { ExtraRatingComponent } from '@cdek-it/angular-ui-kit/components/rating'
 };
 export default meta;
 
-export { Default, Disabled, Readonly, Interactive, ShowLabels };
+export { Default } from './examples/rating-default.component';
+export { Disabled } from './examples/rating-disabled.component';
+export { Readonly } from './examples/rating-readonly.component';
+export { Interactive } from './examples/rating-interactive.component';
+export { ShowLabels } from './examples/rating-show-labels.component';

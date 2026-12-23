@@ -7,6 +7,7 @@ import {
   ElementRef,
   EventEmitter,
   forwardRef,
+  HostListener,
   inject,
   Injector,
   Input,
@@ -26,7 +27,7 @@ import { RU_TRANSLATION } from '@cdek-it/angular-ui-kit/providers';
 
 export type ExtraRatingValue = number | null;
 export type ExtraRatingSize = 'small' | 'base' | 'large';
-export type ExtraRatingVariant = 'display' | 'interactive';
+export type ExtraRatingArea = 'compact' | 'extended';
 
 export interface ExtraRatingRateEvent {
   value: number;
@@ -43,7 +44,8 @@ export interface ExtraRatingRateEvent {
     <div
       class="extra-rating"
       [class]="'extra-rating--' + size"
-      [class.extra-rating--interactive]="variant === 'interactive'"
+      [class.extra-rating--extended]="area === 'extended'"
+      [class.extra-rating--keyboard-focus]="keyboardFocus"
     >
       <div class="extra-rating-row">
         @for (count of [stars]; track count) {
@@ -52,7 +54,6 @@ export interface ExtraRatingRateEvent {
             [ngModelOptions]="{ standalone: true }"
             (ngModelChange)="handleChange($event)"
             [stars]="count"
-            [readonly]="isReadonly"
             [disabled]="disabled"
             [autofocus]="false"
             [pt]="ratingPt"
@@ -91,10 +92,9 @@ export interface ExtraRatingRateEvent {
 })
 export class ExtraRatingComponent implements ControlValueAccessor, OnChanges, AfterViewInit {
   @Input() stars = 5;
-  @Input({ transform: booleanAttribute }) readonly = false;
   @Input({ transform: booleanAttribute }) autofocus = false;
   @Input() size: ExtraRatingSize = 'small';
-  @Input() variant: ExtraRatingVariant = 'interactive';
+  @Input() area: ExtraRatingArea = 'compact';
   @Input({ transform: booleanAttribute }) showLabels = false;
   @Input() labelMin: string | undefined = undefined;
   @Input() labelMax: string | undefined = undefined;
@@ -117,13 +117,14 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges, Af
   disabled = false;
   modelValue: ExtraRatingValue = null;
   protected hoverValue = 0;
+  protected keyboardFocus = false;
   private hoverOrigin: { x: number; y: number } | null = null;
   private hoverLocked = false;
   private onChange: (value: ExtraRatingValue) => void = () => {};
   private onTouched: () => void = () => {};
 
   ngAfterViewInit(): void {
-    if (!this.isBrowser || !this.autofocus || this.disabled || this.isReadonly) return;
+    if (!this.isBrowser || !this.autofocus || this.disabled) return;
     const control = this.injector.get(NgControl, null, { self: true });
     if (control instanceof NgModel && booleanAttribute(control.isDisabled)) return;
 
@@ -131,10 +132,6 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges, Af
     const value = control instanceof NgModel ? control.model : this.modelValue;
     const inputs = this.rating?.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]');
     (inputs?.[(value ?? 1) - 1] ?? inputs?.[0])?.focus();
-  }
-
-  get isReadonly(): boolean {
-    return this.readonly || this.variant === 'display';
   }
 
   protected get resolvedLabelMin(): string {
@@ -154,27 +151,26 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges, Af
         role: 'radiogroup',
         'aria-label': ariaLabel || undefined,
         'aria-labelledby': this.ariaLabelledBy || undefined,
-        'aria-readonly': this.isReadonly || undefined,
         'aria-disabled': this.disabled || undefined
       },
-      hiddenOptionInput: { tabindex: this.isReadonly || this.disabled ? -1 : undefined }
+      hiddenOptionInput: { tabindex: this.disabled ? -1 : undefined }
     };
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['stars'] || changes['readonly'] || changes['variant']) {
+    if (changes['stars'] || changes['area']) {
       this.hoverValue = 0;
     }
   }
 
   handleChange(value: ExtraRatingValue): void {
-    if (this.disabled || this.isReadonly) return;
+    if (this.disabled) return;
     this.modelValue = value;
     this.onChange(value);
   }
 
   handleRate(event: { value: ExtraRatingValue; originalEvent: Event }): void {
-    if (this.disabled || this.isReadonly) return;
+    if (this.disabled) return;
     if (event.value === null) this.onClear.emit();
     else this.onRate.emit({ value: event.value, originalEvent: event.originalEvent });
   }
@@ -184,8 +180,20 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges, Af
     this.onBlur.emit(event);
   }
 
+  @HostListener('document:keydown', ['$event'])
+  protected handleDocumentKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      this.keyboardFocus = true;
+    }
+  }
+
+  @HostListener('document:pointerdown')
+  protected handleDocumentPointerdown(): void {
+    this.keyboardFocus = false;
+  }
+
   handleHover(event: PointerEvent): void {
-    if (this.disabled || this.isReadonly || !(event.target instanceof Element)) return;
+    if (this.disabled || !(event.target instanceof Element)) return;
     // Браузер повторно присылает pointerover, когда разметка под неподвижным курсором
     // меняется после выбора с клавиатуры. Такой повтор не должен возвращать предпросмотр,
     // поэтому hover включается только при реальном смещении указателя.
@@ -203,7 +211,7 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges, Af
   handleKeydown(event: KeyboardEvent): void {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' ', 'Enter'].includes(event.key)) return;
     event.preventDefault();
-    if (this.disabled || this.isReadonly) return;
+    if (this.disabled) return;
     this.hoverValue = 0;
     this.hoverLocked = true;
     const inputs = Array.from(
@@ -239,6 +247,7 @@ export class ExtraRatingComponent implements ControlValueAccessor, OnChanges, Af
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
     this.hoverValue = 0;
+    this.keyboardFocus = false;
     this.cdr.markForCheck();
   }
 }
