@@ -1,15 +1,18 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { StoryObj } from '@storybook/angular';
-import { ExtraCheckboxComponent } from '../../../../lib/components/checkbox/checkbox.component';
+import {
+  ExtraCheckboxComponent,
+  ExtraCheckboxLabelPosition
+} from '../../../../lib/components/checkbox/checkbox.component';
 
 const template = `
-<div class="flex flex-col gap-4">
-  <extra-checkbox [formControl]="control" label="Лейбл справа"></extra-checkbox>
-  <extra-checkbox [formControl]="control" labelPosition="left" label="Лейбл слева"></extra-checkbox>
-  <extra-checkbox [formControl]="control" label="С пояснением" caption="Пояснение под лейблом"></extra-checkbox>
-  <extra-checkbox [formControl]="control"></extra-checkbox>
-</div>
+<extra-checkbox
+  [formControl]="control"
+  [labelPosition]="labelPosition"
+  label="Согласен с условиями"
+  [caption]="caption"
+></extra-checkbox>
 `;
 
 @Component({
@@ -20,12 +23,15 @@ const template = `
   template
 })
 export class CheckboxLabelsComponent {
+  @Input() labelPosition: ExtraCheckboxLabelPosition = 'right';
+  @Input() caption = '';
   control = new FormControl(false);
 }
 
 export const Labels: StoryObj = {
   render: () => ({
-    template: `<app-checkbox-labels></app-checkbox-labels>`
+    props: { labelPosition: 'right', caption: 'Пояснение под лейблом' },
+    template: `<app-checkbox-labels [labelPosition]="labelPosition" [caption]="caption"></app-checkbox-labels>`
   }),
   parameters: {
     controls: { disable: true },
@@ -42,21 +48,52 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ExtraCheckboxComponent } from '@cdek-it/angular-ui-kit';
 
 @Component({
-  selector: 'app-checkbox-labels',
   standalone: true,
   imports: [ExtraCheckboxComponent, ReactiveFormsModule],
   template: \`
-    <extra-checkbox [formControl]="control" label="Лейбл справа"></extra-checkbox>
-
-    <extra-checkbox [formControl]="control" labelPosition="left" label="Лейбл слева"></extra-checkbox>
-
-    <extra-checkbox [formControl]="control" label="С пояснением" caption="Пояснение под лейблом"></extra-checkbox>
-
-    <!-- без label и caption чекбокс не оборачивается -->
-    <extra-checkbox [formControl]="control"></extra-checkbox>
+    <extra-checkbox
+      [formControl]="control"
+      label="Согласен с условиями"
+      caption="Пояснение под лейблом"
+    ></extra-checkbox>
   \`,
 })
-export class CheckboxLabelsComponent {
+export class CheckboxLabelsExample {
+  control = new FormControl(false);
+}
+        `
+      }
+    }
+  }
+};
+
+export const LabelLeft: StoryObj = {
+  render: () => ({
+    props: { labelPosition: 'left' },
+    template: `<app-checkbox-labels [labelPosition]="labelPosition"></app-checkbox-labels>`
+  }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      source: {
+        language: 'ts',
+        code: `
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ExtraCheckboxComponent } from '@cdek-it/angular-ui-kit';
+
+@Component({
+  standalone: true,
+  imports: [ExtraCheckboxComponent, ReactiveFormsModule],
+  template: \`
+    <extra-checkbox
+      [formControl]="control"
+      labelPosition="left"
+      label="Согласен с условиями"
+    ></extra-checkbox>
+  \`,
+})
+export class CheckboxLabelsLeftExample {
   control = new FormControl(false);
 }
         `

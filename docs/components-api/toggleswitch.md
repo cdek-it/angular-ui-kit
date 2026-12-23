@@ -10,7 +10,7 @@
 | `labelPosition`  | положение лейбла                             | `left \| right` | `right`      |
 | `caption`        | текст пояснения под лейблом                  | `string`        | `''`         |
 | `readonly`       | только для чтения                            | `boolean`       | `false`      |
-| `loading`        | состояние загрузки                           | `boolean`       | `false`      |
+| `loading`        | состояние загрузки; переключение заблокировано, рядом с ручкой индикатор | `boolean`       | `false`      |
 | `required`       | поле обязательно для заполнения              | `boolean`       | `false`      |
 | `ariaLabel`      | метка для программ экранного доступа         | `string`        | —            |
 | `ariaLabelledBy` | `id` внешнего элемента-метки для доступности | `string`        | —            |

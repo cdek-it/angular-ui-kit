@@ -2,6 +2,8 @@
    подключается только вместе с их компонентом, а подпись нужна и полям без него. */
 :host {
   display: inline-flex;
+  flex: none;
+  width: max-content;
   align-items: center;
   gap: var(--p-dimension-space-50);
   color: var(--p-color-fg-muted);
@@ -13,6 +15,8 @@
 }
 .extra-caption-icon {
   flex: none;
+  width: var(--p-dimension-size-400);
+  height: var(--p-dimension-size-400);
   font-size: var(--p-dimension-size-400);
   line-height: var(--p-dimension-size-400);
 }

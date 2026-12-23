@@ -1,44 +1,28 @@
-import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
 import { ExtraAutoCompleteComponent } from '../../../lib/components/autocomplete/autocomplete.component';
-import { AutoCompleteDropdownComponent, Dropdown } from './examples/autocomplete-dropdown.component';
-import { AutoCompleteMultipleComponent, Multiple } from './examples/autocomplete-multiple.component';
-import { AutoCompleteObjectsComponent, Objects } from './examples/autocomplete-objects.component';
-import { AutoCompleteDisabledComponent, Disabled } from './examples/autocomplete-disabled.component';
-import { AutoCompleteInvalidComponent, Invalid } from './examples/autocomplete-invalid.component';
-import { AutoCompleteLabelsComponent, Labels } from './examples/autocomplete-labels.component';
+import { AutoCompleteArgs } from './examples/autocomplete-source';
+import { AutoCompleteDefaultComponent, Default } from './examples/autocomplete-default.component';
+import { Error } from './examples/autocomplete-error.component';
+import { Disabled } from './examples/autocomplete-disabled.component';
+import { Dropdown } from './examples/autocomplete-dropdown.component';
+import { Multiple } from './examples/autocomplete-multiple.component';
+import { Grouped } from './examples/autocomplete-grouped.component';
+import { Fluid } from './examples/autocomplete-fluid.component';
+import { AutoCompleteLabelsComponent, Labels, LabelLeft, FloatLabel } from './examples/autocomplete-labels.component';
 import { AutoCompleteClearableComponent, Clearable } from './examples/autocomplete-clearable.component';
-
-const CITIES = [
-  'Москва',
-  'Санкт-Петербург',
-  'Новосибирск',
-  'Екатеринбург',
-  'Казань',
-  'Нижний Новгород',
-  'Самара',
-  'Омск'
-];
-
-type AutoCompleteArgs = ExtraAutoCompleteComponent & { disabled: boolean; invalid: boolean };
+import { AutoCompleteObjectsComponent, Objects } from './examples/autocomplete-objects.component';
 
 const meta: Meta<AutoCompleteArgs> = {
   title: 'Components/Form/AutoComplete',
   component: ExtraAutoCompleteComponent,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'autocomplete'],
   decorators: [
     moduleMetadata({
       imports: [
-        ExtraAutoCompleteComponent,
-        ReactiveFormsModule,
-        FormsModule,
-        AutoCompleteDropdownComponent,
-        AutoCompleteMultipleComponent,
-        AutoCompleteObjectsComponent,
-        AutoCompleteDisabledComponent,
-        AutoCompleteInvalidComponent,
+        AutoCompleteDefaultComponent,
         AutoCompleteLabelsComponent,
-        AutoCompleteClearableComponent
+        AutoCompleteClearableComponent,
+        AutoCompleteObjectsComponent
       ]
     })
   ],
@@ -51,21 +35,11 @@ const meta: Meta<AutoCompleteArgs> = {
 \`\`\`typescript
 import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
 \`\`\``
-      },
-      story: { height: '300px' }
+      }
     }
   },
   argTypes: {
     // ── Свойства ─────────────────────────────────────────────
-    placeholder: {
-      control: 'text',
-      description: 'Текст-подсказка при пустом поле',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'undefined' },
-        type: { summary: 'string' }
-      }
-    },
     label: {
       control: 'text',
       description: 'Текст названия поля',
@@ -78,6 +52,7 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
     labelPosition: {
       control: 'select',
       options: ['top', 'left'],
+      if: { arg: 'floatLabel', truthy: false },
       description: 'Положение лейбла',
       table: {
         category: 'Свойства',
@@ -123,6 +98,7 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
     },
     dropdown: {
       control: 'boolean',
+      if: { arg: 'multiple', truthy: false },
       description: 'Показывать кнопку выпадающего списка',
       table: {
         category: 'Свойства',
@@ -132,6 +108,7 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
     },
     clearable: {
       control: 'boolean',
+      if: { arg: 'readonly', truthy: false },
       description: 'Показывать иконку очистки поля',
       table: {
         category: 'Свойства',
@@ -157,12 +134,31 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'string' }
       }
     },
+    captionSeverity: {
+      control: 'select',
+      options: ['base', 'success', 'warning', 'danger', 'info'],
+      description: 'Вариант подписи (цвет и иконка), Figma `_<Caption>` variant',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: "'base'" },
+        type: { summary: "'base' | 'success' | 'warning' | 'danger' | 'info'" }
+      }
+    },
     info: {
       control: 'text',
       description: 'Текст с доп. информацией (показывается в тултипе иконки ti-info-circle)',
       table: {
         category: 'Свойства',
         defaultValue: { summary: "''" },
+        type: { summary: 'string' }
+      }
+    },
+    placeholder: {
+      control: 'text',
+      description: 'Текст-подсказка при пустом поле',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'undefined' },
         type: { summary: 'string' }
       }
     },
@@ -176,15 +172,6 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: "'small' | 'base' | 'large' | 'xlarge'" }
       }
     },
-    fluid: {
-      control: 'boolean',
-      description: 'Растягивает поле на всю ширину контейнера',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
     readonly: {
       control: 'boolean',
       description: 'Только для чтения',
@@ -194,58 +181,178 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'boolean' }
       }
     },
-    // Hidden props (демонстрируются в отдельных стори или не выносятся в Controls)
-    suggestions: { table: { disable: true } },
-    optionLabel: { table: { disable: true } },
-    optionValue: { table: { disable: true } },
-    optionDisabled: { table: { disable: true } },
-    optionGroupLabel: { table: { disable: true } },
-    optionGroupChildren: { table: { disable: true } },
-    group: { table: { disable: true } },
-    dropdownMode: { table: { disable: true } },
-    completeOnFocus: { table: { disable: true } },
-    minLength: { table: { disable: true } },
-    delay: { table: { disable: true } },
-    scrollHeight: { table: { disable: true } },
-    emptyMessage: { table: { disable: true } },
-    unique: { table: { disable: true } },
-    dataKey: { table: { disable: true } },
-    chipIcon: { table: { disable: true } },
-    ariaLabel: { table: { disable: true } },
-    ariaLabelledBy: { table: { disable: true } },
-    autofocus: { table: { disable: true } },
-    // Hidden computed/internal members
-    modelValue: { table: { disable: true } },
-    inputId: { table: { disable: true } },
-    writeValue: { table: { disable: true } },
-    registerOnChange: { table: { disable: true } },
-    registerOnTouched: { table: { disable: true } },
-    setDisabledState: { table: { disable: true } },
+    fluid: {
+      control: 'boolean',
+      description: 'Растягивает поле на всю ширину контейнера',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    required: {
+      control: 'boolean',
+      description: 'Поле обязательно для заполнения (NG_VALIDATORS)',
+      table: {
+        category: 'Свойства',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    group: {
+      control: 'boolean',
+      description: 'Группировка подсказок (suggestions с группами)',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    suggestions: {
+      control: 'object',
+      description: 'Массив подсказок или групп (заполняется обработчиком completeMethod)',
+      table: { category: 'Данные', type: { summary: 'any[]' } }
+    },
+    optionLabel: {
+      control: 'text',
+      description: 'Поле опции с текстом',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    optionValue: {
+      control: 'text',
+      description: 'Поле опции со значением',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    optionDisabled: {
+      control: 'text',
+      description: 'Поле опции с признаком disabled',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    optionGroupLabel: {
+      control: 'text',
+      description: 'Поле группы с заголовком',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    optionGroupChildren: {
+      control: 'text',
+      description: 'Поле группы со списком опций',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: "'items'" },
+        type: { summary: 'string' }
+      }
+    },
+    dropdownMode: {
+      control: 'select',
+      if: { arg: 'multiple', truthy: false },
+      options: ['blank', 'current'],
+      description: 'Режим кнопки dropdown: подсказки с нуля или от текущего значения',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: "'blank'" },
+        type: { summary: "'blank' | 'current'" }
+      }
+    },
+    completeOnFocus: {
+      control: 'boolean',
+      description: 'Показывать подсказки при фокусе',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    minLength: {
+      control: { type: 'number', step: 1 },
+      description: 'Минимальная длина запроса для подсказок',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: '1' },
+        type: { summary: 'number' }
+      }
+    },
+    delay: {
+      control: { type: 'number', step: 50 },
+      description: 'Задержка перед вызовом completeMethod, мс',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: '300' },
+        type: { summary: 'number' }
+      }
+    },
+    scrollHeight: {
+      control: 'text',
+      description: 'Высота прокрутки списка подсказок',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: "'200px'" },
+        type: { summary: 'string' }
+      }
+    },
+    emptyMessage: {
+      control: 'text',
+      description: 'Текст при пустом списке подсказок',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    unique: {
+      control: 'boolean',
+      description: 'Запрет повторного выбора значения (multiple)',
+      table: {
+        category: 'Данные',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    dataKey: {
+      control: 'text',
+      description: 'Ключ сравнения объектов-значений',
+      table: { category: 'Данные', type: { summary: 'string' } }
+    },
+    // ── Дополнительно ──────────────────────────────────────────
+    ariaLabel: {
+      control: 'text',
+      description: 'Метка для программ экранного доступа',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    ariaLabelledBy: {
+      control: 'text',
+      description: 'ID внешнего элемента-метки',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    autofocus: {
+      control: 'boolean',
+      description: 'Автофокус при монтировании поля',
+      table: {
+        category: 'Дополнительно',
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' }
+      }
+    },
+    tabindex: {
+      control: { type: 'number', step: 1 },
+      description: 'Порядок перехода по Tab',
+      table: { category: 'Дополнительно', type: { summary: 'number' } }
+    },
+    name: {
+      control: 'text',
+      description: 'Атрибут name нативного input',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    autocomplete: {
+      control: 'text',
+      description: 'Атрибут autocomplete нативного input',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    chipIcon: {
+      control: 'text',
+      description: 'Класс иконки удаления chip',
+      table: { category: 'Дополнительно', type: { summary: 'string' } }
+    },
+    // ── Внутренние (не контролируются) ─────────────────────────
     computedInputStyleClass: { table: { disable: true } },
-    isOptionSelected: { table: { disable: true } },
-    getOptionLabel: { table: { disable: true } },
-    handleChange: { table: { disable: true } },
-    handleBlur: { table: { disable: true } },
-    handleClear: { table: { disable: true } },
-    // ── Состояния (управляются через FormControl) ─────────────
-    disabled: {
-      control: 'boolean',
-      description: 'Отключает взаимодействие — управляется через FormControl',
-      table: {
-        category: 'Состояния',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
-    invalid: {
-      control: 'boolean',
-      description: 'Невалидное состояние — вычисляется из NgControl (Validators)',
-      table: {
-        category: 'Состояния',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
+    invalid: { control: 'boolean', description: 'Невалидное состояние — вычисляется из NgControl (Validators)' },
+    disabled: { control: 'boolean', description: 'Отключает взаимодействие — управляется через FormControl' },
+    modelValue: { table: { disable: true } },
     // ── События ────────────────────────────────────────────────
     completeMethod: {
       control: false,
@@ -294,8 +401,7 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
     }
   },
   args: {
-    placeholder: 'Начните ввод...',
-    label: '',
+    label: 'Label',
     labelPosition: 'top',
     floatLabel: false,
     multiple: false,
@@ -304,70 +410,54 @@ import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
     dropdown: false,
     clearable: false,
     forceSelection: false,
-    caption: '',
-    info: '',
+    caption: 'Caption',
+    captionSeverity: 'base',
+    info: 'Info',
+    placeholder: 'Placeholder',
     size: 'base',
-    fluid: false,
     readonly: false,
+    fluid: false,
+    required: false,
+    group: false,
+    suggestions: [],
+    optionLabel: undefined,
+    optionValue: undefined,
+    optionDisabled: undefined,
+    optionGroupLabel: 'label',
+    optionGroupChildren: 'items',
+    dropdownMode: 'blank',
+    completeOnFocus: false,
+    minLength: 1,
+    delay: 300,
+    scrollHeight: '200px',
+    emptyMessage: undefined,
+    unique: false,
+    dataKey: undefined,
+    ariaLabel: undefined,
+    ariaLabelledBy: undefined,
+    autofocus: false,
+    tabindex: undefined,
+    name: undefined,
+    autocomplete: undefined,
+    chipIcon: undefined,
     disabled: false,
     invalid: false
   }
 };
 
 export default meta;
-type Story = StoryObj<AutoCompleteArgs>;
 
-// ── Default ──────────────────────────────────────────────────────────────────
-export const Default: Story = {
-  name: 'Default',
-  render: (args) => {
-    const parts: string[] = [];
-
-    if (args.placeholder) parts.push(`placeholder="${args.placeholder}"`);
-    if (args.label) parts.push(`label="${args.label}"`);
-    if (args.labelPosition && args.labelPosition !== 'top') parts.push(`labelPosition="${args.labelPosition}"`);
-    if (args.floatLabel) parts.push(`[floatLabel]="true"`);
-    if (args.multiple) parts.push(`[multiple]="true"`);
-    if (args.showCheckbox) parts.push(`[showCheckbox]="true"`);
-    if (!args.chipClearable) parts.push(`[chipClearable]="false"`);
-    if (args.dropdown) parts.push(`[dropdown]="true"`);
-    if (args.clearable) parts.push(`[clearable]="true"`);
-    if (args.forceSelection) parts.push(`[forceSelection]="true"`);
-    if (args.caption) parts.push(`caption="${args.caption}"`);
-    if (args.info) parts.push(`info="${args.info}"`);
-    if (args.size && args.size !== 'base') parts.push(`size="${args.size}"`);
-    if (args.fluid) parts.push(`[fluid]="true"`);
-    if (args.readonly) parts.push(`[readonly]="true"`);
-
-    parts.push(`[suggestions]="filtered"`);
-    parts.push(`(completeMethod)="search($event)"`);
-    parts.push(`[formControl]="control"`);
-
-    const template = `<extra-auto-complete\n  ${parts.join('\n  ')}\n></extra-auto-complete>`;
-
-    const validators = args.invalid ? [Validators.required] : [];
-    const control = new FormControl<any>({ value: args.multiple ? [] : null, disabled: args.disabled }, validators);
-    if (args.invalid) control.markAsTouched();
-
-    const props: Record<string, any> = {
-      ...args,
-      control,
-      filtered: [] as string[],
-      search(this: any, event: any) {
-        this.filtered = CITIES.filter((c: string) => c.toLowerCase().includes((event.query || '').toLowerCase()));
-      }
-    };
-
-    return { props, template };
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.'
-      }
-    }
-  }
+export {
+  Default,
+  Error,
+  Disabled,
+  Dropdown,
+  Multiple,
+  Grouped,
+  Fluid,
+  Labels,
+  LabelLeft,
+  FloatLabel,
+  Clearable,
+  Objects
 };
-
-// ── Re-exports from example components ────────────────────────────────────
-export { Dropdown, Multiple, Objects, Disabled, Invalid, Labels, Clearable };

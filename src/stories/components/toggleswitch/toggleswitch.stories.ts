@@ -1,24 +1,31 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Meta, moduleMetadata } from '@storybook/angular';
+import { ReactiveFormsModule } from '@angular/forms';
+import { fn } from 'storybook/test';
 import { ExtraToggleSwitchComponent } from '../../../lib/components/toggleswitch/toggleswitch.component';
-import { ToggleSwitchStatesComponent, States } from './examples/toggleswitch-states.component';
-import { ToggleSwitchPositionsComponent, Positions } from './examples/toggleswitch-positions.component';
-import { ToggleSwitchBareComponent, Bare } from './examples/toggleswitch-bare.component';
-
-type ToggleSwitchArgs = ExtraToggleSwitchComponent & { disabled: boolean; invalid: boolean };
+import { Default, ToggleSwitchDefaultComponent } from './examples/toggleswitch-default.component';
+import { Checked } from './examples/toggleswitch-checked.component';
+import { Danger } from './examples/toggleswitch-danger.component';
+import { Disabled } from './examples/toggleswitch-disabled.component';
+import { LabelLeft } from './examples/toggleswitch-label-left.component';
+import { Loading } from './examples/toggleswitch-loading.component';
+import { Bare, ToggleSwitchBareComponent } from './examples/toggleswitch-bare.component';
+import { Positions, ToggleSwitchPositionsComponent } from './examples/toggleswitch-positions.component';
+import { States, ToggleSwitchStatesComponent } from './examples/toggleswitch-states.component';
+import { ToggleSwitchArgs } from './examples/toggleswitch-source';
 
 const meta: Meta<ToggleSwitchArgs> = {
   title: 'Components/Form/ToggleSwitch',
   component: ExtraToggleSwitchComponent,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'toggleswitch'],
   decorators: [
     moduleMetadata({
       imports: [
         ExtraToggleSwitchComponent,
         ReactiveFormsModule,
-        ToggleSwitchStatesComponent,
+        ToggleSwitchDefaultComponent,
+        ToggleSwitchBareComponent,
         ToggleSwitchPositionsComponent,
-        ToggleSwitchBareComponent
+        ToggleSwitchStatesComponent
       ]
     })
   ],
@@ -37,135 +44,49 @@ import { ExtraToggleSwitchComponent } from '@cdek-it/angular-ui-kit/components/t
     }
   },
   argTypes: {
-    // ── Свойства (docs/components-api/toggleswitch.md) ────────────
-    label: {
-      control: 'text',
-      description: 'Текст названия рядом с переключателем',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: "''" },
-        type: { summary: 'string' }
-      }
-    },
+    label: { control: 'text', description: 'Текст названия рядом с переключателем' },
     labelPosition: {
       control: 'select',
       options: ['right', 'left'],
-      description: 'Положение лейбла',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'right' },
-        type: { summary: "'right' | 'left'" }
-      }
+      description: 'Положение лейбла'
     },
-    caption: {
-      control: 'text',
-      description: 'Текст пояснения под лейблом',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: "''" },
-        type: { summary: 'string' }
-      }
-    },
-    ariaLabel: {
-      control: 'text',
-      description: 'Доступное имя; обязателен, когда свитч используется без label',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'undefined' },
-        type: { summary: 'string | undefined' }
-      }
-    },
-    ariaLabelledBy: { table: { disable: true } },
-    // ── Состояния (управляются через FormControl) ─────────────────
-    disabled: {
+    caption: { control: 'text', description: 'Текст пояснения под лейблом' },
+    ariaLabel: { control: 'text', description: 'Доступное имя; обязателен, когда свитч используется без label' },
+    ariaLabelledBy: { control: 'text' },
+    autofocus: { control: 'boolean' },
+    tabindex: { control: 'number' },
+    readonly: { control: 'boolean' },
+    required: { control: 'boolean' },
+    loading: {
       control: 'boolean',
-      description: 'Отключённое состояние — управляется через FormControl',
-      table: {
-        category: 'Состояния',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
+      description: 'Состояние загрузки: переключение заблокировано, рядом с ручкой индикатор'
     },
-    invalid: {
-      control: 'boolean',
-      description: 'Невалидное состояние — вычисляется из NgControl (Validators)',
-      table: {
-        category: 'Состояния',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
-    // ── События ──────────────────────────────────────────────────
-    onChange: {
-      control: false,
-      description: 'Событие изменения состояния',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<ExtraToggleSwitchChangeEvent>' }
-      }
-    },
-    onFocus: {
-      control: false,
-      description: 'Событие фокуса',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<Event>' }
-      }
-    },
-    onBlur: {
-      control: false,
-      description: 'Событие потери фокуса',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<Event>' }
-      }
-    },
-    // Hidden computed props
-    modelValue: { table: { disable: true } },
-    inputId: { table: { disable: true } }
+    disabled: { control: 'boolean', description: 'Отключённое состояние — управляется через FormControl' },
+    invalid: { control: 'boolean', description: 'Невалидное состояние — вычисляется из NgControl (Validators)' },
+    value: { control: 'boolean' },
+    onChange: { control: false, description: 'Событие изменения состояния' },
+    onFocus: { control: false, description: 'Событие фокуса' },
+    onBlur: { control: false, description: 'Событие потери фокуса' }
   },
   args: {
-    label: 'Тёмная тема',
+    label: 'Label',
     labelPosition: 'right',
-    caption: '',
+    caption: 'Caption',
+    ariaLabel: undefined,
+    ariaLabelledBy: undefined,
+    autofocus: false,
+    tabindex: undefined,
+    readonly: false,
+    required: false,
+    loading: false,
     disabled: false,
-    invalid: false
+    invalid: false,
+    value: false,
+    onChange: fn(),
+    onFocus: fn(),
+    onBlur: fn()
   }
 };
-
 export default meta;
-type Story = StoryObj<ToggleSwitchArgs>;
 
-// ── Default (интерактивная) ────────────────────────────────────────────────
-export const Default: Story = {
-  name: 'Default',
-  render: (args) => {
-    const parts: string[] = [];
-
-    if (args.label) parts.push(`label="${args.label}"`);
-    if (args.labelPosition && args.labelPosition !== 'right') parts.push(`labelPosition="${args.labelPosition}"`);
-    if (args.caption) parts.push(`caption="${args.caption}"`);
-
-    const validators = args.invalid ? [Validators.requiredTrue] : [];
-    const control = new FormControl({ value: false, disabled: args.disabled }, validators);
-
-    const template = `<extra-toggleswitch [formControl]="control"\n  ${parts.join('\n  ')}\n></extra-toggleswitch>`;
-
-    // invalid и disabled живут во FormControl: у компонента invalid — геттер без сеттера,
-    // и Storybook на попытке его присвоить роняет ошибку в консоль
-    const { invalid, disabled, ...rest } = args;
-
-    return { props: { ...rest, control }, template };
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Интерактивный переключатель со всеми свойствами спецификации. Используйте Controls для изменения пропсов; disabled и invalid управляются через FormControl.'
-      }
-    }
-  }
-};
-
-// ── Комбинаторные истории ──────────────────────────────────────────────────
-export { States, Positions, Bare };
+export { Default, Checked, Danger, Disabled, LabelLeft, Loading, Bare, Positions, States };

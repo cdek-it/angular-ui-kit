@@ -11,62 +11,36 @@
 const primeIcon = ".p-checkbox-box > svg.p-checkbox-icon[data-pc-section='icon']";
 
 export const checkboxCss = ({ dt }: { dt: (token: string) => string }): string => `
-/* ─── Раскладка: бокс и текст в строку, по центру ─── */
 .extra-checkbox {
-  display: flex;
-  align-items: center;
-  gap: ${dt('dimension.space.200')};
+  display: inline-flex;
+  align-items: flex-start;
+  gap: ${dt('dimension.space.350')};
 }
-
 .extra-checkbox--left {
   flex-direction: row-reverse;
   justify-content: flex-end;
 }
-
-/* ─── Label типографика ─── */
-.checkbox-label {
+.extra-checkbox-body {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: ${dt('dimension.space.50')};
+}
+.checkbox-label {
   color: ${dt('color.fg.default')};
   font-family: ${dt('fonts.fontFamily.base')};
-  font-size: ${dt('fonts.fontSize.300')};
-  font-weight: ${dt('fonts.fontWeight.regular')};
-  line-height: ${dt('fonts.lineHeight.300')};
-  cursor: pointer;
-}
-
-.checkbox-label--hover {
-  color: ${dt('color.fg.brand.default')};
-}
-
-.checkbox-label--disabled {
-  color: ${dt('color.fg.muted')};
-  cursor: default;
-}
-
-.checkbox-caption {
-  color: ${dt('color.fg.subtle')};
-  font-family: ${dt('fonts.fontFamily.heading')};
   font-size: ${dt('fonts.fontSize.200')};
   font-weight: ${dt('fonts.fontWeight.regular')};
-  line-height: ${dt('fonts.lineHeight.250')};
+  line-height: ${dt('fonts.lineHeight.400')};
+  cursor: pointer;
 }
-
-.checkbox-caption--hover {
-  color: ${dt('color.fg.brand.default')};
+.checkbox-label--disabled {
+  cursor: default;
 }
-
-.checkbox-caption--disabled {
-  color: ${dt('color.fg.muted')};
-}
-
-/* Переопределение ширины border для checkbox */
 .p-checkbox-box {
   border-width: ${dt('checkbox.root.extend.borderWidth')};
 }
-
-/* Состояние indeterminate - фон и border как у checked */
-.p-checkbox-indeterminate .p-checkbox-box {
+.p-checkbox:not(.p-disabled):has(.p-checkbox-box > svg[data-p-icon='minus']) .p-checkbox-box {
   background: ${dt('checkbox.root.checkedBackground')};
   border-color: ${dt('checkbox.root.checkedBorderColor')};
 }
@@ -80,6 +54,11 @@ export const checkboxCss = ({ dt }: { dt: (token: string) => string }): string =
 
 .p-checkbox-checked:not(.p-disabled):has(.p-checkbox-input:hover) .p-checkbox-icon,
 .p-checkbox-indeterminate:not(.p-disabled):has(.p-checkbox-input:hover) .p-checkbox-icon {
+  color: ${dt('color.fg.inverse.default')};
+}
+
+/* Обёртка не получает класс p-checkbox-indeterminate: минус определяем по самой иконке PrimeNG. */
+.p-checkbox:not(.p-disabled) .p-checkbox-box > svg.p-checkbox-icon[data-p-icon='minus'] {
   color: ${dt('color.fg.inverse.default')};
 }
 
@@ -120,18 +99,16 @@ export const checkboxCss = ({ dt }: { dt: (token: string) => string }): string =
   background: ${dt('checkbox.root.checkedHoverBackground')};
   border-color: ${dt('checkbox.root.checkedHoverBorderColor')};
 }
-
-/* Focus ring с зеленым цветом для валидных состояний */
-.p-checkbox:not(.p-disabled):not(.p-checkbox-checked):not(.p-invalid):has(.p-checkbox-input:focus-visible) .p-checkbox-box,
-.p-checkbox-checked:not(.p-disabled):not(.p-invalid):has(.p-checkbox-input:focus-visible) .p-checkbox-box,
-.p-checkbox-indeterminate:not(.p-disabled):not(.p-invalid):has(.p-checkbox-input:focus-visible) .p-checkbox-box {
-  box-shadow: 0 0 0 ${dt('checkbox.root.focusRing.width')} ${dt('color.border.focus')};
+.p-checkbox.p-disabled .p-checkbox-box {
+  background: ${dt('checkbox.root.disabledBackground')};
+  border-color: ${dt('checkbox.root.checkedDisabledBorderColor')};
 }
-
-/* Focus ring с красным цветом для состояний с ошибкой */
-.p-checkbox.p-invalid .p-checkbox-box,
-.p-checkbox-checked.p-invalid .p-checkbox-box,
-.p-checkbox-indeterminate.p-invalid .p-checkbox-box {
-  box-shadow: 0 0 0 ${dt('checkbox.root.focusRing.width')} ${dt('color.bg.status.danger.weak.active')};
+.p-checkbox:not(.p-disabled):not(.p-invalid):has(.p-checkbox-input:focus-visible) .p-checkbox-box {
+  border-width: 0;
+  box-shadow: 0 0 0 ${dt('checkbox.root.focusRing.width')} ${dt('checkbox.root.focusRing.color')};
+}
+.p-checkbox.p-invalid .p-checkbox-box {
+  border-width: 0;
+  box-shadow: 0 0 0 ${dt('checkbox.root.focusRing.width')} ${dt('color.border.status.danger.focus')};
 }
 `;

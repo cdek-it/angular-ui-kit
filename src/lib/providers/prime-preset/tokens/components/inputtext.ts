@@ -49,7 +49,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 .extra-inputtext-label {
   display: inline-flex;
   align-items: center;
-  gap: ${dt('dimension.space.100')};
+  gap: ${dt('dimension.space.50')};
   color: ${dt('color.fg.default')};
   font-family: ${dt('fonts.fontFamily.base')};
   font-size: ${dt('fonts.fontSize.200')};
@@ -80,21 +80,29 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
   font-family: ${dt('fonts.fontFamily.base')};
 }
 
-/* line-height по размерам — Figma sizing: form/lineHeight (small 18 / base 20 / large 22 / xlarge 26) */
-.p-inputtext.p-inputtext-sm {
-  line-height: ${dt('fonts.lineHeight.300')};
-}
-.p-inputtext.p-inputtext-lg {
-  line-height: ${dt('fonts.lineHeight.450')};
+/* Ширина поля фиксирована по Figma (239px + рамка). Иначе появление иконки очистки
+   расширяет поле: PrimeNG добавляет padding-inline-end, а ширина считается по содержимому. */
+.extra-inputtext-body .p-inputtext:not(.p-inputtext-fluid) {
+  width: ${dt('dimension.size.1600')};
 }
 
 .p-inputtext::placeholder {
   font-family: ${dt('fonts.fontFamily.base')};
 }
 
-.p-floatlabel:has(.p-inputtext) label {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext) label {
   font-family: ${dt('fonts.fontFamily.base')};
+  color: ${dt('floatlabel.root.color')};
 }
+
+.p-floatlabel-in:has(.p-inputtext) label .extra-inputtext-label-icon {
+  font-size: ${dt('dimension.size.400')};
+  pointer-events: auto;
+}
+.p-floatlabel:has(:is(input:focus, input.p-filled, .p-inputwrapper-focus, .p-inputwrapper-filled)) label .extra-inputtext-label-icon {
+  font-size: ${dt('fonts.fontSize.100')};
+}
+
 
 /* ─── Disabled ─── */
 .p-inputtext:disabled {
@@ -106,6 +114,11 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 .p-inputtext:enabled:read-only {
   background: ${dt('inputtext.extend.readonlyBackground')};
   color: ${dt('inputtext.root.color')};
+}
+
+/* Readonly не должен выглядеть редактируемым: hover-подсветка только у доступных полей. */
+.p-inputtext:enabled:read-only:hover {
+  border-color: ${dt('inputtext.root.borderColor')};
 }
 
 /* ─── Focus ─── */
@@ -137,10 +150,10 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 
 /* ─── Межстрочный интервал по размерам (Figma: form.lineHeight в модах small / large / xlarge) ─── */
 .p-inputtext.p-inputtext-sm {
-  line-height: ${dt('fonts.lineHeight.200')};
+  line-height: ${dt('fonts.lineHeight.300')};
 }
 .p-inputtext.p-inputtext-lg {
-  line-height: ${dt('fonts.lineHeight.400')};
+  line-height: ${dt('fonts.lineHeight.450')};
 }
 
 /* ─── Extra Large ─── */
@@ -183,27 +196,25 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
    Поле выше обычного (min-height 56) и с радиусом 14; контент центрируется внутри min-height,
    поэтому поднятый лейбл стоит на 2px выше значения floatlabel.in.active.top, а текст ввода — на 2px
    выше paddingTop (Figma: лейбл y=12, ввод y=26 при paddingTop 10 и контенте 28 в поле 56). */
-.p-floatlabel:has(> .p-inputtext) > .p-inputtext {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext) .p-inputtext {
   height: ${dt('inputtext.extend.extXlg.height')};
   border-radius: ${dt('dimension.borderRadius.400')};
-  padding-top: calc(${dt('floatlabel.in.input.paddingTop')} - ${dt('dimension.space.50')});
 }
 /* В покое лейбл остаётся «лейблом» и при заданном placeholder (Figma: has-placeholder=true);
    PrimeNG в этом случае поднимает его правилом :has(input[placeholder]), поэтому селектор усилен :not() */
-.p-floatlabel:has(> .p-inputtext:not(:focus):not(.p-filled):not(:-webkit-autofill)) > label {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext:not(:focus):not(.p-filled):not(:-webkit-autofill)) > label {
   top: 50%;
   margin-top: calc(${dt('fonts.lineHeight.400')} / -2);
   font-size: ${dt('fonts.fontSize.200')};
   line-height: ${dt('fonts.lineHeight.400')};
 }
-.p-floatlabel:has(> .p-inputtext:not(:focus)) > .p-inputtext::placeholder {
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext:not(:focus)) .p-inputtext::placeholder {
   color: transparent;
 }
-.p-floatlabel:has(> .p-inputtext:focus) > label,
-.p-floatlabel:has(> .p-inputtext.p-filled) > label,
-.p-floatlabel:has(> .p-inputtext:-webkit-autofill) > label {
-  top: calc(${dt('floatlabel.in.active.top')} - ${dt('dimension.space.50')});
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext:focus) > label,
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext.p-filled) > label,
+.extra-inputtext-body > .p-floatlabel:has(.p-inputtext:-webkit-autofill) > label {
   font-size: ${dt('floatlabel.root.active.fontSize')};
-  line-height: ${dt('fonts.lineHeight.150')};
+  line-height: ${dt('fonts.lineHeight.200')};
 }
 `;

@@ -1,30 +1,18 @@
-import { Component } from '@angular/core';
-import {
-  ExtraMenuAction,
-  ExtraMenuComponent,
-  ExtraMenuItemSelectEvent,
-  ExtraMenuSeparator
-} from '../../../../lib/components/menu/menu.component';
+import { StoryObj } from '@storybook/angular';
+import { menuRender, menuSource } from './menu-default.component';
+import { MenuArgs } from './menu-source';
 
-const template = `
-<extra-menu [items]="items" (onItemSelect)="select($event)"></extra-menu>
-`;
+const items = [{ label: 'Новый заказ' }, { label: 'Поиск отправления' }, { separator: true }, { label: 'Экспорт' }];
 
-@Component({
-  selector: 'app-menu-basic',
-  standalone: true,
-  imports: [ExtraMenuComponent],
-  template
-})
-export class MenuBasicComponent {
-  items: (ExtraMenuAction | ExtraMenuSeparator)[] = [
-    { label: 'Новый заказ' },
-    { label: 'Поиск отправления' },
-    { separator: true },
-    { label: 'Экспорт' }
-  ];
-
-  select({ item }: ExtraMenuItemSelectEvent): void {
-    this.items = this.items.map((entry) => ('separator' in entry ? entry : { ...entry, selected: entry === item }));
+export const Basic: StoryObj<MenuArgs> = {
+  args: { items },
+  render: (args) => menuRender(args),
+  parameters: {
+    docs: {
+      description: {
+        story: 'Базовый вариант inline-меню без иконок.'
+      },
+      source: menuSource({ selector: 'app-menu-basic', className: 'MenuBasicComponent' })
+    }
   }
-}
+};

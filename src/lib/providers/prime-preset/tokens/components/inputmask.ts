@@ -96,7 +96,7 @@ export const inputmaskCss = ({ dt }: { dt: (token: string) => string }): string 
 .p-floatlabel:has(> .p-inputmask .p-inputtext.p-filled) > label {
   top: calc(${dt('floatlabel.in.active.top')} - ${dt('dimension.space.50')});
   font-size: ${dt('floatlabel.root.active.fontSize')};
-  line-height: ${dt('fonts.lineHeight.150')};
+  line-height: ${dt('fonts.lineHeight.200')};
 }
 
 /* Внутри p-floatlabel лейбл лежит поверх поля — курсор должен быть как у ввода */
