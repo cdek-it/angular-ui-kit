@@ -10,7 +10,6 @@ export const Fluid: StoryObj<ButtonRenderArgs> = {
   render: (args) => renderButton(args),
   args: { label: 'Fluid', fluid: true },
   parameters: {
-    controls: { disable: true },
     docs: {
       description: { story: 'Кнопка на всю ширину контейнера (`fluid`).' },
       source

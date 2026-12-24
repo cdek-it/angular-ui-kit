@@ -1,27 +1,24 @@
-import { Component } from '@angular/core';
+import { afterNextRender, Component } from '@angular/core';
 import { StoryObj } from '@storybook/angular';
-import { ExtraButtonComponent } from '../../../../lib/components/button/button.component';
 import { ExtraToastComponent } from '../../../../lib/components/toast/toast.component';
 import { ExtraToastService } from '../../../../lib/components/toast/toast.service';
 
 const template = `
 <extra-toast key="fixed-timer"></extra-toast>
-
-<p>Тост не исчезает сам, линия таймера зафиксирована.</p>
-
-<extra-button label="Показать с фиксированным таймером" (click)="show()"></extra-button>
 `;
 
 @Component({
   selector: 'app-toast-fixed-timer',
   standalone: true,
-  imports: [ExtraToastComponent, ExtraButtonComponent],
+  imports: [ExtraToastComponent],
   template
 })
 export class ToastFixedTimerComponent {
-  constructor(private readonly toastService: ExtraToastService) {}
+  constructor(private readonly toastService: ExtraToastService) {
+    afterNextRender(() => this.show());
+  }
 
-  show(): void {
+  private show(): void {
     this.toastService.add({
       key: 'fixed-timer',
       severity: 'info',
@@ -46,22 +43,21 @@ export const FixedTimer: StoryObj = {
       source: {
         language: 'ts',
         code: `
-import { Component } from '@angular/core';
-import { ExtraButtonComponent, ExtraToastComponent, ExtraToastService } from '@cdek-it/angular-ui-kit';
+import { afterNextRender, Component } from '@angular/core';
+import { ExtraToastComponent, ExtraToastService } from '@cdek-it/angular-ui-kit';
 
 @Component({
   selector: 'app-example',
   standalone: true,
-  imports: [ExtraToastComponent, ExtraButtonComponent],
-  template: \`
-    <extra-toast key="fixed-timer"></extra-toast>
-    <extra-button label="Показать с фиксированным таймером" (click)="show()"></extra-button>
-  \`,
+  imports: [ExtraToastComponent],
+  template: \`<extra-toast key="fixed-timer"></extra-toast>\`,
 })
 export class ExampleComponent {
-  constructor(private toastService: ExtraToastService) {}
+  constructor(private toastService: ExtraToastService) {
+    afterNextRender(() => this.show());
+  }
 
-  show(): void {
+  private show(): void {
     this.toastService.add({
       key: 'fixed-timer',
       severity: 'info',

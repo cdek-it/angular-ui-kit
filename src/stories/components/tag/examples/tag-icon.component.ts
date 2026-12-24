@@ -33,7 +33,7 @@ export class TagIconComponent {
   severities = ['primary', 'secondary', 'info', 'success', 'warning', 'danger'];
 }
 
-export const WithIcon: StoryObj = {
+export const Icon: StoryObj = {
   render: () => ({
     template: `<app-tag-icon></app-tag-icon>`
   }),

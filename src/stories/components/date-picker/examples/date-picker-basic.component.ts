@@ -3,7 +3,7 @@ import { datePickerRender, datePickerSource } from './date-picker-default.compon
 import { DatePickerArgs } from './date-picker-source';
 
 export const Default: StoryObj<DatePickerArgs> = {
-  args: {},
+  args: { showTime: true, showButtonBar: true },
   render: (args) => datePickerRender(args),
   parameters: {
     docs: {

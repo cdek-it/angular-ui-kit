@@ -175,6 +175,24 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     box-shadow: 0 0 0 ${dt('select.root.focusRing.width')} ${dt('color.border.status.danger.focus')};
   }
 
+  /* ─── Editable: введённый текст основным цветом, placeholder — muted ─── */
+  .p-select.p-component input.p-select-label {
+    color: ${dt('select.root.color')};
+  }
+
+  .p-select.p-component.p-invalid:not(.p-disabled) input.p-select-label.p-placeholder {
+    color: ${dt('select.root.color')};
+  }
+
+  .p-select.p-component input.p-select-label::placeholder {
+    color: ${dt('select.root.placeholderColor')};
+    opacity: 1;
+  }
+
+  .p-select.p-component.p-invalid input.p-select-label::placeholder {
+    color: ${dt('select.root.invalidPlaceholderColor')};
+  }
+
   /* ─── Readonly ─── */
   .p-select.p-component:is([readonly], .p-select-readonly) {
     background: ${dt('select.extend.readonlyBackground')};

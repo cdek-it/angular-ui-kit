@@ -2,7 +2,7 @@ export const radiobuttonCss = ({ dt }: { dt: (token: string) => string }): strin
 .extra-radiobutton {
   display: inline-flex;
   align-items: flex-start;
-  gap: ${dt('dimension.space.300')};
+  gap: ${dt('dimension.space.200')};
 }
 .extra-radiobutton--left {
   flex-direction: row-reverse;
@@ -28,9 +28,10 @@ export const radiobuttonCss = ({ dt }: { dt: (token: string) => string }): strin
 .p-radiobutton-box {
   border-radius: ${dt('radiobutton.root.extend.borderRadius')};
   border-width: ${dt('radiobutton.root.extend.borderWidth')};
+  box-shadow: none;
 }
 .p-radiobutton:not(.p-disabled):not(.p-invalid):has(.p-radiobutton-input:focus-visible) .p-radiobutton-box {
-  border-width: 0;
+  border-color: ${dt('radiobutton.root.focusBorderColor')};
   outline: none;
   box-shadow: 0 0 0 ${dt('radiobutton.root.focusRing.width')} ${dt('radiobutton.root.focusRing.color')};
 }

@@ -2,20 +2,8 @@ import { Meta, moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
 import { ExtraDatePickerComponent } from '../../../lib/components/date-picker/date-picker.component';
 import { DATE_PICKER_DEFAULTS, DatePickerArgs } from './examples/date-picker-source';
-import { DatePickerDefaultComponent } from './examples/date-picker-default.component';
-import { DatePickerLocaleComponent, Locale } from './examples/date-picker-locale.component';
-import { Default } from './examples/date-picker-basic.component';
-import { Error } from './examples/date-picker-invalid.component';
-import { Disabled } from './examples/date-picker-disabled.component';
-import { Readonly } from './examples/date-picker-readonly.component';
-import { FloatLabel } from './examples/date-picker-float-label.component';
-import { Range } from './examples/date-picker-range.component';
-import { Clearable } from './examples/date-picker-clear-icon.component';
-import { Fluid } from './examples/date-picker-fluid.component';
-import { Inline } from './examples/date-picker-inline.component';
-import { Time } from './examples/date-picker-time.component';
-import { TimeOnly } from './examples/date-picker-time-only.component';
-import { ButtonBar } from './examples/date-picker-button-bar.component';
+import * as DatePickerDefaultStories from './examples/date-picker-default.component';
+import * as DatePickerLocaleStories from './examples/date-picker-locale.component';
 
 const meta: Meta<DatePickerArgs> = {
   title: 'Components/Form/DatePicker',
@@ -23,7 +11,7 @@ const meta: Meta<DatePickerArgs> = {
   tags: ['autodocs', 'datepicker'],
   decorators: [
     moduleMetadata({
-      imports: [DatePickerDefaultComponent, DatePickerLocaleComponent]
+      imports: [DatePickerDefaultStories.DatePickerDefaultComponent, DatePickerLocaleStories.DatePickerLocaleComponent]
     })
   ],
   parameters: {
@@ -309,18 +297,16 @@ import { ExtraDatePickerComponent } from '@cdek-it/angular-ui-kit';
 };
 export default meta;
 
-export {
-  Default,
-  Error,
-  Disabled,
-  Readonly,
-  FloatLabel,
-  Range,
-  Clearable,
-  Fluid,
-  Inline,
-  Time,
-  TimeOnly,
-  ButtonBar,
-  Locale
-};
+export { Default } from './examples/date-picker-basic.component';
+export { Error } from './examples/date-picker-invalid.component';
+export { Disabled } from './examples/date-picker-disabled.component';
+export { Readonly } from './examples/date-picker-readonly.component';
+export { FloatLabel } from './examples/date-picker-float-label.component';
+export { Range } from './examples/date-picker-range.component';
+export { Clearable } from './examples/date-picker-clear-icon.component';
+export { Fluid } from './examples/date-picker-fluid.component';
+export { Inline } from './examples/date-picker-inline.component';
+export { Time } from './examples/date-picker-time.component';
+export { TimeOnly } from './examples/date-picker-time-only.component';
+export { ButtonBar } from './examples/date-picker-button-bar.component';
+export { Locale } from './examples/date-picker-locale.component';

@@ -10,7 +10,6 @@ export const Icons: StoryObj<ButtonRenderArgs> = {
   render: (args) => renderButton(args),
   args: { label: 'Icon', icon: 'ti ti-check' },
   parameters: {
-    controls: { disable: true },
     docs: {
       description: { story: 'Кнопка с иконкой ti-check.' },
       source

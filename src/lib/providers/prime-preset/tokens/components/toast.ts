@@ -39,7 +39,7 @@ export const toastCss = ({ dt }: { dt: (token: string) => string }): string => `
     width: ${dt('toast.icon.size')};
     height: ${dt('toast.icon.size')};
     font-size: ${dt('dimension.size.700')};
-    line-height: ${dt('fonts.lineHeight.none')};
+    line-height: ${dt('fonts.lineHeight.500')};
     overflow: hidden;
   }
 
@@ -47,7 +47,7 @@ export const toastCss = ({ dt }: { dt: (token: string) => string }): string => `
     display: block;
     width: ${dt('dimension.size.700')};
     height: ${dt('dimension.size.700')};
-    line-height: ${dt('fonts.lineHeight.none')};
+    line-height: ${dt('fonts.lineHeight.500')};
   }
 
   .p-toast-message-text {
@@ -157,7 +157,7 @@ export const toastCss = ({ dt }: { dt: (token: string) => string }): string => `
   }
 
   .p-toast-message.p-toast-message-secondary .p-toast-close-button:not(:disabled):hover {
-    background: ${dt('color.bg.neutral.weak.default')};
+    background: ${dt('toast.colorScheme.light.secondary.closeButton.hoverBackground')};
   }
 
   .p-toast-message-secondary .p-toast-close-button:focus-visible {
@@ -187,7 +187,7 @@ export const toastCss = ({ dt }: { dt: (token: string) => string }): string => `
   }
 
   .p-toast-message.p-toast-message-info .p-toast-close-button:not(:disabled):hover {
-    background: ${dt('color.bg.status.info.weak.active')};
+    background: ${dt('toast.colorScheme.light.info.closeButton.hoverBackground')};
   }
 
   .p-toast-message-info .p-toast-close-button:focus-visible {
@@ -217,7 +217,7 @@ export const toastCss = ({ dt }: { dt: (token: string) => string }): string => `
   }
 
   .p-toast-message.p-toast-message-success .p-toast-close-button:not(:disabled):hover {
-    background: ${dt('color.bg.status.success.weak.active')};
+    background: ${dt('toast.colorScheme.light.success.closeButton.hoverBackground')};
   }
 
   .p-toast-message-success .p-toast-close-button:focus-visible {
@@ -247,7 +247,7 @@ export const toastCss = ({ dt }: { dt: (token: string) => string }): string => `
   }
 
   .p-toast-message.p-toast-message-warn .p-toast-close-button:not(:disabled):hover {
-    background: ${dt('color.bg.status.warning.weak.active')};
+    background: ${dt('toast.colorScheme.light.warn.closeButton.hoverBackground')};
   }
 
   .p-toast-message-warn .p-toast-close-button:focus-visible {
@@ -277,7 +277,7 @@ export const toastCss = ({ dt }: { dt: (token: string) => string }): string => `
   }
 
   .p-toast-message.p-toast-message-error .p-toast-close-button:not(:disabled):hover {
-    background: ${dt('color.bg.status.danger.weak.active')};
+    background: ${dt('toast.colorScheme.light.error.closeButton.hoverBackground')};
   }
 
   .p-toast-message-error .p-toast-close-button:focus-visible {

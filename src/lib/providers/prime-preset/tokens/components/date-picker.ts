@@ -145,11 +145,11 @@ export const datePickerCss = ({ dt }: { dt: (token: string) => string }): string
 .extra-date-picker-panel .p-datepicker-custom-header > extra-button {
   flex: 0 0 auto;
 }
-.extra-date-picker-panel .p-datepicker-title > extra-select > .p-select {
-  flex: 1;
+.extra-date-picker-panel .p-datepicker-title > extra-select {
+  flex: 1 1 0;
   min-width: 0;
 }
-.extra-date-picker-panel .p-datepicker-title .p-select {
+.extra-date-picker-panel .p-datepicker-title .p-select.p-select-sm:not(.p-select-fluid) {
   min-width: 0;
   width: 100%;
   border-radius: ${dt('datepicker.extend.extField.borderRadius')};
@@ -160,7 +160,7 @@ export const datePickerCss = ({ dt }: { dt: (token: string) => string }): string
   padding: ${dt('datepicker.extend.extField.sm.paddingY')} 0 ${dt('datepicker.extend.extField.sm.paddingY')} ${dt('datepicker.extend.extField.paddingX')};
   font-weight: ${dt('fonts.fontWeight.regular')};
   font-size: ${dt('datepicker.extend.extField.sm.fontSize')};
-  line-height: ${dt('datepicker.extend.extField.sm.lineHeight')};
+  line-height: ${dt('fonts.lineHeight.300')};
 }
 .extra-date-picker-panel .p-datepicker-title .p-select-dropdown {
   width: calc(${dt('datepicker.extend.extField.paddingX')} + ${dt('dimension.space.100')} + ${dt('datepicker.extend.extField.sm.iconSize')});
@@ -495,7 +495,6 @@ export const datePickerCss = ({ dt }: { dt: (token: string) => string }): string
 }
 .extra-date-picker-panel .p-datepicker-time-picker-custom {
   border-top: 0;
-  box-shadow: 0 calc(-1 * ${dt('dimension.borderWidth.100')}) 0 ${dt('datepicker.timePicker.borderColor')};
 }
 .extra-date-picker-panel .p-datepicker-buttonbar {
   border-top: 0;
