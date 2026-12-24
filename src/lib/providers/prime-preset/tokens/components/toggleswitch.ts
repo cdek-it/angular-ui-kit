@@ -1,8 +1,8 @@
 export const toggleswitchCss = ({ dt }: { dt: (token: string) => string }): string => `
-  /* ─── Раскладка: свитч и текст в строку, по центру ─── */
+  /* ─── Раскладка: свитч и текст в строку ─── */
   .extra-toggleswitch {
-    display: flex;
-    align-items: center;
+    display: inline-flex;
+    align-items: flex-start;
     gap: ${dt('dimension.space.200')};
   }
 
@@ -11,10 +11,15 @@ export const toggleswitchCss = ({ dt }: { dt: (token: string) => string }): stri
     justify-content: flex-end;
   }
 
+  .extra-toggleswitch-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: ${dt('dimension.space.50')};
+  }
+
   /* ─── Label типографика ─── */
   .toggleswitch-label {
-    display: flex;
-    align-items: center;
     color: ${dt('color.fg.default')};
     font-family: ${dt('fonts.fontFamily.base')};
     font-size: ${dt('fonts.fontSize.200')};

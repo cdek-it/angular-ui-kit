@@ -14,7 +14,7 @@ export const checkboxCss = ({ dt }: { dt: (token: string) => string }): string =
 .extra-checkbox {
   display: inline-flex;
   align-items: flex-start;
-  gap: ${dt('dimension.space.350')};
+  gap: ${dt('dimension.space.200')};
 }
 .extra-checkbox--left {
   flex-direction: row-reverse;
@@ -104,7 +104,7 @@ export const checkboxCss = ({ dt }: { dt: (token: string) => string }): string =
   border-color: ${dt('checkbox.root.checkedDisabledBorderColor')};
 }
 .p-checkbox:not(.p-disabled):not(.p-invalid):has(.p-checkbox-input:focus-visible) .p-checkbox-box {
-  border-width: 0;
+  border-color: ${dt('checkbox.root.focusBorderColor')};
   box-shadow: 0 0 0 ${dt('checkbox.root.focusRing.width')} ${dt('checkbox.root.focusRing.color')};
 }
 .p-checkbox.p-invalid .p-checkbox-box {
