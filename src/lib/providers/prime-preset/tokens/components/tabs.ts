@@ -3,9 +3,9 @@ export const tabsCss = ({ dt }: { dt: (token: string) => string }): string => `
   gap: ${dt('dimension.space.50')};
 }
 
-.p-tabs .p-tablist.p-tablist,
-.p-tabs .p-tablist-content.p-tablist-content,
-.p-tabs .p-tablist-viewport.p-tablist-viewport {
+.p-tabs:not(.p-tabs-scrollable) .p-tablist.p-tablist,
+.p-tabs:not(.p-tabs-scrollable) .p-tablist-content.p-tablist-content,
+.p-tabs:not(.p-tabs-scrollable) .p-tablist-viewport.p-tablist-viewport {
   overflow: visible;
 }
 
