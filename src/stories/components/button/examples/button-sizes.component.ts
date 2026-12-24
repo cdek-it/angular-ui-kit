@@ -10,7 +10,6 @@ export const Sizes: StoryObj<ButtonRenderArgs> = {
   render: (args) => renderButton(args),
   args: { label: 'Large', size: 'large' },
   parameters: {
-    controls: { disable: true },
     docs: {
       description: { story: 'Кнопка размера large.' },
       source

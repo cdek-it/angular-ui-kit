@@ -10,7 +10,6 @@ export const Rounded: StoryObj<ButtonRenderArgs> = {
   render: (args) => renderButton(args),
   args: { label: 'Rounded', rounded: true },
   parameters: {
-    controls: { disable: true },
     docs: {
       description: { story: 'Скруглённая кнопка.' },
       source

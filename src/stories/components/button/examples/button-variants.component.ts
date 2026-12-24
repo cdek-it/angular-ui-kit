@@ -10,7 +10,6 @@ export const Variants: StoryObj<ButtonRenderArgs> = {
   render: (args) => renderButton(args),
   args: { label: 'Secondary', variant: 'secondary' },
   parameters: {
-    controls: { disable: true },
     docs: {
       description: { story: 'Кнопка варианта secondary.' },
       source
