@@ -3,11 +3,11 @@ import { ratingRender, ratingSource } from './rating-default.component';
 import { RatingArgs } from './rating-source';
 
 export const Interactive: StoryObj<RatingArgs> = {
-  args: { variant: 'interactive' },
+  args: { area: 'extended' },
   render: (args) => ratingRender(args),
   parameters: {
     docs: {
-      source: ratingSource('app-rating-interactive', 'RatingInteractiveComponent')
+      source: ratingSource()
     }
   }
 };

@@ -4,15 +4,14 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { PrimeNG } from 'primeng/config';
 import { RU_TRANSLATION } from '../../providers/prime-preset/locale/ru';
 import { provideExtraThemes } from '../../providers/theme-preset';
-import { ExtraRatingComponent, ExtraRatingRateEvent, ExtraRatingVariant } from './rating.component';
+import { ExtraRatingArea, ExtraRatingComponent, ExtraRatingRateEvent } from './rating.component';
 
 @Component({
   imports: [ReactiveFormsModule, ExtraRatingComponent],
   template: `<extra-rating
     [formControl]="control"
     [stars]="stars"
-    [readonly]="readonly"
-    [variant]="variant"
+    [area]="area"
     [autofocus]="autofocus"
     (onRate)="rates.push($event)"
     (onClear)="clears = clears + 1"
@@ -22,8 +21,7 @@ class ReactiveHost {
   control = new FormControl<number | null>(null);
   stars = 5;
   autofocus = false;
-  readonly = false;
-  variant: ExtraRatingVariant = 'interactive';
+  area: ExtraRatingArea = 'compact';
   rates: ExtraRatingRateEvent[] = [];
   clears = 0;
 }
@@ -182,23 +180,53 @@ describe('ExtraRatingComponent: формы и взаимодействия', () 
     expect(fixture.componentInstance.rates).toEqual([]);
   });
 
-  it('readonly, display и disabled не меняют модель от мыши или клавиатуры', async () => {
+  it('area="extended" остаётся редактируемым, disabled блокирует изменение', async () => {
     const fixture = TestBed.createComponent(ReactiveHost);
     fixture.componentInstance.control.setValue(2);
-    for (const state of ['readonly', 'display', 'disabled']) {
-      fixture.componentInstance.readonly = state === 'readonly';
-      fixture.componentInstance.variant = state === 'display' ? 'display' : 'interactive';
-      if (state === 'disabled') fixture.componentInstance.control.disable();
-      fixture.changeDetectorRef.markForCheck();
-      await fixture.whenStable();
-      options(fixture.nativeElement)[4].click();
-      key(inputs(fixture.nativeElement)[0], 'End');
-      await fixture.whenStable();
-      expect(fixture.componentInstance.control.value).withContext(state).toBe(2);
-      expect(inputs(fixture.nativeElement).every((input) => input.tabIndex === -1)).toBeTrue();
-    }
-    expect(fixture.componentInstance.rates).toEqual([]);
-    expect(fixture.componentInstance.clears).toBe(0);
+    fixture.componentInstance.area = 'extended';
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    options(fixture.nativeElement)[4].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.control.value).toBe(5);
+
+    fixture.componentInstance.control.setValue(2);
+    fixture.componentInstance.control.disable();
+    fixture.changeDetectorRef.markForCheck();
+    await fixture.whenStable();
+    options(fixture.nativeElement)[4].click();
+    key(inputs(fixture.nativeElement)[0], 'End');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.control.value).toBe(2);
+    expect(inputs(fixture.nativeElement).every((input) => input.tabIndex === -1)).toBeTrue();
+  });
+
+  it('area="extended" включает класс расширенной области', async () => {
+    const fixture = TestBed.createComponent(ExtraRatingComponent);
+    await fixture.whenStable();
+    const root = () => fixture.nativeElement.querySelector('.extra-rating');
+    expect(root().classList).not.toContain('extra-rating--extended');
+    fixture.componentRef.setInput('area', 'extended');
+    await fixture.whenStable();
+    expect(root().classList).toContain('extra-rating--extended');
+  });
+
+  it('включает кольцо фокуса только после Tab, а после указателя снимает', async () => {
+    const fixture = TestBed.createComponent(ExtraRatingComponent);
+    await fixture.whenStable();
+    const root = () => fixture.nativeElement.querySelector('.extra-rating');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await fixture.whenStable();
+    expect(root().classList).not.toContain('extra-rating--keyboard-focus');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    await fixture.whenStable();
+    expect(root().classList).toContain('extra-rating--keyboard-focus');
+
+    document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await fixture.whenStable();
+    expect(root().classList).not.toContain('extra-rating--keyboard-focus');
   });
 
   it('Arrow/Home/End выбирают оценку, Space сбрасывает без двойных событий', async () => {
@@ -237,7 +265,7 @@ describe('ExtraRatingComponent: формы и взаимодействия', () 
     expect(fixture.componentInstance.control.value).toBe(7);
   });
 
-  it('сбрасывает предпросмотр только при изменении шкалы или интерактивности', async () => {
+  it('сбрасывает предпросмотр при изменении шкалы или area', async () => {
     const fixture = TestBed.createComponent(ExtraRatingComponent);
     await fixture.whenStable();
     const previewCount = () => fixture.nativeElement.querySelectorAll('.extra-rating-preview').length;
@@ -250,12 +278,10 @@ describe('ExtraRatingComponent: формы и взаимодействия', () 
     await fixture.whenStable();
     expect(previewCount()).toBe(5);
 
-    fixture.componentRef.setInput('readonly', true);
+    fixture.componentRef.setInput('area', 'extended');
     await fixture.whenStable();
     expect(previewCount()).toBe(0);
 
-    fixture.componentRef.setInput('readonly', false);
-    await fixture.whenStable();
     options(fixture.nativeElement)[4].dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
     await fixture.whenStable();
     expect(previewCount()).toBe(5);

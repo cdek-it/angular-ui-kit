@@ -16,7 +16,7 @@ extra-rating {
 .extra-rating .p-rating {
   gap: ${dt('rating.root.gap')};
 }
-.extra-rating--interactive .p-rating {
+.extra-rating--extended .p-rating {
   gap: ${dt('rating.extend.interactiveGap')};
 }
 .extra-rating .p-rating-option {
@@ -24,7 +24,7 @@ extra-rating {
   justify-content: center;
   border-radius: ${dt('dimension.borderRadius.none')};
 }
-.extra-rating--interactive .p-rating-option {
+.extra-rating--extended .p-rating-option {
   padding: ${dt('rating.extend.itemPadding')};
 }
 .extra-rating .p-rating-icon,
@@ -53,7 +53,7 @@ extra-rating {
 .extra-rating .p-rating.p-readonly .p-rating-option {
   cursor: default;
 }
-.extra-rating .p-rating-option:has(input:focus-visible) {
+.extra-rating--keyboard-focus .p-rating-option:has(input:focus-visible) {
   outline: ${dt('rating.root.focusRing.width')} ${dt('rating.root.focusRing.style')} ${dt('rating.root.focusRing.color')};
   outline-offset: ${dt('rating.root.focusRing.offset')};
   box-shadow: ${dt('rating.root.focusRing.shadow')};
@@ -77,5 +77,8 @@ extra-rating {
 .extra-rating-labels > span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.extra-rating--extended .extra-rating-labels {
+  padding-inline: ${dt('rating.extend.itemPadding')};
 }
 `;
