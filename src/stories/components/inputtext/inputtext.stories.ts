@@ -13,7 +13,7 @@ import {
   InputTextReactiveFormsComponent,
   ReactiveForms as ReactiveFormsStory
 } from './examples/inputtext-reactive-forms.component';
-import { InputTextLabelsComponent, Labels, LabelLeft } from './examples/inputtext-labels.component';
+import { Labels } from './examples/inputtext-labels.component';
 
 type Story = StoryObj<InputTextArgs>;
 
@@ -23,7 +23,7 @@ const meta: Meta<InputTextArgs> = {
   tags: ['autodocs', 'inputtext'],
   decorators: [
     moduleMetadata({
-      imports: [InputTextDefaultComponent, InputTextReactiveFormsComponent, InputTextLabelsComponent]
+      imports: [InputTextDefaultComponent, InputTextReactiveFormsComponent]
     })
   ],
   parameters: {
@@ -301,6 +301,5 @@ export {
   Clearable,
   Fluid,
   ReactiveForms,
-  Labels,
-  LabelLeft
+  Labels
 };
