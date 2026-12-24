@@ -1,5 +1,68 @@
 export const textareaCss = ({ dt }: { dt: (token: string) => string }): string => `
 
+/* --- Раскладка обёртки с label/caption --- */
+.extra-textarea {
+  display: flex;
+  flex-direction: column;
+}
+
+.extra-textarea--left {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: ${dt('dimension.space.200')};
+}
+
+.extra-textarea--left > .extra-textarea-label {
+  padding-block: calc(${dt('textarea.root.paddingY')} + ${dt('textarea.extend.borderWidth')});
+}
+
+.extra-textarea-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ${dt('dimension.space.100')};
+}
+
+.extra-textarea-body .p-iconfield:has(.p-textarea-fluid),
+.extra-textarea-body > .p-floatlabel:has(.p-textarea-fluid) {
+  width: 100%;
+}
+
+.extra-textarea--left > .extra-textarea-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.extra-textarea-label {
+  display: inline-flex;
+  align-items: center;
+  gap: ${dt('dimension.space.50')};
+  color: ${dt('color.fg.default')};
+  font-family: ${dt('fonts.fontFamily.base')};
+  font-size: ${dt('fonts.fontSize.200')};
+  font-weight: ${dt('fonts.fontWeight.regular')};
+  line-height: ${dt('fonts.lineHeight.200')};
+  cursor: pointer;
+}
+
+.extra-textarea-label-icon {
+  color: ${dt('color.fg.subtle')};
+  font-size: ${dt('textarea.extend.iconSize')};
+  cursor: help;
+}
+
+.extra-textarea-caption {
+  color: ${dt('color.fg.subtle')};
+  font-family: ${dt('fonts.fontFamily.heading')};
+  font-size: ${dt('fonts.fontSize.200')};
+  font-weight: ${dt('fonts.fontWeight.regular')};
+  line-height: ${dt('fonts.lineHeight.250')};
+}
+
+.extra-textarea-body > .p-floatlabel > .extra-textarea-label {
+  cursor: text;
+}
+
 /* --- Base --- */
 .p-textarea {
   border-width: ${dt('textarea.extend.borderWidth')};
@@ -9,10 +72,6 @@ export const textareaCss = ({ dt }: { dt: (token: string) => string }): string =
 }
 
 .p-textarea::placeholder {
-  font-family: ${dt('fonts.fontFamily.base')};
-}
-
-.p-floatlabel:has(.p-textarea) label {
   font-family: ${dt('fonts.fontFamily.base')};
 }
 

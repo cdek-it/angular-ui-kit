@@ -10,7 +10,6 @@ import { cardCss } from './tokens/components/card';
 import { checkboxCss } from './tokens/components/checkbox';
 import { inputmaskCss } from './tokens/components/inputmask';
 import { inputtextCss } from './tokens/components/inputtext';
-import { floatlabelCss } from './tokens/components/floatlabel';
 import { progressspinnerCss } from './tokens/components/progressspinner';
 import { passwordCss } from './tokens/components/password';
 import { tagCss } from './tokens/components/tag';
@@ -105,8 +104,7 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
       css: inputtextCss
     },
     floatlabel: {
-      ...(tokens.components.floatlabel as unknown as ComponentsDesignTokens['floatlabel']),
-      css: floatlabelCss
+      ...(tokens.components.floatlabel as unknown as ComponentsDesignTokens['floatlabel'])
     },
     inputmask: {
       css: inputmaskCss
