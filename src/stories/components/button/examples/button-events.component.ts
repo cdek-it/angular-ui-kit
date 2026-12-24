@@ -11,7 +11,6 @@ export const Events: StoryObj<ButtonRenderArgs> = {
   render: (args) => renderButton(args),
   args: { label: 'Events', onClick: fn(), onFocus: fn(), onBlur: fn() },
   parameters: {
-    controls: { disable: true },
     docs: {
       description: { story: 'Нативные события кнопки: click, focus и blur.' },
       source
