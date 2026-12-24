@@ -1,6 +1,6 @@
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { StoryObj } from '@storybook/angular';
-import { ExtraSelectComponent } from '../../../../lib/components/select/select.component';
+import { SelectArgs } from './select-source';
+import { selectRender, selectSource } from './select-default.component';
 
 const OPTIONS = [
   { name: 'Новосибирск', code: 'NSK' },
@@ -8,63 +8,21 @@ const OPTIONS = [
   { name: 'Санкт-Петербург', code: 'SPB' }
 ];
 
-export const Disabled: StoryObj = {
+export const Disabled: StoryObj<SelectArgs> = {
   name: 'Disabled',
-  render: () => {
-    const control = new FormControl({ value: null, disabled: true });
-    return {
-      props: { control, options: OPTIONS },
-      template: `
-        <div class="w-80">
-          <extra-select
-            [formControl]="control"
-            [options]="options"
-            optionLabel="name"
-            placeholder="Выберите город..."
-          ></extra-select>
-        </div>
-      `
-    };
+  args: {
+    disabled: true,
+    label: '',
+    caption: '',
+    info: '',
+    placeholder: 'Выберите город...',
+    options: OPTIONS
   },
-  decorators: [
-    (story: any) => ({
-      ...story(),
-      moduleMetadata: {
-        imports: [ExtraSelectComponent, ReactiveFormsModule]
-      }
-    })
-  ],
+  render: (args) => selectRender(args),
   parameters: {
-    controls: { disable: true },
     docs: {
       description: { story: 'Отключённое состояние — управляется через FormControl.' },
-      source: {
-        language: 'ts',
-        code: `
-import { Component } from '@angular/core';
-import { ExtraSelectComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  standalone: true,
-  imports: [ExtraSelectComponent, ReactiveFormsModule],
-  template: \`
-    <extra-select
-      [formControl]="control"
-      [options]="options"
-      optionLabel="name"
-      placeholder="Выберите город..."
-    ></extra-select>
-  \`,
-})
-export class SelectDisabledExample {
-  control = new FormControl({ value: null, disabled: true });
-  options = [
-    { name: 'Новосибирск', code: 'NSK' },
-    { name: 'Москва', code: 'MSK' },
-  ];
-}
-        `
-      }
+      source: selectSource('app-select-disabled', 'SelectDisabledComponent')
     }
   }
 };
