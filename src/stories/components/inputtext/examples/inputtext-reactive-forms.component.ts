@@ -98,47 +98,15 @@ export const ReactiveForms: StoryObj = {
           'Компонент реализует ControlValueAccessor, поэтому `[formControl]` работает в обе стороны. Ввод с клавиатуры и очистка иконкой × пишут значение в контрол (value, dirty), blur помечает его touched, а `setValue()`, `reset()`, `disable()` / `enable()` со стороны формы обновляют само поле. Состояние invalid берётся из NgControl — красная рамка появляется по Validators, без отдельного пропа.'
       },
       source: {
-        language: 'ts',
-        code: `import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { JsonPipe } from '@angular/common';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ExtraButtonComponent, ExtraInputTextComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  selector: 'app-inputtext-reactive-forms',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ExtraInputTextComponent, ExtraButtonComponent, ReactiveFormsModule, JsonPipe],
-  template: \`
-    <extra-input-text
-      [fluid]="true"
-      [formControl]="email"
-      [clearable]="true"
-      label="Email"
-      placeholder="name@cdek.ru"
-      caption="Обязательное поле, формат email"
-    ></extra-input-text>
-
-    <extra-button label="setValue()" variant="secondary" size="small" (click)="email.setValue('name@cdek.ru')"></extra-button>
-    <extra-button label="reset()" variant="secondary" size="small" (click)="email.reset()"></extra-button>
-    <extra-button
-      [label]="email.disabled ? 'enable()' : 'disable()'"
-      variant="secondary"
-      size="small"
-      (click)="toggleDisabled()"
-    ></extra-button>
-
-    <p>value: {{ email.value | json }}, status: {{ email.status }}</p>
-  \`
-})
-export class InputTextReactiveFormsComponent {
-  email = new FormControl('', [Validators.required, Validators.email]);
-
-  toggleDisabled(): void {
-    if (this.email.disabled) this.email.enable();
-    else this.email.disable();
-  }
-}`
+        language: 'html',
+        code: `<extra-input-text
+  [fluid]="true"
+  [formControl]="email"
+  [clearable]="true"
+  label="Email"
+  placeholder="name@cdek.ru"
+  caption="Обязательное поле, формат email"
+></extra-input-text>`
       }
     }
   }

@@ -13,7 +13,7 @@ import {
   InputTextReactiveFormsComponent,
   ReactiveForms as ReactiveFormsStory
 } from './examples/inputtext-reactive-forms.component';
-import { InputTextLabelsComponent, Labels, LabelLeft } from './examples/inputtext-labels.component';
+import { InputTextLabelsComponent, Labels } from './examples/inputtext-labels.component';
 
 type Story = StoryObj<InputTextArgs>;
 
@@ -301,6 +301,5 @@ export {
   Clearable,
   Fluid,
   ReactiveForms,
-  Labels,
-  LabelLeft
+  Labels
 };
