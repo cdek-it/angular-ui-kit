@@ -1,15 +1,26 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { StoryObj } from '@storybook/angular';
-import { ExtraCheckboxComponent } from '../../../../lib/components/checkbox/checkbox.component';
+import {
+  ExtraCheckboxComponent,
+  ExtraCheckboxLabelPosition
+} from '../../../../lib/components/checkbox/checkbox.component';
 
 const template = `
 <div class="flex flex-col gap-3">
   <extra-checkbox
     [formControl]="parentControl"
     [indeterminate]="isIndeterminate"
+    [label]="label"
+    [labelPosition]="labelPosition"
+    [caption]="caption"
+    [readonly]="readonly"
+    [required]="required"
+    [ariaLabel]="ariaLabel"
+    [ariaLabelledBy]="ariaLabelledBy"
+    [autofocus]="autofocus"
+    [tabindex]="tabindex"
     (onChange)="onParentChange($event.checked)"
-    label="Выбрать всё"
   ></extra-checkbox>
   <div class="flex flex-col gap-2 pl-6" [formGroup]="childrenGroup">
     <extra-checkbox formControlName="pizza" label="Pizza" (onChange)="onChildChange()"></extra-checkbox>
@@ -27,6 +38,16 @@ const template = `
   template
 })
 export class CheckboxIndeterminateComponent {
+  @Input() label = 'Выбрать всё';
+  @Input() labelPosition: ExtraCheckboxLabelPosition = 'right';
+  @Input() caption = '';
+  @Input() readonly = false;
+  @Input() required = false;
+  @Input() ariaLabel: string | undefined;
+  @Input() ariaLabelledBy: string | undefined;
+  @Input() autofocus = false;
+  @Input() tabindex: number | undefined;
+
   childrenGroup = new FormGroup({
     pizza: new FormControl(true),
     burger: new FormControl(false),
@@ -59,11 +80,27 @@ export class CheckboxIndeterminateComponent {
 }
 
 export const IndeterminateTree: StoryObj = {
-  render: () => ({
-    template: `<app-checkbox-indeterminate></app-checkbox-indeterminate>`
+  render: (args: any) => ({
+    props: args,
+    template: `<app-checkbox-indeterminate
+  [label]="label"
+  [labelPosition]="labelPosition"
+  [caption]="caption"
+  [readonly]="readonly"
+  [required]="required"
+  [ariaLabel]="ariaLabel"
+  [ariaLabelledBy]="ariaLabelledBy"
+  [autofocus]="autofocus"
+  [tabindex]="tabindex"
+></app-checkbox-indeterminate>`
   }),
+  args: {
+    label: 'Выбрать всё',
+    labelPosition: 'right',
+    caption: ''
+  },
   parameters: {
-    controls: { disable: true },
+    controls: { exclude: ['checked', 'disabled', 'invalid', 'indeterminate'] },
     docs: {
       description: {
         story: 'Indeterminate — неопределённое состояние родительского чекбокса при частичном выборе дочерних.'
