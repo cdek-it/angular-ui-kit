@@ -2,7 +2,7 @@ export const radiobuttonCss = ({ dt }: { dt: (token: string) => string }): strin
 .extra-radiobutton {
   display: inline-flex;
   align-items: flex-start;
-  gap: ${dt('dimension.space.300')};
+  gap: ${dt('dimension.space.200')};
 }
 .extra-radiobutton--left {
   flex-direction: row-reverse;
