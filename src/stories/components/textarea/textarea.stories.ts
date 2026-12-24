@@ -4,10 +4,10 @@ import { ExtraTextareaComponent } from '../../../lib/components/textarea/textare
 import { Disabled } from './examples/textarea-disabled.component';
 import { Readonly } from './examples/textarea-readonly.component';
 import { Invalid } from './examples/textarea-invalid.component';
-import { AutoResize, TextareaAutoResizeComponent } from './examples/textarea-autoresize.component';
+import { AutoResize } from './examples/textarea-autoresize.component';
 import { Sizes } from './examples/textarea-sizes.component';
 import { FloatLabelStory } from './examples/textarea-float-label.component';
-import { Labels, TextareaLabelsComponent } from './examples/textarea-labels.component';
+import { Labels } from './examples/textarea-labels.component';
 
 type TextareaArgs = ExtraTextareaComponent & { disabled: boolean; invalid: boolean };
 
@@ -17,7 +17,7 @@ const meta: Meta<TextareaArgs> = {
   tags: ['autodocs'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraTextareaComponent, ReactiveFormsModule, TextareaAutoResizeComponent, TextareaLabelsComponent]
+      imports: [ExtraTextareaComponent, ReactiveFormsModule]
     })
   ],
   parameters: {
