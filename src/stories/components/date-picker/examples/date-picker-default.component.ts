@@ -183,7 +183,7 @@ export const datePickerRender = (args: Record<string, unknown>) => {
   };
 };
 
-export const datePickerSource = (selector: string, className: string) => ({
-  language: 'ts',
-  transform: datePickerSourceTransform({ selector, className })
+export const datePickerSource = (_selector: string, _className: string) => ({
+  language: 'html',
+  transform: datePickerSourceTransform()
 });
