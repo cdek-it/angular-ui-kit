@@ -212,16 +212,14 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
      (placeholder в float-режиме не передаётся), при фокусе и значении уменьшается
      до 12/14 и поднимается. Геометрия значения по референсу Figma:
      10px до лейбл-зоны, лейбл 14px, 4px до значения, 14px снизу. */
+  .p-floatlabel-in:has(.p-select.p-component) .p-select {
+    border-radius: ${dt('floatlabel.extend.borderRadius')};
+  }
+
   .p-floatlabel-in:has(.p-select.p-component) label {
     font-family: ${dt('fonts.fontFamily.base')};
     font-weight: ${dt('fonts.fontWeight.regular')};
-    line-height: ${dt('fonts.lineHeight.200')};
     color: ${dt('floatlabel.root.color')};
-  }
-
-  .p-floatlabel-in:has(.p-select.p-inputwrapper-focus) label,
-  .p-floatlabel-in:has(.p-select.p-inputwrapper-filled) label {
-    top: calc(${dt('floatlabel.in.active.top')} + ${dt('select.extend.borderWidth')});
   }
 
   .p-floatlabel-in:has(.p-select.p-component) label .extra-select-label-icon {
@@ -235,14 +233,26 @@ export const selectCss = ({ dt }: { dt: (token: string) => string }): string => 
     font-size: ${dt('fonts.fontSize.100')};
   }
 
-  /* Геометрия Figma: значение 14/18 на 27px от верха, поле 56px */
+  /* Геометрия Figma: значение под лейблом, размеры из sizing-токенов */
   .p-floatlabel-in .p-select.p-component .p-select-label {
     font-family: ${dt('fonts.fontFamily.base')};
-    font-size: ${dt('fonts.fontSize.200')};
-    line-height: ${dt('fonts.lineHeight.300')};
+    font-size: ${dt('select.root.fontSize')};
+    line-height: ${dt('select.root.lineHeight')};
     min-height: calc(${dt('dimension.size.1300')} - 2 * ${dt('select.extend.borderWidth')});
     padding-block-start: calc(${dt('floatlabel.in.active.top')} + ${dt('fonts.lineHeight.200')});
     padding-block-end: ${dt('floatlabel.in.input.paddingBottom')};
+  }
+  .p-floatlabel-in .p-select.p-component.p-select-sm .p-select-label {
+    font-size: ${dt('select.root.sm.fontSize')};
+    line-height: ${dt('select.root.sm.lineHeight')};
+  }
+  .p-floatlabel-in .p-select.p-component.p-select-lg .p-select-label {
+    font-size: ${dt('select.root.lg.fontSize')};
+    line-height: ${dt('select.root.lg.lineHeight')};
+  }
+  .p-floatlabel-in .p-select.p-component.p-select-xlg .p-select-label {
+    font-size: ${dt('select.extend.extXlg.fontSize')};
+    line-height: ${dt('select.extend.extXlg.lineHeight')};
   }
 
   /* ─── Опции: отметка выбранных ─── */
