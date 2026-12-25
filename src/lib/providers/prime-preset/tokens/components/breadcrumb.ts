@@ -1,4 +1,19 @@
 export const breadcrumbCss = ({ dt }: { dt: (token: string) => string }): string => `
+  .p-breadcrumb {
+    overflow: visible;
+  }
+
+  .p-breadcrumb-list {
+    flex-wrap: wrap;
+  }
+
+  .p-breadcrumb-home-item,
+  .p-breadcrumb-item,
+  .p-breadcrumb-separator {
+    display: inline-flex;
+    align-items: center;
+  }
+
   .extra-breadcrumb-list {
     display: flex;
     align-items: center;
@@ -46,7 +61,8 @@ export const breadcrumbCss = ({ dt }: { dt: (token: string) => string }): string
 
   .extra-breadcrumb-link:focus-visible,
   .extra-breadcrumb-dropdown-trigger:focus-visible,
-  .extra-breadcrumb-ellipsis:focus-visible {
+  .extra-breadcrumb-ellipsis:focus-visible,
+  .extra-breadcrumb-menu-item:focus-visible {
     outline: none;
     box-shadow: ${dt('breadcrumb.focusRing.shadow')};
   }
@@ -54,6 +70,7 @@ export const breadcrumbCss = ({ dt }: { dt: (token: string) => string }): string
   .extra-breadcrumb-page {
     color: ${dt('breadcrumb.extend.extItem.activeColor')};
     cursor: default;
+    pointer-events: none;
   }
 
   .extra-breadcrumb-link.is-disabled,
@@ -71,20 +88,22 @@ export const breadcrumbCss = ({ dt }: { dt: (token: string) => string }): string
 
   .extra-breadcrumb-chevron,
   .extra-breadcrumb-ellipsis .extra-breadcrumb-icon,
-  .extra-breadcrumb-separator .extra-breadcrumb-icon {
+  .extra-breadcrumb-separator .extra-breadcrumb-icon,
+  .p-breadcrumb-separator .extra-breadcrumb-separator-icon {
     width: ${dt('dimension.size.450')};
     height: ${dt('dimension.size.450')};
     font-size: ${dt('dimension.size.450')};
   }
 
-  .extra-breadcrumb-separator {
+  .extra-breadcrumb-separator,
+  .p-breadcrumb-separator {
     display: inline-flex;
     align-items: center;
     color: ${dt('breadcrumb.separator.color')};
   }
 
-  .extra-breadcrumb:dir(rtl) .extra-breadcrumb-separator .ti-chevron-right {
-    transform: scaleX(-1);
+  .p-breadcrumb:dir(rtl) .p-breadcrumb-separator-icon {
+    transform: rotate(180deg);
   }
 
   .extra-breadcrumb-dropdown {

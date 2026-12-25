@@ -1,5 +1,8 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, inject } from '@angular/core';
-import { BreadCrumbStyle } from 'primeng/breadcrumb';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, OnChanges, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Breadcrumb } from 'primeng/breadcrumb';
+import { PrimeTemplate } from 'primeng/api';
 import { ExtraMenuItem } from '@cdek-it/angular-ui-kit/shared';
 
 export type ExtraBreadcrumbItemType = 'link' | 'page' | 'ellipsis' | 'dropdown';
@@ -11,150 +14,184 @@ export interface ExtraBreadcrumbItem extends ExtraMenuItem {
   items?: ExtraBreadcrumbItem[];
   /** Доступное имя для ellipsis-кнопки. */
   ariaLabel?: string;
-  /** Иконка сепаратора после этого элемента. */
-  separatorIcon?: string;
+}
+
+interface BreadcrumbViewItem extends ExtraBreadcrumbItem {
+  __type: ExtraBreadcrumbItemType;
+  __source: ExtraBreadcrumbItem;
+  __key: string;
 }
 
 @Component({
   selector: 'extra-breadcrumb',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [BreadCrumbStyle],
+  imports: [Breadcrumb, PrimeTemplate, NgTemplateOutlet, RouterLink, RouterLinkActive],
 
   template: `
-    <nav class="extra-breadcrumb" [attr.aria-label]="ariaLabel">
-      <ol class="extra-breadcrumb-list">
-        @for (item of viewItems; track $index; let i = $index; let last = $last) {
-          <li class="extra-breadcrumb-item">
-            @switch (resolvedType(item, last)) {
-              @case ('page') {
-                <span class="extra-breadcrumb-page" aria-current="page">
-                  @if (item.icon) {
-                    <i class="ti extra-breadcrumb-icon {{ item.icon }}" aria-hidden="true"></i>
-                  }
-                  @if (item.label) {
-                    <span class="extra-breadcrumb-label">{{ item.label }}</span>
-                  }
-                </span>
+    <p-breadcrumb [model]="primeItems" [home]="primeHome" [homeAriaLabel]="ariaLabel" [pt]="pt">
+      <ng-template pTemplate="item" let-item>
+        @switch (viewType(item)) {
+          @case ('page') {
+            <span class="p-breadcrumb-item-link extra-breadcrumb-page" aria-current="page">
+              @if (item.icon) {
+                <i class="ti extra-breadcrumb-icon p-breadcrumb-item-icon {{ item.icon }}" aria-hidden="true"></i>
               }
-              @case ('ellipsis') {
-                <span class="extra-breadcrumb-dropdown">
-                  <button
-                    type="button"
-                    class="extra-breadcrumb-ellipsis"
-                    aria-haspopup="menu"
-                    [attr.aria-label]="item.ariaLabel || 'Показать скрытые разделы'"
-                    [attr.aria-expanded]="openIndex === $index"
-                    (click)="toggle($index, $event)"
-                  >
-                    <i class="ti ti-dots extra-breadcrumb-icon" aria-hidden="true"></i>
-                  </button>
-                  @if (openIndex === $index) {
-                    <ul class="extra-breadcrumb-menu" role="menu">
-                      @for (hidden of item.items || []; track $index) {
-                        <li role="none">
-                          <a
-                            class="extra-breadcrumb-menu-item"
-                            role="menuitem"
-                            [href]="hidden.url || null"
-                            [attr.aria-disabled]="hidden.disabled || null"
-                            [class.is-disabled]="hidden.disabled"
-                            (click)="onMenuClick($event, hidden)"
-                          >
-                            @if (hidden.icon) {
-                              <i class="ti extra-breadcrumb-icon {{ hidden.icon }}" aria-hidden="true"></i>
-                            }
-                            <span>{{ hidden.label }}</span>
-                          </a>
-                        </li>
-                      }
-                    </ul>
-                  }
-                </span>
+              @if (item.label) {
+                <span class="extra-breadcrumb-label p-breadcrumb-item-label">{{ item.label }}</span>
               }
-              @case ('dropdown') {
-                <span class="extra-breadcrumb-dropdown">
-                  <button
-                    type="button"
-                    class="extra-breadcrumb-dropdown-trigger"
-                    aria-haspopup="menu"
-                    [disabled]="!!item.disabled"
-                    [attr.aria-expanded]="openIndex === $index"
-                    (click)="toggle($index, $event)"
-                  >
-                    @if (item.icon) {
-                      <i class="ti extra-breadcrumb-icon {{ item.icon }}" aria-hidden="true"></i>
-                    }
-                    @if (item.label) {
-                      <span class="extra-breadcrumb-label">{{ item.label }}</span>
-                    }
-                    <i class="ti ti-chevron-down extra-breadcrumb-icon extra-breadcrumb-chevron" aria-hidden="true"></i>
-                  </button>
-                  @if (openIndex === $index) {
-                    <ul class="extra-breadcrumb-menu" role="menu">
-                      @for (child of item.items || []; track $index) {
-                        <li role="none">
-                          <a
-                            class="extra-breadcrumb-menu-item"
-                            role="menuitem"
-                            [href]="child.url || null"
-                            [attr.aria-disabled]="child.disabled || null"
-                            [class.is-disabled]="child.disabled"
-                            (click)="onMenuClick($event, child)"
-                          >
-                            @if (child.icon) {
-                              <i class="ti extra-breadcrumb-icon {{ child.icon }}" aria-hidden="true"></i>
-                            }
-                            <span>{{ child.label }}</span>
-                          </a>
-                        </li>
-                      }
-                    </ul>
-                  }
-                </span>
-              }
-              @default {
-                <a
-                  class="extra-breadcrumb-link"
-                  [href]="item.url || null"
-                  [attr.target]="item.target || null"
-                  [attr.aria-disabled]="item.disabled || null"
-                  [attr.tabindex]="item.disabled ? -1 : null"
-                  [class.is-disabled]="item.disabled"
-                  (click)="onItemClick($event, item)"
+            </span>
+          }
+          @case ('ellipsis') {
+            <span class="extra-breadcrumb-dropdown">
+              <button
+                type="button"
+                class="p-breadcrumb-item-link extra-breadcrumb-ellipsis"
+                aria-haspopup="menu"
+                [attr.aria-label]="item.ariaLabel || 'Показать скрытые разделы'"
+                [attr.aria-expanded]="openIndex === menuKey(item)"
+                [attr.aria-controls]="openIndex === menuKey(item) ? 'extra-breadcrumb-menu-' + menuKey(item) : null"
+                (click)="toggle(item, $event)"
+                (keydown)="onTriggerKeydown($event, item)"
+              >
+                <i class="ti ti-dots extra-breadcrumb-icon" aria-hidden="true"></i>
+              </button>
+              @if (openIndex === menuKey(item)) {
+                <ul
+                  class="extra-breadcrumb-menu"
+                  role="menu"
+                  [attr.id]="'extra-breadcrumb-menu-' + menuKey(item)"
+                  [attr.data-menu-index]="menuKey(item)"
+                  (keydown)="onMenuKeydown($event, item)"
                 >
-                  @if (item.icon) {
-                    <i class="ti extra-breadcrumb-icon {{ item.icon }}" aria-hidden="true"></i>
+                  @for (hidden of visibleChildren(item); track $index) {
+                    <li role="none">
+                      <ng-container
+                        [ngTemplateOutlet]="anchorTpl"
+                        [ngTemplateOutletContext]="{ $implicit: hidden, menu: true }"
+                      ></ng-container>
+                    </li>
                   }
-                  @if (item.label) {
-                    <span class="extra-breadcrumb-label">{{ item.label }}</span>
-                  }
-                </a>
+                </ul>
               }
-            }
-          </li>
-          @if (!last) {
-            <li class="extra-breadcrumb-separator" role="presentation" aria-hidden="true">
-              <i class="ti extra-breadcrumb-icon {{ item.separatorIcon || separatorIcon }}"></i>
-            </li>
+            </span>
+          }
+          @case ('dropdown') {
+            <span class="extra-breadcrumb-dropdown">
+              <button
+                type="button"
+                class="p-breadcrumb-item-link extra-breadcrumb-dropdown-trigger"
+                aria-haspopup="menu"
+                [disabled]="!!item.disabled"
+                [attr.aria-expanded]="openIndex === menuKey(item)"
+                [attr.aria-controls]="openIndex === menuKey(item) ? 'extra-breadcrumb-menu-' + menuKey(item) : null"
+                (click)="toggle(item, $event)"
+                (keydown)="onTriggerKeydown($event, item)"
+              >
+                @if (item.icon) {
+                  <i class="ti extra-breadcrumb-icon p-breadcrumb-item-icon {{ item.icon }}" aria-hidden="true"></i>
+                }
+                @if (item.label) {
+                  <span class="extra-breadcrumb-label p-breadcrumb-item-label">{{ item.label }}</span>
+                }
+                <i class="ti ti-chevron-down extra-breadcrumb-icon extra-breadcrumb-chevron" aria-hidden="true"></i>
+              </button>
+              @if (openIndex === menuKey(item)) {
+                <ul
+                  class="extra-breadcrumb-menu"
+                  role="menu"
+                  [attr.id]="'extra-breadcrumb-menu-' + menuKey(item)"
+                  [attr.data-menu-index]="menuKey(item)"
+                  (keydown)="onMenuKeydown($event, item)"
+                >
+                  @for (child of visibleChildren(item); track $index) {
+                    <li role="none">
+                      <ng-container
+                        [ngTemplateOutlet]="anchorTpl"
+                        [ngTemplateOutletContext]="{ $implicit: child, menu: true }"
+                      ></ng-container>
+                    </li>
+                  }
+                </ul>
+              }
+            </span>
+          }
+          @default {
+            <ng-container [ngTemplateOutlet]="anchorTpl" [ngTemplateOutletContext]="{ $implicit: item, menu: false }"></ng-container>
           }
         }
-      </ol>
-    </nav>
+      </ng-template>
+
+      <ng-template pTemplate="separator">
+        <i class="ti {{ separatorIcon }} p-breadcrumb-separator-icon extra-breadcrumb-separator-icon" aria-hidden="true"></i>
+      </ng-template>
+    </p-breadcrumb>
+
+    <ng-template #anchorTpl let-item let-menu="menu">
+      @if (item.routerLink) {
+        <a
+          [class]="'p-breadcrumb-item-link ' + (menu ? 'extra-breadcrumb-menu-item' : 'extra-breadcrumb-link')"
+          [attr.role]="menu ? 'menuitem' : null"
+          [routerLink]="item.disabled ? null : item.routerLink"
+          routerLinkActive="p-menuitem-link-active"
+          [routerLinkActiveOptions]="item.routerLinkActiveOptions || { exact: false }"
+          [queryParams]="item.queryParams"
+          [fragment]="item.fragment"
+          [queryParamsHandling]="item.queryParamsHandling"
+          [preserveFragment]="item.preserveFragment"
+          [skipLocationChange]="item.skipLocationChange"
+          [replaceUrl]="item.replaceUrl"
+          [state]="item.state"
+          [attr.target]="item.target || null"
+          [attr.aria-disabled]="item.disabled || null"
+          [attr.tabindex]="linkTabindex(item, menu)"
+          [attr.title]="item.title || null"
+          [attr.id]="item.id || null"
+          [class.is-disabled]="!!item.disabled"
+          (click)="onAnchorClick($event, item, menu)"
+          (keydown.enter)="onAnchorKeydown($event, item, menu)"
+          (keydown.space)="onAnchorKeydown($event, item, menu)"
+        >
+          @if (item.icon) {
+            <i class="ti extra-breadcrumb-icon p-breadcrumb-item-icon {{ item.icon }}" aria-hidden="true"></i>
+          }
+          @if (menu) {
+            <span>{{ item.label }}</span>
+          } @else if (item.label) {
+            <span class="extra-breadcrumb-label p-breadcrumb-item-label">{{ item.label }}</span>
+          }
+        </a>
+      } @else {
+        <a
+          [class]="'p-breadcrumb-item-link ' + (menu ? 'extra-breadcrumb-menu-item' : 'extra-breadcrumb-link')"
+          [attr.role]="menu ? 'menuitem' : null"
+          [attr.href]="item.url || null"
+          [attr.target]="item.target || null"
+          [attr.aria-disabled]="item.disabled || null"
+          [attr.tabindex]="linkTabindex(item, menu)"
+          [attr.title]="item.title || null"
+          [attr.id]="item.id || null"
+          [class.is-disabled]="!!item.disabled"
+          (click)="onAnchorClick($event, item, menu)"
+          (keydown.enter)="onAnchorKeydown($event, item, menu)"
+          (keydown.space)="onAnchorKeydown($event, item, menu)"
+        >
+          @if (item.icon) {
+            <i class="ti extra-breadcrumb-icon p-breadcrumb-item-icon {{ item.icon }}" aria-hidden="true"></i>
+          }
+          @if (menu) {
+            <span>{{ item.label }}</span>
+          } @else if (item.label) {
+            <span class="extra-breadcrumb-label p-breadcrumb-item-label">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </ng-template>
   `
 })
-export class ExtraBreadcrumbComponent {
+export class ExtraBreadcrumbComponent implements OnChanges {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
-
-  constructor() {
-    // Загружаем CSS и переменные компонента из пресета (p-breadcrumb в разметке не используется).
-    const style = inject(BreadCrumbStyle);
-    afterNextRender(() => {
-      const theme = style.getComponentTheme({}) as { css?: string; style?: string } | undefined;
-      if (theme?.css) style.load(theme.css, { name: 'breadcrumb-variables' });
-      if (theme?.style) style.loadStyle({ name: 'breadcrumb-style' }, theme.style);
-    });
-  }
+  private lastTrigger: HTMLElement | null = null;
 
   /** Элементы пути; последний без url/command становится текущей страницей. */
   @Input() model: ExtraBreadcrumbItem[] = [];
@@ -171,27 +208,119 @@ export class ExtraBreadcrumbComponent {
   /** Доступное имя навигации. */
   @Input() ariaLabel = 'Хлебные крошки';
 
-  protected openIndex: number | null = null;
+  protected primeHome: ExtraBreadcrumbItem | undefined;
+  protected primeItems: ExtraBreadcrumbItem[] | undefined = [];
+  protected pt: { root: Record<string, string> } = { root: {} };
+  protected openIndex: string | null = null;
 
-  get viewItems(): ExtraBreadcrumbItem[] {
-    const items = [...(this.home ? [this.home] : []), ...this.model];
-    if (this.maxItems && this.maxItems > 1 && items.length > this.maxItems) {
-      const hidden = items.slice(1, items.length - (this.maxItems - 1));
-      return [items[0], { type: 'ellipsis', items: hidden }, ...items.slice(items.length - (this.maxItems - 1))];
-    }
-    return items;
+  ngOnChanges(): void {
+    this.rebuildView();
+    this.pt = { root: this.ariaLabel ? { 'aria-label': this.ariaLabel } : {} };
   }
 
-  protected resolvedType(item: ExtraBreadcrumbItem, last: boolean): ExtraBreadcrumbItemType {
-    if (item.type) return item.type;
-    if (item.items?.length) return 'dropdown';
-    if (last && !item.url && !item.command) return 'page';
-    return 'link';
+  protected viewType(item: ExtraBreadcrumbItem): ExtraBreadcrumbItemType {
+    return (item as Partial<BreadcrumbViewItem>).__type ?? 'link';
   }
 
-  protected toggle(index: number, event: Event): void {
+  protected visibleChildren(item: ExtraBreadcrumbItem): ExtraBreadcrumbItem[] {
+    return (item.items || []).filter((child) => child.visible !== false);
+  }
+
+  protected menuKey(item: ExtraBreadcrumbItem): string {
+    return (item as Partial<BreadcrumbViewItem>).__key ?? '0';
+  }
+
+  protected linkTabindex(item: ExtraBreadcrumbItem, menu: boolean): number {
+    if (item.disabled || menu) return -1;
+    const tabindex = Number(item.tabindex);
+    return Number.isFinite(tabindex) ? tabindex : 0;
+  }
+
+  protected toggle(item: ExtraBreadcrumbItem, event: Event): void {
     event.stopPropagation();
-    this.openIndex = this.openIndex === index ? null : index;
+    const key = this.menuKey(item);
+
+    if (this.openIndex === key) {
+      this.closeMenu();
+      return;
+    }
+
+    this.openMenu(key, event.currentTarget as HTMLElement | null, 0);
+  }
+
+  protected onTriggerKeydown(event: KeyboardEvent, item: ExtraBreadcrumbItem): void {
+    const trigger = event.currentTarget as HTMLElement;
+    const key = this.menuKey(item);
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+
+      if (this.openIndex === key) {
+        this.focusMenuItem(key, event.key === 'ArrowDown' ? 0 : -1);
+      } else {
+        this.openMenu(key, trigger, event.key === 'ArrowDown' ? 0 : -1);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && this.openIndex === key) {
+      event.preventDefault();
+      this.closeMenu();
+      trigger.focus();
+    }
+  }
+
+  protected onMenuKeydown(event: KeyboardEvent, item: ExtraBreadcrumbItem): void {
+    const menu = event.currentTarget as HTMLElement;
+    const key = this.menuKey(item);
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        this.focusMenuItem(key, this.currentMenuItemIndex(menu) + 1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.focusMenuItem(key, this.currentMenuItemIndex(menu) - 1);
+        break;
+      case 'Home':
+        event.preventDefault();
+        this.focusMenuItem(key, 0);
+        break;
+      case 'End':
+        event.preventDefault();
+        this.focusMenuItem(key, -1);
+        break;
+      case 'Escape':
+      case 'Tab':
+        event.preventDefault();
+        this.closeMenuAndFocusTrigger(menu);
+        break;
+    }
+  }
+
+  protected onAnchorClick(event: Event, item: ExtraBreadcrumbItem, menu: boolean): void {
+    const source = this.sourceItem(item);
+
+    if (menu) {
+      this.onMenuClick(event, source);
+      return;
+    }
+
+    this.onItemClick(event, source);
+  }
+
+  protected onAnchorKeydown(event: Event, item: ExtraBreadcrumbItem, menu: boolean): void {
+    const source = this.sourceItem(item);
+    if (source.routerLink || source.url) return;
+    event.preventDefault();
+
+    if (menu) {
+      this.onMenuClick(event, source);
+      return;
+    }
+
+    this.onItemClick(event, source);
   }
 
   protected onMenuClick(event: Event, item: ExtraBreadcrumbItem): void {
@@ -199,8 +328,12 @@ export class ExtraBreadcrumbComponent {
       event.preventDefault();
       return;
     }
+
     item.command?.({ originalEvent: event, item });
-    this.openIndex = null;
+    const trigger = this.lastTrigger;
+    this.closeMenu();
+
+    if (!item.routerLink && !item.url) trigger?.focus();
   }
 
   protected onItemClick(event: Event, item: ExtraBreadcrumbItem): void {
@@ -208,11 +341,105 @@ export class ExtraBreadcrumbComponent {
       event.preventDefault();
       return;
     }
+
     item.command?.({ originalEvent: event, item });
   }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event): void {
-    if (!this.elementRef.nativeElement.contains(event.target as Node)) this.openIndex = null;
+    if (!this.elementRef.nativeElement.contains(event.target as Node)) this.closeMenu();
+  }
+
+  @HostListener('document:keydown.escape')
+  onDocumentEscape(): void {
+    if (this.openIndex === null) return;
+    const trigger = this.lastTrigger;
+    this.closeMenu();
+    trigger?.focus();
+  }
+
+  private rebuildView(): void {
+    const homeVisible = !!this.home && this.home.visible !== false;
+    const all = [...(homeVisible ? [this.home!] : []), ...this.model.filter((item) => item.visible !== false)];
+
+    let visibleAll: ExtraBreadcrumbItem[];
+
+    if (this.maxItems && this.maxItems > 1 && all.length > this.maxItems) {
+      const tailCount = this.maxItems - 1;
+      const hidden = all.slice(1, all.length - tailCount);
+      const tail = all.slice(all.length - tailCount);
+      visibleAll = [all[0], { type: 'ellipsis', items: hidden, ariaLabel: 'Показать скрытые разделы' }, ...tail];
+    } else {
+      visibleAll = all;
+    }
+
+    const lastIndex = visibleAll.length - 1;
+    const viewAll = visibleAll.map((item, index) => this.toViewItem(item, index === lastIndex, index));
+
+    if (homeVisible && !viewAll[0].icon) {
+      viewAll[0] = { ...viewAll[0], icon: 'ti ti-home' } as BreadcrumbViewItem;
+    }
+
+    this.primeHome = homeVisible ? viewAll[0] : undefined;
+    const items = homeVisible ? viewAll.slice(1) : viewAll;
+    this.primeItems = homeVisible && !items.length ? undefined : items;
+  }
+
+  private toViewItem(item: ExtraBreadcrumbItem, isLast: boolean, index: number): ExtraBreadcrumbItem {
+    const source = this.sourceItem(item);
+    const type = this.resolveType(source, isLast);
+    return { ...source, __type: type, __source: source, __key: String(index) } as BreadcrumbViewItem;
+  }
+
+  private resolveType(item: ExtraBreadcrumbItem, isLast: boolean): ExtraBreadcrumbItemType {
+    if (item.type) return item.type;
+    if (this.visibleChildren(item).length) return 'dropdown';
+    if (isLast && !item.url && !item.command && !item.routerLink) return 'page';
+    return 'link';
+  }
+
+  private sourceItem(item: ExtraBreadcrumbItem): ExtraBreadcrumbItem {
+    return (item as Partial<BreadcrumbViewItem>).__source ?? item;
+  }
+
+  private openMenu(key: string, trigger: HTMLElement | null, focusPosition: number): void {
+    this.openIndex = key;
+    this.lastTrigger = trigger;
+    setTimeout(() => this.focusMenuItem(key, focusPosition));
+  }
+
+  private closeMenu(): void {
+    this.openIndex = null;
+    this.lastTrigger = null;
+  }
+
+  private closeMenuAndFocusTrigger(menu: HTMLElement): void {
+    const trigger = menu.closest('.extra-breadcrumb-dropdown')?.querySelector<HTMLElement>('button') ?? this.lastTrigger;
+    this.closeMenu();
+    trigger?.focus();
+  }
+
+  private currentMenuItemIndex(menu: HTMLElement): number {
+    return this.getMenuItems(menu).indexOf(document.activeElement as HTMLElement);
+  }
+
+  private getMenuItems(menu: HTMLElement | string): HTMLElement[] {
+    const root = this.elementRef.nativeElement as HTMLElement;
+    const menuElement: HTMLElement | null =
+      typeof menu === 'string' ? root.querySelector<HTMLElement>(`[data-menu-index="${menu}"]`) : menu;
+
+    if (!menuElement) return [];
+
+    return Array.from(menuElement.querySelectorAll<HTMLElement>('[role="menuitem"]')).filter(
+      (item) => item.getAttribute('aria-disabled') !== 'true'
+    );
+  }
+
+  private focusMenuItem(key: string, position: number): void {
+    const items = this.getMenuItems(key);
+    if (!items.length) return;
+
+    const normalized = ((position % items.length) + items.length) % items.length;
+    items[normalized].focus();
   }
 }
