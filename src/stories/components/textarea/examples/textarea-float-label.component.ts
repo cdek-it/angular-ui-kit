@@ -6,9 +6,10 @@ export const FloatLabelStory: StoryObj = {
   name: 'FloatLabel',
   render: (args) => {
     const control = new FormControl('');
+    const { invalid, ...rest } = args as Record<string, unknown>;
     return {
-      props: { ...args, control },
-      template: `<extra-textarea [formControl]="control" label="Комментарий" [floatLabel]="true" [clearable]="clearable"></extra-textarea>`
+      props: { ...rest, control },
+      template: `<extra-textarea [formControl]="control" label="Комментарий" [floatLabel]="true" [clearable]="clearable" [rows]="2"></extra-textarea>`
     };
   },
   args: {
@@ -39,21 +40,14 @@ export const FloatLabelStory: StoryObj = {
         story: '`[floatLabel]="true"` — лейбл всплывает над полем при фокусе/значении, независимо от `labelPosition`.'
       },
       source: {
-        language: 'ts',
-        code: `
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  standalone: true,
-  imports: [ExtraTextareaComponent, ReactiveFormsModule],
-  template: \`<extra-textarea [formControl]="control" label="Комментарий" [floatLabel]="true"></extra-textarea>\`,
-})
-export class FloatLabelExample {
-  control = new FormControl('');
-}
-        `
+        language: 'html',
+        code: `<extra-textarea
+  [formControl]="control"
+  label="Комментарий"
+  [floatLabel]="true"
+  [clearable]="false"
+  [rows]="2"
+></extra-textarea>`
       }
     }
   }
