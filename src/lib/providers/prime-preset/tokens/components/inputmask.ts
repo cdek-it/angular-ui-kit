@@ -68,18 +68,18 @@ export const inputmaskCss = ({ dt }: { dt: (token: string) => string }): string 
 /* ─── FloatLabel: повторяем правила InputText для вложенного p-inputmask ───
    В InputText поле лежит прямым потомком .p-floatlabel, у InputMask — внутри <p-inputmask>,
    поэтому глобальные правила inputtext с :has(> .p-inputtext) сюда не попадают. */
+.extra-inputmask-body > .p-floatlabel:has(.p-inputtext-fluid) {
+  width: 100%;
+}
 .p-floatlabel:has(> .p-inputmask) > .p-inputmask .p-inputtext {
   height: ${dt('inputtext.extend.extXlg.height')};
-  border-radius: ${dt('dimension.borderRadius.400')};
-  /* как у InputText: контент центрируется в min-height, поэтому текст на 2px выше paddingTop */
-  padding-top: calc(${dt('floatlabel.in.input.paddingTop')} - ${dt('dimension.space.50')});
+  border-radius: ${dt('floatlabel.extend.borderRadius')};
+  padding-block: ${dt('floatlabel.in.input.paddingTop')} ${dt('floatlabel.in.input.paddingBottom')};
 }
 .p-floatlabel:has(> .p-inputmask .p-inputtext:not(:focus):not(.p-filled)) > label {
   top: 50%;
-  /* PrimeUIX центрирует лейбл через translateY(-50%), а сброс делает только :has(input[placeholder]);
-     без placeholder сдвиг удваивается с margin-top и лейбл уезжает вверх на половину высоты */
-  transform: none;
-  margin-top: calc(${dt('fonts.lineHeight.400')} / -2);
+  transform: translateY(-50%);
+  margin-top: 0;
   font-size: ${dt('fonts.fontSize.200')};
   line-height: ${dt('fonts.lineHeight.400')};
 }
@@ -94,7 +94,8 @@ export const inputmaskCss = ({ dt }: { dt: (token: string) => string }): string 
 
 .p-floatlabel:has(> .p-inputmask .p-inputtext:focus) > label,
 .p-floatlabel:has(> .p-inputmask .p-inputtext.p-filled) > label {
-  top: calc(${dt('floatlabel.in.active.top')} - ${dt('dimension.space.50')});
+  top: ${dt('floatlabel.in.active.top')};
+  transform: none;
   font-size: ${dt('floatlabel.root.active.fontSize')};
   line-height: ${dt('fonts.lineHeight.200')};
 }

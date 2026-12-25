@@ -58,7 +58,7 @@ export const autocompleteCss = ({ dt }: { dt: (token: string) => string }): stri
   /* Size variables belong to the root: multiple has a plain input, not InputText. */
   .p-autocomplete {
     --extra-autocomplete-font-size: ${dt('fonts.fontSize.300')};
-    --extra-autocomplete-line-height: ${dt('fonts.lineHeight.400')};
+    --extra-autocomplete-line-height: ${dt('fonts.lineHeight.250')};
     --extra-autocomplete-padding-x: ${dt('autocomplete.root.paddingX')};
     --extra-autocomplete-padding-y: ${dt('autocomplete.root.paddingY')};
     --extra-autocomplete-icon-size: ${dt('dimension.size.450')};
@@ -75,14 +75,14 @@ export const autocompleteCss = ({ dt }: { dt: (token: string) => string }): stri
 
   .p-autocomplete.extra-autocomplete-sm {
     --extra-autocomplete-font-size: ${dt('fonts.fontSize.200')};
-    --extra-autocomplete-line-height: ${dt('fonts.lineHeight.300')};
+    --extra-autocomplete-line-height: ${dt('fonts.lineHeight.200')};
     --extra-autocomplete-padding-y: ${dt('dimension.space.300')};
     --extra-autocomplete-icon-size: ${dt('dimension.size.400')};
   }
 
   .p-autocomplete.extra-autocomplete-lg {
     --extra-autocomplete-font-size: ${dt('fonts.fontSize.300')};
-    --extra-autocomplete-line-height: ${dt('fonts.lineHeight.450')};
+    --extra-autocomplete-line-height: ${dt('fonts.lineHeight.400')};
     --extra-autocomplete-padding-y: ${dt('dimension.space.400')};
     --extra-autocomplete-icon-size: ${dt('dimension.size.500')};
   }
@@ -272,9 +272,7 @@ export const autocompleteCss = ({ dt }: { dt: (token: string) => string }): stri
   /* FloatLabel uses the same interaction as the other form fields. */
   .p-floatlabel-in:has(.p-autocomplete.p-component) label {
     font-family: ${dt('fonts.fontFamily.base')};
-    font-size: ${dt('fonts.fontSize.300')};
     font-weight: ${dt('fonts.fontWeight.regular')};
-    line-height: ${dt('fonts.lineHeight.250')};
     color: ${dt('floatlabel.root.color')};
   }
 
@@ -295,7 +293,7 @@ export const autocompleteCss = ({ dt }: { dt: (token: string) => string }): stri
 
   .p-floatlabel-in .p-autocomplete.p-component {
     --extra-autocomplete-padding-y: ${dt('dimension.space.400')};
-    --extra-autocomplete-height: calc(${dt('dimension.space.300')} + ${dt('fonts.lineHeight.200')} + ${dt('dimension.space.100')} + var(--extra-autocomplete-line-height) + ${dt('dimension.space.400')} + ${dt('dimension.borderWidth.100')} * 2);
+    --extra-autocomplete-height: ${dt('dimension.size.1300')};
   }
 
   .p-floatlabel-in .p-autocomplete.p-component .p-inputtext.p-autocomplete-input,
