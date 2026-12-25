@@ -10,12 +10,12 @@ figma:
   componentKey: 'feb43c0120bf06c0eeed66ed8d01ee0626851d51'
   name: '<Breadcrumb>'
 status: stable
-updated: '2026-06-22'
+updated: '2026-12-25'
 ---
 
 ## Overview
 
-`ExtraBreadcrumb` — навигационный компонент «хлебные крошки», показывающий путь текущей страницы в иерархии: ссылки на родительские уровни через разделитель, последний элемент — текущая страница. Оборачивает PrimeNG `p-breadcrumb` и управляется моделью пунктов.
+`ExtraBreadcrumb` — навигационный компонент «хлебные крошки», показывающий путь текущей страницы в иерархии: ссылки на родительские уровни через разделитель, последний элемент — текущая страница. Использует PrimeNG `p-breadcrumb` как основу разметки и управления, пункты рендерятся кастомным `pTemplate="item"`; управляется моделью пунктов.
 
 Компонент соответствует Figma-компоненту `<Breadcrumb>` (nodeId `735:7985`) из библиотеки UI Kit (DS) v2.0. В отличие от `Tabs`/`Menubar` (переключение разделов одного уровня) и `Stepper` (линейный прогресс процесса), breadcrumb отражает положение страницы по уровням иерархии.
 
@@ -23,18 +23,28 @@ updated: '2026-06-22'
 
 | Свойство | Тип | По умолчанию | Описание |
 |----------|-----|--------------|---------|
-| `model` | `ExtraMenuItem[]` | `[]` | Массив пунктов пути; последний пункт — текущая страница. Соответствует Figma-свойству `change-layout` (набор крошек) |
-| `home` | `ExtraMenuItem \| undefined` | `undefined` | Корневой пункт «домой» (обычно иконка). Соответствует Figma-свойству `home` (варианты `true`, `false`) |
+| `model` | `ExtraBreadcrumbItem[]` | `[]` | Массив пунктов пути; последний видимый пункт без `url`/`command`/`routerLink` — текущая страница. Соответствует Figma-свойству `change-layout` (набор крошек) |
+| `home` | `ExtraBreadcrumbItem \| undefined` | `undefined` | Корневой пункт «домой» (обычно иконка). Соответствует Figma-свойству `home` (варианты `true`, `false`) |
+| `separatorIcon` | `string` | `'ti ti-chevron-right'` | CSS-класс иконки сепаратора |
+| `maxItems` | `number \| undefined` | `undefined` | Сворачивает середину пути через `ellipsis`, если видимых пунктов больше `maxItems` |
+| `ariaLabel` | `string` | `'Хлебные крошки'` | Доступное имя навигации |
 
-Каждый элемент `model` и `home` описывается интерфейсом `ExtraMenuItem`. Часто используемые поля пункта:
+Каждый элемент `model` и `home` описывается интерфейсом `ExtraBreadcrumbItem` (расширяет `ExtraMenuItem`):
 
 | Поле пункта | Тип | Описание |
 |-------------|-----|---------|
 | `label` | `string` | Текст крошки |
 | `icon` | `string` | CSS-класс иконки крошки; доступные иконки — [icons.md](../../figma-code-connect/icons.md) |
 | `url` | `string` | Адрес ссылки крошки |
-| `routerLink` | `any` | Маршрут Angular Router для крошки |
+| `routerLink` | `any` | Маршрут Angular Router для крошки (с `queryParams`, `fragment`, `state` и др.) |
+| `visible` | `boolean` | `false` скрывает пункт и исключает его из `maxItems`/выбора текущей страницы |
 | `disabled` | `boolean` | Отключённый пункт |
+| `type` | `'link' \| 'page' \| 'ellipsis' \| 'dropdown'` | Явный тип пункта; по умолчанию вычисляется автоматически |
+| `items` | `ExtraBreadcrumbItem[]` | Пункты меню для `dropdown` и скрытые уровни для `ellipsis` |
+| `ariaLabel` | `string` | Доступное имя кнопки `ellipsis` |
+
+Полная матрица поддержки полей `ExtraMenuItem` и клавиатурный контракт — в
+[docs/components-api/breadcrumb.md](../../../../docs/components-api/breadcrumb.md).
 
 ## Variants
 
