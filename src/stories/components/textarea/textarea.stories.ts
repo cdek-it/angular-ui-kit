@@ -4,10 +4,10 @@ import { ExtraTextareaComponent } from '../../../lib/components/textarea/textare
 import { Disabled } from './examples/textarea-disabled.component';
 import { Readonly } from './examples/textarea-readonly.component';
 import { Invalid } from './examples/textarea-invalid.component';
-import { AutoResize, TextareaAutoResizeComponent } from './examples/textarea-autoresize.component';
+import { AutoResize } from './examples/textarea-autoresize.component';
 import { Sizes } from './examples/textarea-sizes.component';
 import { FloatLabelStory } from './examples/textarea-float-label.component';
-import { Labels, TextareaLabelsComponent } from './examples/textarea-labels.component';
+import { Labels } from './examples/textarea-labels.component';
 
 type TextareaArgs = ExtraTextareaComponent & { disabled: boolean; invalid: boolean };
 
@@ -17,7 +17,7 @@ const meta: Meta<TextareaArgs> = {
   tags: ['autodocs'],
   decorators: [
     moduleMetadata({
-      imports: [ExtraTextareaComponent, ReactiveFormsModule, TextareaAutoResizeComponent, TextareaLabelsComponent]
+      imports: [ExtraTextareaComponent, ReactiveFormsModule]
     })
   ],
   parameters: {
@@ -164,6 +164,41 @@ import { ExtraTextareaComponent } from '@cdek-it/angular-ui-kit';
         type: { summary: 'boolean' }
       }
     },
+    required: {
+      control: 'boolean',
+      description: 'Обязательное поле (NG_VALIDATORS)',
+      table: { category: 'Свойства', defaultValue: { summary: 'false' }, type: { summary: 'boolean' } }
+    },
+    name: {
+      control: 'text',
+      description: 'Имя поля (нативный атрибут name)',
+      table: { category: 'Свойства', defaultValue: { summary: 'undefined' }, type: { summary: 'string' } }
+    },
+    autocomplete: {
+      control: 'text',
+      description: 'Подсказка автозаполнения (нативный autocomplete)',
+      table: { category: 'Свойства', defaultValue: { summary: 'undefined' }, type: { summary: 'string' } }
+    },
+    maxLength: {
+      control: 'number',
+      description: 'Максимальная длина текста',
+      table: { category: 'Свойства', defaultValue: { summary: 'undefined' }, type: { summary: 'number' } }
+    },
+    ariaLabel: {
+      control: 'text',
+      description: 'Доступное имя поля для экранных дикторов',
+      table: { category: 'Свойства', defaultValue: { summary: 'undefined' }, type: { summary: 'string' } }
+    },
+    ariaLabelledBy: {
+      control: 'text',
+      description: 'id элемента, задающего доступное имя поля',
+      table: { category: 'Свойства', defaultValue: { summary: 'undefined' }, type: { summary: 'string' } }
+    },
+    tabindex: {
+      control: 'number',
+      description: 'Порядок фокуса',
+      table: { category: 'Свойства', defaultValue: { summary: 'undefined' }, type: { summary: 'number' } }
+    },
     // ── Состояния (управляются через FormControl) ───────────────────
     disabled: {
       control: 'boolean',
@@ -275,6 +310,29 @@ export const Default: Story = {
     docs: {
       description: {
         story: 'Интерактивное поле со всеми свойствами спецификации. Используйте Controls для изменения пропсов; disabled и invalid управляются через FormControl.'
+      },
+      source: {
+        language: 'html',
+        transform: (_code: string, context: { args: TextareaArgs }) => {
+          const args = context.args;
+          const parts: string[] = [];
+          if (args.label) parts.push(`label="${args.label}"`);
+          if (args.labelPosition && args.labelPosition !== 'top') parts.push(`labelPosition="${args.labelPosition}"`);
+          if (args.floatLabel) parts.push(`[floatLabel]="true"`);
+          if (args.caption) parts.push(`caption="${args.caption}"`);
+          if (args.info) parts.push(`info="${args.info}"`);
+          if (args.placeholder) parts.push(`placeholder="${args.placeholder}"`);
+          if (args.size && args.size !== 'base') parts.push(`size="${args.size}"`);
+          if (args.clearable) parts.push(`[clearable]="true"`);
+          if (!args.resizable) parts.push(`[resizable]="false"`);
+          if (args.readonly) parts.push(`[readonly]="true"`);
+          if (args.fluid) parts.push(`[fluid]="true"`);
+          if (args.autoResize) parts.push(`[autoResize]="true"`);
+          if (args.rows && args.rows !== 3) parts.push(`[rows]="${args.rows}"`);
+          if (args.cols) parts.push(`[cols]="${args.cols}"`);
+          if (args.autofocus) parts.push(`[autofocus]="true"`);
+          return `<extra-textarea [formControl]="control"\n  ${parts.join('\n  ')}\n></extra-textarea>`;
+        }
       }
     }
   }
