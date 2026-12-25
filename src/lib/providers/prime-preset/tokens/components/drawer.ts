@@ -63,9 +63,9 @@ export const drawerCss = ({ dt }: { dt: (token: string) => string }): string => 
 .p-drawer.p-component.p-drawer-full.p-drawer-sm,
 .p-drawer.p-component.p-drawer-full.p-drawer-lg,
 .p-drawer.p-component.p-drawer-full.p-drawer-xlg {
-  margin: 0;
-  width: 100%;
-  height: 100%;
+  margin: ${dt('drawer.extend.margin')};
+  width: calc(100% - ${dt('drawer.extend.margin')} * 2);
+  height: calc(100% - ${dt('drawer.extend.margin')} * 2);
 }
 
 `;
