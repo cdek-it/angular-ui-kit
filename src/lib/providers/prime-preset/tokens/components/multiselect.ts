@@ -185,14 +185,7 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
   .p-floatlabel-in:has(.p-multiselect.p-component) label {
     font-family: ${dt('fonts.fontFamily.base')};
     font-weight: ${dt('fonts.fontWeight.regular')};
-    line-height: ${dt('fonts.lineHeight.200')};
     color: ${dt('color.fg.muted')};
-  }
-
-  /* Опускаем поднявшийся лейбл на толщину рамки: Figma даёт 13px от верха поля */
-  .p-floatlabel-in:has(.p-multiselect.p-inputwrapper-focus) label,
-  .p-floatlabel-in:has(.p-multiselect.p-inputwrapper-filled) label {
-    top: calc(${dt('floatlabel.in.active.top')} + ${dt('multiselect.extend.borderWidth')});
   }
 
   .p-floatlabel-in:has(.p-multiselect.p-component) label .extra-multiselect-label-icon {
@@ -206,13 +199,25 @@ export const multiselectCss = ({ dt }: { dt: (token: string) => string }): strin
     font-size: ${dt('fonts.fontSize.100')};
   }
 
-  /* Геометрия Figma: значение 14/18 на 27px от верха, поле 56px */
+  /* Геометрия Figma: значение под лейблом, размеры из sizing-токенов */
   .p-floatlabel-in .p-multiselect.p-component .p-multiselect-label {
     font-family: ${dt('fonts.fontFamily.base')};
-    font-size: ${dt('fonts.fontSize.200')};
-    line-height: ${dt('fonts.lineHeight.300')};
+    font-size: ${dt('multiselect.root.fontSize')};
+    line-height: ${dt('multiselect.root.lineHeight')};
     min-height: calc(${dt('dimension.size.1300')} - 2 * ${dt('multiselect.extend.borderWidth')});
     padding-block-start: calc(${dt('floatlabel.in.active.top')} + ${dt('fonts.lineHeight.200')});
     padding-block-end: ${dt('floatlabel.in.input.paddingBottom')};
+  }
+  .p-floatlabel-in .p-multiselect.p-component.p-multiselect-sm .p-multiselect-label {
+    font-size: ${dt('multiselect.root.sm.fontSize')};
+    line-height: ${dt('multiselect.root.sm.lineHeight')};
+  }
+  .p-floatlabel-in .p-multiselect.p-component.p-multiselect-lg .p-multiselect-label {
+    font-size: ${dt('multiselect.root.lg.fontSize')};
+    line-height: ${dt('multiselect.root.lg.lineHeight')};
+  }
+  .p-floatlabel-in .p-multiselect.p-component.p-multiselect-xlg .p-multiselect-label {
+    font-size: ${dt('multiselect.extend.extXlg.fontSize')};
+    line-height: ${dt('multiselect.extend.extXlg.lineHeight')};
   }
 `;
