@@ -76,7 +76,7 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
 
 /* ─── Базовые стили ─── */
 .p-inputtext {
-  line-height: ${dt('fonts.lineHeight.400')};
+  line-height: ${dt('inputtext.extend.lineHeight')};
   font-family: ${dt('fonts.fontFamily.base')};
 }
 
@@ -148,18 +148,18 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
   height: ${dt('inputtext.extend.extXlg.height')};
 }
 
-/* ─── Межстрочный интервал по размерам (Figma: form.lineHeight в модах small / large / xlarge) ─── */
+/* ─── Межстрочный интервал по размерам ─── */
 .p-inputtext.p-inputtext-sm {
-  line-height: ${dt('fonts.lineHeight.300')};
+  line-height: ${dt('inputtext.extend.extSm.lineHeight')};
 }
 .p-inputtext.p-inputtext-lg {
-  line-height: ${dt('fonts.lineHeight.450')};
+  line-height: ${dt('inputtext.extend.extLg.lineHeight')};
 }
 
 /* ─── Extra Large ─── */
 .p-inputtext.p-inputtext-xlg {
   font-size: ${dt('inputtext.extend.extXlg.fontSize')};
-  line-height: ${dt('fonts.lineHeight.550')};
+  line-height: ${dt('inputtext.extend.extXlg.lineHeight')};
   padding: ${dt('inputtext.extend.extXlg.paddingY')} ${dt('inputtext.extend.extXlg.paddingX')};
 }
 
@@ -198,13 +198,15 @@ export const inputtextCss = ({ dt }: { dt: (token: string) => string }): string 
    выше paddingTop (Figma: лейбл y=12, ввод y=26 при paddingTop 10 и контенте 28 в поле 56). */
 .extra-inputtext-body > .p-floatlabel:has(.p-inputtext) .p-inputtext {
   height: ${dt('inputtext.extend.extXlg.height')};
-  border-radius: ${dt('dimension.borderRadius.400')};
+  border-radius: ${dt('floatlabel.extend.borderRadius')};
+  padding-block: ${dt('floatlabel.in.input.paddingTop')} ${dt('floatlabel.in.input.paddingBottom')};
 }
 /* В покое лейбл остаётся «лейблом» и при заданном placeholder (Figma: has-placeholder=true);
    PrimeNG в этом случае поднимает его правилом :has(input[placeholder]), поэтому селектор усилен :not() */
 .extra-inputtext-body > .p-floatlabel:has(.p-inputtext:not(:focus):not(.p-filled):not(:-webkit-autofill)) > label {
   top: 50%;
-  margin-top: calc(${dt('fonts.lineHeight.400')} / -2);
+  transform: translateY(-50%);
+  margin-top: 0;
   font-size: ${dt('fonts.fontSize.200')};
   line-height: ${dt('fonts.lineHeight.400')};
 }
