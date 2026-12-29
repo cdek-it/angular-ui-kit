@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchStoryIndex, normalizeBaseUrl } from './lib/storybook.mjs';
+import { componentName, fetchStoryIndex, normalizeBaseUrl } from './lib/storybook.mjs';
 import { log } from './lib/log.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -50,9 +50,7 @@ const byComponent = new Map();
 for (const entry of Object.values(index.entries ?? {})) {
   if (entry.type === 'docs') continue;
 
-  const importPath = entry.importPath ?? '';
-  const fromPath = importPath.match(/src\/stories\/components\/([^/]+)\//)?.[1];
-  const component = fromPath ?? String(entry.title).split('/').pop().toLowerCase();
+  const component = componentName(entry);
   if (!componentsOnDisk.has(component)) continue;
 
   if (!byComponent.has(component)) {

@@ -13,6 +13,27 @@ export async function fetchStoryIndex(baseUrl, timeout = 30000) {
   return response.json();
 }
 
+export function componentName(entry) {
+  return entry.importPath?.match(/src\/stories\/components\/([\w-]+)\//)?.[1]
+    ?? entry.title.split('/').pop().toLowerCase().replace(/[^a-z0-9-]/g, '');
+}
+
+export function selectStories(index, target, includeDocs = false) {
+  const normalize = (name) => name.toLowerCase().replace(/[-_ ]/g, '');
+  const needle = target.toLowerCase();
+  const matches = Object.values(index.entries ?? {}).filter(({ type, title }) => {
+    if (!includeDocs && type === 'docs') return false;
+    if (needle.includes('/')) {
+      const path = title.toLowerCase();
+      return path === needle || path === `components/${needle}`;
+    }
+    return normalize(title.split('/').pop()) === normalize(needle);
+  });
+  const titles = new Set(matches.map((entry) => entry.title));
+  if (titles.size > 1) throw new Error(`Уточните компонент «${target}»: ${[...titles].join(', ')}`);
+  return matches;
+}
+
 export function normalizeBaseUrl(url) {
   return String(url || DEFAULT_STORYBOOK_URL).replace(/\/+$/, '');
 }

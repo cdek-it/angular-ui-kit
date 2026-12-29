@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchStoryIndex, normalizeBaseUrl } from './lib/storybook.mjs';
+import { componentName, fetchStoryIndex, normalizeBaseUrl, selectStories } from './lib/storybook.mjs';
 import { log } from './lib/log.mjs';
 import { reportsDir, storybookBaselinesDir } from './lib/storage.mjs';
 
@@ -40,8 +40,8 @@ Options:
   process.exit(0);
 }
 
-const component = argv.find((arg) => !arg.startsWith('-'));
-if (!component) {
+const target = argv.find((arg) => !arg.startsWith('-'));
+if (!target) {
   console.error('Укажите компонент: node e2e/check.mjs <component> [--spec=...] [--url=...]');
   process.exit(2);
 }
@@ -55,7 +55,6 @@ const has = (name) => argv.includes(`--${name}`);
 
 const requestedPort = flag('port');
 const baseUrl = normalizeBaseUrl(flag('url', requestedPort ? `http://localhost:${requestedPort}` : undefined));
-const spec = flag('spec', component);
 const theme = flag('theme', 'light');
 const skipBuiltin = has('no-builtin');
 const skipE2e = has('no-e2e');
@@ -63,10 +62,6 @@ const noStart = has('no-start-storybook');
 const freshBaselines = has('fresh-baselines');
 
 mkdirSync(reportsDir, { recursive: true });
-
-const builtinReport = join(reportsDir, `${component}-builtin-runner.json`);
-const e2eReport = join(reportsDir, `${spec}-e2e.json`);
-const checkReport = join(reportsDir, `${component}-check.json`);
 
 const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
 
@@ -122,32 +117,20 @@ const startStorybook = async () => {
   process.exit(2);
 };
 
-const resolveTitle = async () => {
-  const index = await fetchStoryIndex(baseUrl);
-  const entries = Object.values(index.entries ?? {}).filter((entry) => entry.type !== 'docs');
-  const normalized = component.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const exact = entries.filter((entry) => {
-    const last = String(entry.title ?? '').split('/').pop() ?? '';
-    return last.toLowerCase().replace(/[^a-z0-9]/g, '') === normalized;
-  });
-  if (exact.length === 0) throw new Error(`в Storybook нет stories компонента «${component}»`);
-  return { title: exact[0].title, count: exact.length };
-};
-
-const result = {
-  component,
-  spec,
-  baseUrl,
-  generatedAt: new Date().toISOString(),
-  builtin: { status: 'skipped' },
-  e2e: { status: 'skipped' }
-};
-
 const run = async () => {
   const startedStorybook = await startStorybook();
-
   try {
-    const { title } = await resolveTitle();
+    const index = await fetchStoryIndex(baseUrl);
+    const [entry] = selectStories(index, target);
+    if (!entry) throw new Error(`В Storybook нет stories компонента «${target}»`);
+    const { title } = entry;
+    const component = componentName(entry);
+    const spec = flag('spec', component);
+    const builtinReport = join(reportsDir, `${component}-builtin-runner.json`);
+    const e2eReport = join(reportsDir, `${spec}-e2e.json`);
+    const checkReport = join(reportsDir, `${component}-check.json`);
+
+    const result = { component, spec, baseUrl, builtin: { status: 'skipped' }, e2e: { status: 'skipped' } };
     log(`\nКомпонент: ${component} (${title})`);
 
     if (!skipBuiltin) {
@@ -187,19 +170,18 @@ const run = async () => {
         result.e2e = { status: child.status === 0 ? 'passed' : 'failed', exitCode: child.status, report: e2eReport };
       }
     }
+
+    result.generatedAt = new Date().toISOString();
+    writeFileSync(checkReport, `${JSON.stringify(result, null, 2)}\n`);
+
+    log('\n── Итог ───────────────────────────────────────────');
+    log(`builtin: ${result.builtin.status}${result.builtin.exitCode !== undefined ? ` (exit ${result.builtin.exitCode})` : ''}`);
+    log(`e2e:     ${result.e2e.status}${result.e2e.exitCode !== undefined ? ` (exit ${result.e2e.exitCode})` : ''}`);
+    log(`Отчёт:   ${checkReport}`);
+    if ([result.builtin, result.e2e].some((part) => part.status === 'failed')) process.exitCode = 1;
   } finally {
     if (startedStorybook) stopStorybook();
   }
-
-  result.generatedAt = new Date().toISOString();
-  writeFileSync(checkReport, `${JSON.stringify(result, null, 2)}\n`);
-
-  log('\n── Итог ───────────────────────────────────────────');
-  log(`builtin: ${result.builtin.status}${result.builtin.exitCode !== undefined ? ` (exit ${result.builtin.exitCode})` : ''}`);
-  log(`e2e:     ${result.e2e.status}${result.e2e.exitCode !== undefined ? ` (exit ${result.e2e.exitCode})` : ''}`);
-  log(`Отчёт:   ${checkReport}`);
-
-  process.exit([result.builtin, result.e2e].some((part) => part.status === 'failed') ? 1 : 0);
 };
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

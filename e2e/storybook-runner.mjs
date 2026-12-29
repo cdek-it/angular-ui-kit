@@ -19,7 +19,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fetchStoryIndex, normalizeBaseUrl } from './lib/storybook.mjs';
+import { fetchStoryIndex, normalizeBaseUrl, selectStories } from './lib/storybook.mjs';
 import { log } from './lib/log.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -50,27 +50,13 @@ if (!existsSync(RUNNER_BIN)) {
 const baseUrl = normalizeBaseUrl(flag('url'));
 const includeDocs = ownArgs.includes('--include-docs');
 
-const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-const matches = (entry) => {
-  if (!includeDocs && entry.type === 'docs') return false;
-  const title = (entry.title ?? '').toLowerCase();
-  const needle = target.toLowerCase();
-  if (needle.includes('/')) return title.includes(needle);
-
-  // Компонент в коде — `date-picker`, title — `DatePicker`, id — `...datepicker--`.
-  const normalizedTitle = normalize(title);
-  const normalizedNeedle = normalize(needle);
-  return normalizedTitle.endsWith(normalizedNeedle) || normalize(entry.id).startsWith(`${normalizedNeedle}--`);
-};
-
 let filtered;
 let indexVersion = 5;
 try {
   const index = await fetchStoryIndex(baseUrl);
   if (typeof index.v === 'number') indexVersion = index.v;
-  const entries = index.entries ?? {};
-  filtered = Object.fromEntries(Object.entries(entries).filter(([, entry]) => matches(entry)));
+  const matches = selectStories(index, target, includeDocs);
+  filtered = Object.fromEntries(matches.map((entry) => [entry.id, entry]));
 
   if (Object.keys(filtered).length === 0) {
     console.error(`В Storybook ${baseUrl} нет stories под «${target}».`);
@@ -79,7 +65,6 @@ try {
   }
 } catch (error) {
   console.error(error.message);
-  console.error('Storybook должен быть запущен: npm run storybook -- --port 6007');
   process.exit(2);
 }
 

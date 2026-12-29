@@ -50,7 +50,7 @@ for (const item of components) {
     process.execPath,
     [
       join(__dirname, 'storybook-runner.mjs'),
-      item.component,
+      item.title,
       `--url=${url}`,
       '--',
       '--maxWorkers=2',
