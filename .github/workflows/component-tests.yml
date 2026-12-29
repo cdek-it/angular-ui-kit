@@ -23,12 +23,6 @@ jobs:
         with:
           path: candidate
 
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
-          path: reference
-          persist-credentials: false
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20.20.2
@@ -37,7 +31,21 @@ jobs:
 
       - run: npm ci
 
+      - run: node --test e2e/lib/*.test.mjs
+
       - run: npx playwright install --with-deps chromium
+
+      - name: Запуск Storybook
+        id: storybook
+        run: |
+          npm run storybook -- --port 6007 --no-open > /tmp/storybook.log 2>&1 &
+          curl -fsS --retry 60 --retry-connrefused --retry-delay 3 --retry-max-time 180 http://localhost:6007/iframe.html >/dev/null
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          path: reference
+          persist-credentials: false
 
       - name: Эталоны из базового коммита
         run: |
@@ -49,20 +57,14 @@ jobs:
           curl -fsS http://localhost:6008/index.json -o /tmp/reference-index.json
           npm run test-storybook -- --index-json --url http://localhost:6008 --maxWorkers=2
 
-      - name: Storybook + тесты
+      - name: Storybook test-runner
         env:
           STORYBOOK_REFERENCE_INDEX: /tmp/reference-index.json
-        run: |
-          npx ng run angular-ui-kit:storybook --port 6007 --no-open > /tmp/storybook.log 2>&1 &
-          for i in $(seq 1 60); do
-            if curl -fsS http://localhost:6007/iframe.html >/dev/null 2>&1; then break; fi
-            sleep 3
-          done
-          curl -fsS http://localhost:6007/iframe.html >/dev/null
+        run: npm run test:e2e:builtin
 
-          node e2e/build-registry.mjs
-          node e2e/builtin-all.mjs
-          node e2e/all.mjs --theme=light
+      - name: E2E
+        if: ${{ !cancelled() && steps.storybook.outcome == 'success' }}
+        run: npm run test:e2e -- --theme=light
 
       - name: Артефакты
         if: always()
