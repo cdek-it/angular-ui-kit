@@ -39,7 +39,7 @@ jobs:
         id: storybook
         run: |
           npm run storybook -- --port 6007 --no-open > /tmp/storybook.log 2>&1 &
-          curl -fsS --retry 60 --retry-connrefused --retry-delay 3 --retry-max-time 180 http://localhost:6007/iframe.html >/dev/null
+          bash .github/scripts/wait-storybook.sh 6007 "$!" /tmp/storybook.log
 
       - uses: actions/checkout@v4
         with:
@@ -47,13 +47,13 @@ jobs:
           path: reference
           persist-credentials: false
 
-      - name: Эталоны из базового коммита
+      - name: Подготовка эталонов из ${{ github.base_ref || 'main' }}
         run: |
           npm ci --prefix ../reference
           setsid npm --prefix ../reference run storybook -- --port 6008 --no-open > /tmp/reference.log 2>&1 &
           server=$!
           trap 'kill -- -"$server" || true' EXIT
-          curl -fsS --retry 60 --retry-connrefused --retry-delay 3 --retry-max-time 180 http://localhost:6008/iframe.html >/dev/null
+          bash .github/scripts/wait-storybook.sh 6008 "$server" /tmp/reference.log
           curl -fsS http://localhost:6008/index.json -o /tmp/reference-index.json
           npm run test-storybook -- --index-json --url http://localhost:6008 --maxWorkers=2
 
