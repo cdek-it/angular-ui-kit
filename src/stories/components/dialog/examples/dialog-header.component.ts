@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { StoryObj } from '@storybook/angular';
 import { ExtraButtonComponent } from '../../../../lib/components/button/button.component';
-import { ExtraDialogComponent } from '../../../../lib/components/dialog/dialog.component';
+import { ExtraDialogComponent, ExtraDialogSize } from '../../../../lib/components/dialog/dialog.component';
 import { ExtraDialogTemplateDirective } from '../../../../lib/components/dialog/dialog-template.directive';
 
 const template = `
-<div class="bg-surface-ground p-4">
+<div class="p-4">
   <extra-button (click)="visible = true" label="Кастомный заголовок"></extra-button>
 
-  <extra-dialog [visible]="visible" (visibleChange)="visible = $event">
+  <extra-dialog [visible]="visible" (visibleChange)="visible = $event" [size]="size" [showOverlay]="showOverlay" [showMaximize]="showMaximize" [showClose]="showClose" [dismissableMask]="dismissableMask" [closeOnEscape]="closeOnEscape" [focusOnShow]="focusOnShow" [appendTo]="appendTo">
     <ng-template extraDialogTemplate="header">
       <div class="flex items-center gap-2">
         <i class="ti ti-truck-delivery text-primary text-xl"></i>
@@ -30,14 +30,25 @@ const template = `
   template
 })
 export class DialogHeaderComponent {
-  visible = false;
+  @Input() size: ExtraDialogSize = 'default';
+  @Input() visible = false;
+  @Input() showOverlay = true;
+  @Input() showMaximize = false;
+  @Input() showClose = true;
+  @Input() dismissableMask = false;
+  @Input() closeOnEscape = true;
+  @Input() focusOnShow = false;
+  @Input() appendTo = 'body';
 }
 
 export const Header: StoryObj = {
-  render: () => ({
-    template: `<app-dialog-header></app-dialog-header>`
+  args: { visible: false },
+  render: (args) => ({
+    props: args,
+    template: `<app-dialog-header [visible]="visible" [size]="size" [showOverlay]="showOverlay" [showMaximize]="showMaximize" [showClose]="showClose" [dismissableMask]="dismissableMask" [closeOnEscape]="closeOnEscape" [focusOnShow]="focusOnShow" [appendTo]="appendTo"></app-dialog-header>`
   }),
   parameters: {
+    controls: { exclude: ['header'] },
     docs: {
       description: {
         story:
@@ -46,15 +57,15 @@ export const Header: StoryObj = {
       source: {
         language: 'ts',
         code: `
-import { Component } from '@angular/core';
-import { ExtraDialogComponent, ExtraDialogTemplateDirective } from '@cdek-it/angular-ui-kit';
+import { Component, Input } from '@angular/core';
+import { ExtraDialogComponent, ExtraDialogTemplateDirective, ExtraDialogSize } from '@cdek-it/angular-ui-kit';
 
 @Component({
   selector: 'app-dialog-header',
   standalone: true,
   imports: [ExtraDialogComponent, ExtraDialogTemplateDirective],
   template: \`
-    <extra-dialog [visible]="visible" (visibleChange)="visible = $event">
+    <extra-dialog [visible]="visible" (visibleChange)="visible = $event" [size]="size" [showOverlay]="showOverlay" [showMaximize]="showMaximize" [showClose]="showClose" [dismissableMask]="dismissableMask" [closeOnEscape]="closeOnEscape" [focusOnShow]="focusOnShow" [appendTo]="appendTo">
       <ng-template extraDialogTemplate="header">
         <div class="flex items-center gap-2">
           <i class="ti ti-truck-delivery text-primary text-xl"></i>
@@ -67,7 +78,15 @@ import { ExtraDialogComponent, ExtraDialogTemplateDirective } from '@cdek-it/ang
   \`,
 })
 export class DialogHeaderComponent {
-  visible = false;
+  @Input() size: ExtraDialogSize = 'default';
+  @Input() visible = false;
+  @Input() showOverlay = true;
+  @Input() showMaximize = false;
+  @Input() showClose = true;
+  @Input() dismissableMask = false;
+  @Input() closeOnEscape = true;
+  @Input() focusOnShow = false;
+  @Input() appendTo = 'body';
 }
         `
       }

@@ -118,6 +118,20 @@ describe('Form controls: forms and keyboard interaction', () => {
     expect(fixture.nativeElement.querySelector('input').value).toBe('');
   });
 
+  it('uses top and left label positions and lets floatLabel override left in InputText', async () => {
+    const fixture = await create(`
+      <extra-input-text label="Top" />
+      <extra-input-text label="Left" labelPosition="left" />
+      <extra-input-text label="Float" labelPosition="left" [floatLabel]="true" />
+    `);
+    const [top, left, float] = fixture.nativeElement.querySelectorAll('extra-input-text') as NodeListOf<HTMLElement>;
+
+    expect(top.querySelector('.extra-inputtext-body > label')?.textContent?.trim()).toBe('Top');
+    expect(left.querySelector('.extra-inputtext--left > label')?.textContent?.trim()).toBe('Left');
+    expect(float.querySelector('p-floatlabel label')?.textContent?.trim()).toBe('Float');
+    expect(float.querySelector('.extra-inputtext--left')).toBeNull();
+  });
+
   for (const state of ['readonly', 'disabled']) {
     it(`prevents InputText clearing when ${state}`, async () => {
       const control = new FormControl({ value: 'protected', disabled: state === 'disabled' });

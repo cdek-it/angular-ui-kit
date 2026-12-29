@@ -8,7 +8,7 @@ import { ExtraTabItemComponent } from '../../../../lib/components/tabs/tab-item.
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ExtraTabsComponent, ExtraTabItemComponent],
   template: `
-    <extra-tabs [scrollable]="scrollable" [lazy]="lazy">
+    <extra-tabs [value]="value" [scrollable]="scrollable" [lazy]="lazy">
       <extra-tab-item name="Профиль" icon="ti ti-user">Данные профиля</extra-tab-item>
       <extra-tab-item name="Настройки" icon="ti ti-settings">Параметры аккаунта</extra-tab-item>
       <extra-tab-item name="Уведомления" icon="ti ti-bell">Настройки уведомлений</extra-tab-item>
@@ -16,6 +16,7 @@ import { ExtraTabItemComponent } from '../../../../lib/components/tabs/tab-item.
   `
 })
 export class TabsDefaultComponent {
+  @Input() value = 'Профиль';
   @Input() scrollable = false;
   @Input() lazy = false;
 }

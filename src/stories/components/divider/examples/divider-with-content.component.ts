@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import type { StoryContext } from '@storybook/angular';
+import { dividerHtml } from './divider-html';
 import {
   ExtraDividerAlign,
   ExtraDividerComponent,
@@ -58,23 +60,11 @@ export const WithContent = {
     docs: {
       description: { story: 'Разделитель с текстовым контентом по центру.' },
       source: {
-        language: 'ts',
-        code: `
-import { ExtraDividerComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  selector: 'app-divider-with-content',
-  standalone: true,
-  imports: [ExtraDividerComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: \`
-    <extra-divider align="center">
-      <span>Москва → Новосибирск</span>
-    </extra-divider>
-  \`,
-})
-export class DividerWithContentComponent {}
-        `
+        language: 'html',
+        transform: (_code: string, context: StoryContext) => {
+          const args = context.args as Record<string, unknown>;
+          return dividerHtml(args, `<span>${args['content'] ?? 'Москва → Новосибирск'}</span>`);
+        }
       }
     }
   }

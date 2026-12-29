@@ -5,7 +5,9 @@ import { DialogFeaturesComponent, Features } from './examples/dialog-features.co
 import { DialogSizesComponent, Sizes } from './examples/dialog-sizes.component';
 import { DialogHeaderComponent, Header } from './examples/dialog-header.component';
 import { DialogSlotsComponent, Slots } from './examples/dialog-slots.component';
+import { DialogPropertiesComponent, Properties } from './examples/dialog-properties.component';
 import { DialogDynamicComponent, Dynamic } from './examples/dialog-dynamic.component';
+import { DialogLongListComponent, LongList } from './examples/dialog-long-list.component';
 
 const meta: Meta<ExtraDialogComponent> = {
   title: 'Components/Overlay/Dialog',
@@ -20,7 +22,9 @@ const meta: Meta<ExtraDialogComponent> = {
         DialogSizesComponent,
         DialogHeaderComponent,
         DialogSlotsComponent,
-        DialogDynamicComponent
+        DialogPropertiesComponent,
+        DialogDynamicComponent,
+        DialogLongListComponent
       ]
     })
   ],
@@ -29,8 +33,6 @@ const meta: Meta<ExtraDialogComponent> = {
     docs: {
       description: {
         component: `Универсальное окно (модальное или немодальное) для отображения произвольного содержимого.
-
-Реализовано по спецификации \`docs/components-api/dialog.md\`.
 
 Слоты: content — основной содержимое (обычная проекция); header и footer — через директиву \`extraDialogTemplate\`.
 
@@ -174,7 +176,8 @@ import { ExtraDialogComponent, ExtraDialogTemplateDirective } from '@cdek-it/ang
   args: {
     showOverlay: true,
     showMaximize: false,
-    showClose: true
+    showClose: true,
+    size: 'default'
   }
 };
 
@@ -183,4 +186,4 @@ type Story = StoryObj<ExtraDialogComponent>;
 
 // ── Комбинаторные истории ────────────────────────────────────────────────────
 
-export { Basic, Features, Sizes, Header, Slots, Dynamic };
+export { Basic, Features, Sizes, Header, Slots, Dynamic, Properties, LongList };

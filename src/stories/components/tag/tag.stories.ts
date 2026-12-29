@@ -1,8 +1,8 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { Meta, moduleMetadata } from '@storybook/angular';
 import { ExtraTagComponent } from '../../../lib/components/tag/tag.component';
 import { Severity, TagSeverityComponent } from './examples/tag-severity.component';
 import { Rounded, TagRoundedComponent } from './examples/tag-rounded.component';
-import { TagIconComponent, WithIcon } from './examples/tag-icon.component';
+import { Icon, TagIconComponent } from './examples/tag-icon.component';
 
 type TagArgs = ExtraTagComponent;
 
@@ -18,13 +18,12 @@ const meta: Meta<TagArgs> = {
   parameters: {
     designTokens: { prefix: '--p-tag' },
     docs: {
+      source: { language: 'html', type: 'code', transform: () => '<extra-tag value="Tag"></extra-tag>' },
       description: {
         component: `Маркер для элементов интерфейса.
 
-Реализован по спецификации \`docs/components-api/tag.md\`.
-
 \`\`\`typescript
-import { ExtraTagComponent } from '@cdek-it/angular-ui-kit';
+import { ExtraTagComponent } from '@cdek-it/angular-ui-kit/components/tag';
 \`\`\``
       }
     }
@@ -78,31 +77,5 @@ import { ExtraTagComponent } from '@cdek-it/angular-ui-kit';
 };
 
 export default meta;
-type Story = StoryObj<TagArgs>;
 
-// ── Primary (интерактивная) ──────────────────────────────────────────────────
-
-export const Default: Story = {
-  name: 'Primary',
-  render: (args) => {
-    const parts: string[] = [];
-    if (args.value) parts.push(`value="${args.value}"`);
-    if (args.severity && args.severity !== 'primary') parts.push(`severity="${args.severity}"`);
-    if (args.rounded) parts.push(`[rounded]="true"`);
-    if (args.icon) parts.push(`icon="${args.icon}"`);
-
-    const template = parts.length ? `<extra-tag\n  ${parts.join('\n  ')}\n></extra-tag>` : `<extra-tag></extra-tag>`;
-
-    return { props: args, template };
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Интерактивный тег со всеми свойствами спецификации (по умолчанию — primary). Используйте Controls для изменения пропсов.'
-      }
-    }
-  }
-};
-
-export { Severity, WithIcon, Rounded };
+export { Severity, Rounded, Icon };

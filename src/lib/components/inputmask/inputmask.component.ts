@@ -1,6 +1,7 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   EventEmitter,
@@ -30,6 +31,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { InputMask } from 'primeng/inputmask';
 import { FloatLabel } from 'primeng/floatlabel';
 import { ExtraTooltipDirective } from '@cdek-it/angular-ui-kit/components/tooltip';
+import { ExtraCaptionComponent, ExtraCaptionSeverity } from '@cdek-it/angular-ui-kit/components/caption';
 
 export type ExtraInputMaskSize = 'small' | 'base' | 'large' | 'xlarge';
 export type ExtraInputMaskLabelPosition = 'top' | 'left';
@@ -40,7 +42,7 @@ let nextInputId = 0;
   selector: 'extra-input-mask',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [InputMask, FloatLabel, NgTemplateOutlet, ReactiveFormsModule, ExtraTooltipDirective],
+  imports: [InputMask, FloatLabel, NgTemplateOutlet, ReactiveFormsModule, ExtraTooltipDirective, ExtraCaptionComponent],
   host: { style: 'display: contents' },
   providers: [
     {
@@ -78,7 +80,7 @@ let nextInputId = 0;
             <ng-container [ngTemplateOutlet]="fieldTpl" />
           }
           @if (caption) {
-            <div class="extra-inputmask-caption">{{ caption }}</div>
+            <extra-caption [severity]="captionSeverity">{{ caption }}</extra-caption>
           }
         </div>
       </div>
@@ -88,6 +90,9 @@ let nextInputId = 0;
 
     <ng-template #labelTpl>
       <label class="extra-inputmask-label" [for]="inputId">
+        @if (required) {
+          <span class="extra-inputmask-required" aria-hidden="true">*</span>
+        }
         {{ label }}
         @if (info) {
           <i class="extra-inputmask-label-icon ti ti-info-circle" [extra-tooltip]="info"></i>
@@ -97,6 +102,8 @@ let nextInputId = 0;
 
     <ng-template #fieldTpl>
       <p-inputmask
+        [ariaRequired]="required"
+        [pt]="{ pcInputText: { root: { 'aria-invalid': invalid ? 'true' : null } } }"
         [inputId]="inputId"
         [styleClass]="fieldClass"
         [size]="primeSize"
@@ -129,6 +136,7 @@ let nextInputId = 0;
 })
 export class ExtraInputMaskComponent implements ControlValueAccessor, OnInit, OnChanges, Validator {
   private readonly _injector = inject(Injector);
+  private readonly _cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private _ngControl: NgControl | null = null;
 
@@ -149,6 +157,7 @@ export class ExtraInputMaskComponent implements ControlValueAccessor, OnInit, On
   /** Плавающий лейбл внутри поля (PrimeNG `p-floatlabel`); перекрывает `labelPosition`. */
   @Input({ transform: booleanAttribute }) floatLabel = false;
   @Input() caption = '';
+  @Input() captionSeverity: ExtraCaptionSeverity = 'base';
   @Input() info = '';
   @Input() size: ExtraInputMaskSize = 'base';
   @Input({ transform: booleanAttribute }) readonly = false;
@@ -193,6 +202,7 @@ export class ExtraInputMaskComponent implements ControlValueAccessor, OnInit, On
     this._ngControl = this._injector.get(NgControl, null, { self: true, optional: true });
 
     this.control.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((v) => this._onChange(v));
+    this._ngControl?.statusChanges?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this._cdr.markForCheck());
   }
 
   get invalid(): boolean {

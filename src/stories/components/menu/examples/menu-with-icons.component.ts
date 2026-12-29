@@ -1,32 +1,22 @@
-import { Component } from '@angular/core';
-import {
-  ExtraMenuAction,
-  ExtraMenuComponent,
-  ExtraMenuItemSelectEvent,
-  ExtraMenuSeparator
-} from '../../../../lib/components/menu/menu.component';
+import { StoryObj } from '@storybook/angular';
+import { menuRender, menuSource } from './menu-default.component';
+import { MenuArgs } from './menu-source';
 
-const template = `
-<extra-menu [items]="items" (onItemSelect)="select($event)"></extra-menu>
-`;
+const items = [
+  { label: 'Создать отправление', icon: 'ti ti-file-plus' },
+  { label: 'Открыть список заказов', icon: 'ti ti-folder-open' },
+  { label: 'Сохранить черновик', icon: 'ti ti-device-floppy' }
+];
 
-@Component({
-  selector: 'app-menu-with-icons',
-  standalone: true,
-  imports: [ExtraMenuComponent],
-  template
-})
-export class MenuWithIconsComponent {
-  items: (ExtraMenuAction | ExtraMenuSeparator)[] = [
-    { label: 'Создать отправление', icon: 'ti ti-file-plus' },
-    { label: 'Открыть список заказов', icon: 'ti ti-folder-open' },
-    { label: 'Сохранить черновик', icon: 'ti ti-device-floppy' },
-    { separator: true },
-    { label: 'Распечатать накладную', icon: 'ti ti-printer' },
-    { label: 'Экспорт данных', icon: 'ti ti-download' }
-  ];
-
-  select({ item }: ExtraMenuItemSelectEvent): void {
-    this.items = this.items.map((entry) => ('separator' in entry ? entry : { ...entry, selected: entry === item }));
+export const WithIcons: StoryObj<MenuArgs> = {
+  args: { items },
+  render: (args) => menuRender(args),
+  parameters: {
+    docs: {
+      description: {
+        story: 'Пункты меню с иконками.'
+      },
+      source: menuSource({ selector: 'app-menu-with-icons', className: 'MenuWithIconsComponent' })
+    }
   }
-}
+};

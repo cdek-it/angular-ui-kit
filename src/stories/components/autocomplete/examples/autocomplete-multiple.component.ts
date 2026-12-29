@@ -1,80 +1,46 @@
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { StoryObj } from '@storybook/angular';
-import { ExtraAutoCompleteComponent } from '../../../../lib/components/autocomplete/autocomplete.component';
+import { autoCompleteRender, autoCompleteSource } from './autocomplete-default.component';
+import { AutoCompleteArgs } from './autocomplete-source';
 
-@Component({
-  selector: 'app-autocomplete-multiple',
-  standalone: true,
-  imports: [ExtraAutoCompleteComponent, FormsModule],
-  template: `
-    <div style="width: 320px">
-      <extra-auto-complete
-        [suggestions]="filtered"
-        [multiple]="true"
-        [showCheckbox]="true"
-        placeholder="Добавьте города"
-        (completeMethod)="search($event)"
-        [(ngModel)]="values"
-      ></extra-auto-complete>
-    </div>
-  `
-})
-export class AutoCompleteMultipleComponent {
-  values: string[] = [];
-  items = ['Москва', 'Санкт-Петербург', 'Новосибирск', 'Екатеринбург', 'Казань', 'Нижний Новгород'];
-  filtered: string[] = [];
-
-  search(event: any): void {
-    this.filtered = this.items.filter((item) => item.toLowerCase().includes((event.query || '').toLowerCase()));
-  }
-}
-
-export const Multiple: StoryObj = {
-  render: () => ({
-    template: `<app-autocomplete-multiple></app-autocomplete-multiple>`
-  }),
+export const Multiple: StoryObj<AutoCompleteArgs> = {
+  name: 'Multiple',
+  args: { multiple: true, showCheckbox: true },
+  render: (args) => autoCompleteRender(args),
+  argTypes: {
+    suggestions: { control: false, table: { disable: true } }
+  },
+  play: async ({ canvasElement, args }) => {
+    if (args.disabled || args.readonly || !args.multiple || args.group || args.suggestions?.length) return;
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox');
+    const expectedHeight = { small: 36, base: 42, large: 50, xlarge: 56 }[args.size ?? 'base'];
+    if (!args.floatLabel) {
+      await expect(canvasElement.querySelector('.p-autocomplete-input-multiple')!.getBoundingClientRect().height).toBe(
+        expectedHeight
+      );
+    }
+    await userEvent.type(input, 'Мо');
+    await userEvent.click(await canvas.findByRole('option', { name: 'Москва' }));
+    await expect(canvasElement.querySelector('.p-chip-label')).toHaveTextContent('Москва');
+    const remove = canvasElement.querySelector<HTMLElement>('.p-chip-remove-icon');
+    if (args.chipClearable) {
+      await userEvent.click(remove!);
+      await waitFor(() => expect(canvasElement.querySelector('.p-chip')).toBeNull());
+    } else {
+      await expect(remove).not.toBeVisible();
+      await userEvent.click(input);
+      await userEvent.keyboard('{Backspace}');
+    }
+    await userEvent.tab();
+  },
   parameters: {
     docs: {
       description: {
         story:
           'Множественный выбор с отображением выбранных значений в виде chips и чекбоксом (`showCheckbox`) у каждой опции в списке.'
       },
-      source: {
-        language: 'ts',
-        code: `
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ExtraAutoCompleteComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  selector: 'app-autocomplete-multiple',
-  standalone: true,
-  imports: [ExtraAutoCompleteComponent, FormsModule],
-  template: \`
-    <extra-auto-complete
-      [suggestions]="filtered"
-      [multiple]="true"
-      [showCheckbox]="true"
-      placeholder="Добавьте города"
-      (completeMethod)="search($event)"
-      [(ngModel)]="values"
-    ></extra-auto-complete>
-  \`,
-})
-export class AutoCompleteMultipleComponent {
-  values: string[] = [];
-  items = ['Москва', 'Санкт-Петербург', 'Новосибирск', 'Екатеринбург'];
-  filtered: string[] = [];
-
-  search(event: any): void {
-    this.filtered = this.items.filter(item =>
-      item.toLowerCase().includes((event.query || '').toLowerCase())
-    );
-  }
-}
-        `
-      }
+      source: autoCompleteSource('app-autocomplete-multiple', 'AutoCompleteMultipleComponent')
     }
   }
 };

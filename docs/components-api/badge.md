@@ -1,4 +1,4 @@
-[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=484-4871&m=dev)
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/Extra-UI-Kit--DS---alpha-?node-id=21-1193&m=dev)
 
 # ExtraBadge
 
@@ -6,9 +6,9 @@
 
 Счётчик или статус для элемента.
 
-| Свойство   | Описание                   | Типизация                                         | По умолчанию |
-| ---------- | -------------------------- | ------------------------------------------------- | ------------ |
-| `severity` | вариант стиля              | `primary \| info \| success \| warning \| danger` | `primary`    |
-| `value`    | значение (счётчик/текст)   | `string`                                          | `''`         |
-| `dot`      | режим точки (без значения) | `boolean`                                         | `false`      |
-| `size`     | размер                     | `base \| large \| xlarge`                         | `base`       |
+| Свойство   | Описание                                              | Типизация                                         | По умолчанию |
+| ---------- | ----------------------------------------------------- | ------------------------------------------------- | ------------ |
+| `severity` | вариант стиля                                         | `primary \| info \| success \| warning \| danger` | `primary`    |
+| `value`    | значение (счётчик/текст; при `dot=true` игнорируется) | `string \| number`                                | `''`         |
+| `dot`      | режим точки (без значения; приоритетнее `value`)      | `boolean`                                         | `false`      |
+| `size`     | размер                                                | `small \| base \| large`                          | `base`       |

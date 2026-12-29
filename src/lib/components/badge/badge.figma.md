@@ -5,34 +5,34 @@ import:
   symbol: ExtraBadgeComponent
   from: '@cdek-it/angular-ui-kit'
 figma:
-  fileKey: 'Khh7arsuXss3ncqy1Dz3OZ'
+  fileKey: 'Q1BWgZ7zoV5UzlBOnjW0cM'
   nodeId: '21:1193'
-  componentKey: 'b8e76ebb1556bc428673719f4f3a5dccd0cf20a9'
+  componentKey: 'c28584d2a6fbf5e8a809c6c0d8443cb9619be261'
   name: '<Badge>'
 status: stable
-updated: '2026-09-29'
+updated: '2026-12-21'
 ---
 
 ## Overview
 
 `ExtraBadge` — компактный неинтерактивный индикатор: счётчик (число) или метка тона поверх элемента (иконка, кнопка, аватар). Оборачивает PrimeNG `p-badge` и нормализует значения `severity` и `size` под токены дизайн-системы.
 
-Компонент соответствует Figma-компоненту `<Badge>` (nodeId `21:1193`). Figma-свойства `severity` и `dot` маппируются на Angular-инпуты (см. раздел Props mapping).
+Компонент соответствует Figma-компоненту `<Badge>` (nodeId `21:1193`). Figma-свойства `severity`, `dot` и `size` маппируются на Angular-инпуты (см. раздел Props mapping).
 
 ## Props mapping
 
-| Свойство   | Тип                                                         | По умолчанию | Описание                                                                                                                                                                            |
-| ---------- | ----------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`    | `string \| number`                                          | `''`         | Отображаемое значение бейджа; игнорируется при `dot=true`                                                                                                                           |
-| `dot`      | `boolean`                                                   | `false`      | Режим точки-индикатора без значения — соответствует Figma-свойству `dot=true`; приоритетнее `value`                                                                                 |
-| `severity` | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'`  | Цветовая схема — соответствует Figma-свойству `severity` (значение `primary` соответствует Figma `severity=basic`); цвета описаны в [tokens.md](../../figma-code-connect/tokens.md) |
-| `size`     | `'base' \| 'large' \| 'xlarge'`                             | `'base'`     | Размер бейджа; отдельного свойства размера в Figma нет — управляется на уровне макета                                                                                               |
+| Свойство   | Тип                                                         | По умолчанию | Описание                                                                                                                  |
+| ---------- | ----------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `value`    | `string \| number`                                          | `''`         | Отображаемое значение бейджа; игнорируется при `dot=true`                                                                 |
+| `dot`      | `boolean`                                                   | `false`      | Режим точки-индикатора без значения — соответствует Figma-свойству `dot=true`; приоритетнее `value`                       |
+| `severity` | `'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'primary'`  | Цветовая схема — соответствует Figma-свойству `severity`; цвета описаны в [tokens.md](../../figma-code-connect/tokens.md) |
+| `size`     | `'small' \| 'base' \| 'large'`                              | `'base'`     | Размер бейджа — соответствует Figma-свойству `size` (`small` / `base` / `large`)                                          |
 
 ## Variants
 
 ### Primary / Base (счётчик по умолчанию)
 
-Figma: `<Badge>`, severity=basic, dot=false — nodeId `21:1193`
+Figma: `<Badge>`, severity=primary, dot=false — nodeId `21:1193`
 
 ```html
 <extra-badge value="8"></extra-badge>
@@ -78,9 +78,17 @@ Figma: `<Badge>`, dot=true
 <extra-badge [dot]="true" severity="danger"></extra-badge>
 ```
 
+### Small (маленький размер)
+
+Figma: `<Badge>`, size=small, dot=false
+
+```html
+<extra-badge value="8" size="small"></extra-badge>
+```
+
 ### Large (большой размер)
 
-Figma: размер задаётся на уровне макета, отдельного Figma-свойства нет
+Figma: `<Badge>`, size=large, dot=false
 
 ```html
 <extra-badge value="8" size="large"></extra-badge>

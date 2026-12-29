@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import type { StoryContext } from '@storybook/angular';
+import { dividerHtml } from './divider-html';
 import {
   ExtraDividerAlign,
   ExtraDividerComponent,
@@ -69,23 +71,11 @@ export const WithIcon = {
     docs: {
       description: { story: 'Разделитель с иконкой.' },
       source: {
-        language: 'ts',
-        code: `
-import { ExtraDividerComponent } from '@cdek-it/angular-ui-kit';
-
-@Component({
-  selector: 'app-divider-with-icon',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ExtraDividerComponent],
-  template: \`
-    <extra-divider align="center">
-      <i class="ti ti-map-pin"></i>
-    </extra-divider>
-  \`,
-})
-export class DividerWithIconComponent {}
-        `
+        language: 'html',
+        transform: (_code: string, context: StoryContext) => {
+          const args = context.args as Record<string, unknown>;
+          return dividerHtml(args, `<i class="${args['icon'] ?? 'ti ti-map-pin'}"></i>`);
+        }
       }
     }
   }

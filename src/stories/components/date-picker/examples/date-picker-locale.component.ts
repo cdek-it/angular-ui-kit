@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { StoryObj } from '@storybook/angular';
 import { PrimeNG } from 'primeng/config';
 import type { Translation } from 'primeng/api';
 import { ExtraButtonComponent } from '../../../../lib/components/button/button.component';
@@ -53,6 +54,7 @@ const template = `
 @Component({
   selector: 'app-date-picker-locale',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ExtraDatePickerComponent, ExtraButtonComponent, ReactiveFormsModule],
   template
 })
@@ -71,3 +73,24 @@ export class DatePickerLocaleComponent {
     this.primeng.setTranslation(lang === 'en' ? EN_TRANSLATION : RU_TRANSLATION);
   }
 }
+
+export const Locale: StoryObj = {
+  render: () => ({ template: '<app-date-picker-locale></app-date-picker-locale>' }),
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: { story: 'Переключение языка календаря: тексты берутся из переводов PrimeNG.' },
+      source: {
+        language: 'html',
+        code: `<extra-date-picker
+  [formControl]="control"
+  [inline]="true"
+  [showTime]="true"
+  [showButtonBar]="true"
+  hourLabel="Hours"
+  minuteLabel="Minutes"
+></extra-date-picker>`
+      }
+    }
+  }
+};

@@ -1,21 +1,14 @@
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ExtraDatePickerComponent } from '../../../../lib/components/date-picker/date-picker.component';
+import { StoryObj } from '@storybook/angular';
+import { datePickerRender, datePickerSource } from './date-picker-default.component';
+import { DatePickerArgs } from './date-picker-source';
 
-const template = `
-<extra-date-picker
-  [formControl]="dateControl"
-  [showButtonBar]="true"
-  placeholder="Дата отгрузки"
-></extra-date-picker>
-`;
-
-@Component({
-  selector: 'app-date-picker-button-bar',
-  standalone: true,
-  imports: [ExtraDatePickerComponent, ReactiveFormsModule],
-  template,
-})
-export class DatePickerButtonBarComponent {
-  dateControl = new FormControl<Date | null>(null);
-}
+export const ButtonBar: StoryObj<DatePickerArgs> = {
+  args: { showButtonBar: true },
+  render: (args) => datePickerRender(args),
+  parameters: {
+    docs: {
+      description: { story: 'Панель кнопок «Сегодня» и «Очистить» для быстрого выбора.' },
+      source: datePickerSource('app-date-picker-button-bar', 'DatePickerButtonBarComponent')
+    }
+  }
+};

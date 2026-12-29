@@ -7,14 +7,12 @@
  * Типографики у Aura для подсказки нет вовсе — её задаём здесь.
  */
 export const tooltipCss = ({ dt }: { dt: (token: string) => string }): string => `
-/* Типографика для Tooltip.
-   Figma <Tooltip> (24:1369) использует текстовый стиль secondary-font/text-base/font-normal:
-   fontSize.200 + lineHeight.400. В ките стояла lineHeight.300 — 18px, подогнанные под базу 14. */
+/* Типографика Tooltip по Figma <Tooltip> (24:1369): 14/18, Noto Sans Regular. */
 .p-tooltip .p-tooltip-text {
   font-family: ${dt('fonts.fontFamily.base')};
   font-size: ${dt('fonts.fontSize.200')};
   font-weight: ${dt('fonts.fontWeight.regular')};
-  line-height: ${dt('fonts.lineHeight.400')};
+  line-height: ${dt('fonts.lineHeight.300')};
   letter-spacing: ${dt('fonts.letterSpacing.500')};
 }
 `;

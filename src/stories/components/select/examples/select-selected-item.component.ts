@@ -1,11 +1,14 @@
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, Input } from '@angular/core';
+import { FormControl, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
 import { StoryObj } from '@storybook/angular';
 import {
   ExtraSelectComponent,
   ExtraSelectOptionDirective,
-  ExtraSelectSelectedItemDirective
+  ExtraSelectSelectedItemDirective,
+  ExtraSelectSize
 } from '../../../../lib/components/select/select.component';
+
+const alwaysInvalid = (): ValidationErrors => ({ invalid: true });
 
 const OPTIONS = [
   { name: 'Москва', code: 'MOW' },
@@ -16,7 +19,15 @@ const OPTIONS = [
 
 const template = `
 <div class="w-80">
-  <extra-select [formControl]="control" [options]="options" optionLabel="name" placeholder="Выберите город...">
+  <extra-select
+    [formControl]="control"
+    [options]="options"
+    optionLabel="name"
+    placeholder="Выберите город..."
+    [size]="size"
+    [clearable]="clearable"
+    [readonly]="readonly"
+  >
     <ng-template extraSelectOption let-option>
       <div class="flex items-center gap-2">
         <i class="ti ti-map-pin"></i>
@@ -43,17 +54,41 @@ const template = `
   template
 })
 export class SelectSelectedItemComponent {
+  @Input() size: ExtraSelectSize = 'base';
+  @Input() clearable = false;
+  @Input() readonly = false;
+
   readonly options = OPTIONS;
   // значение задано сразу: без него поле показывает плейсхолдер,
   // и шаблон выбранного значения — то, ради чего история, — не виден
   control = new FormControl(OPTIONS[0]);
+
+  @Input() set disabled(val: boolean) {
+    val ? this.control.disable() : this.control.enable();
+  }
+
+  @Input() set invalid(val: boolean) {
+    this.control.setValidators(val ? [alwaysInvalid] : []);
+    this.control.updateValueAndValidity({ emitEvent: false });
+    if (val) this.control.markAsTouched();
+    else this.control.markAsUntouched();
+  }
 }
 
 export const SelectedItem: StoryObj = {
   name: 'Selected Item',
-  render: () => ({ template: `<app-select-selected-item></app-select-selected-item>` }),
+  render: (args: any) => ({
+    props: {
+      size: args['size'],
+      clearable: args['clearable'],
+      readonly: args['readonly'],
+      disabled: args['disabled'],
+      invalid: args['invalid']
+    },
+    template: `<app-select-selected-item [size]="size" [clearable]="clearable" [readonly]="readonly" [disabled]="disabled" [invalid]="invalid"></app-select-selected-item>`
+  }),
   parameters: {
-    controls: { disable: true },
+    controls: { exclude: ['placeholder', 'label', 'labelPosition', 'floatLabel', 'caption', 'info', 'showFilter', 'showCheckbox'] },
     docs: {
       description: {
         story: `Два независимых шаблона на одном поле:

@@ -27,6 +27,10 @@ export class RadiobuttonInvalidComponent implements OnChanges {
   /** Один FormControl на всю группу; ошибка форсирована, чтобы invalid не зависел от выбора. */
   control = new FormControl('pickup', this.invalid ? [alwaysInvalid] : []);
 
+  constructor() {
+    this.control.markAsTouched();
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['invalid']) {
       this.control.setValidators(this.invalid ? [alwaysInvalid] : []);
@@ -55,6 +59,7 @@ export const Invalid: StoryObj<{ label: string; invalid: boolean }> = {
     template: `<app-radiobutton-invalid [label]="label" [invalid]="invalid"></app-radiobutton-invalid>`
   }),
   parameters: {
+    controls: { exclude: ['labelPosition', 'caption'] },
     docs: {
       description: {
         story:
@@ -83,6 +88,10 @@ export class RadiobuttonInvalidComponent implements OnChanges {
   @Input() invalid = true;
 
   control = new FormControl('pickup', this.invalid ? [alwaysInvalid] : []);
+
+  constructor() {
+    this.control.markAsTouched();
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['invalid']) {

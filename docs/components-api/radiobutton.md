@@ -1,4 +1,4 @@
-[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v2.1?node-id=484-5367&m=dev)
+[Открыть в Figma →](https://www.figma.com/design/Q1BWgZ7zoV5UzlBOnjW0cM/UI-Kit--DS--v3.0?node-id=17-13535&m=dev)
 
 # ExtraRadioButton
 
@@ -17,6 +17,8 @@
 | `autofocus`      | автофокус при монтировании компонента            | `boolean`       | `false`      |
 | `tabindex`       | порядок перехода по Tab                          | `number`        | —            |
 
+> Если `label` не задан и `ariaLabel` не передан, доступное имя берётся из словаря переводов (`aria.select`, по умолчанию «Выбор»).
+
 # Стекозависимые пропсы
 
 | Описание                                                   | Angular                                         | Vue          | React   | Типизация | По умолчанию |
@@ -25,11 +27,11 @@
 
 # События
 
-| Событие | Описание                         | Типизация                                     |
-| ------- | -------------------------------- | --------------------------------------------- |
-| `click` | срабатывает при выборе опции     | `(event: ExtraRadioButtonClickEvent) => void` |
-| `focus` | срабатывает при получении фокуса | `(event: Event) => void`                      |
-| `blur`  | срабатывает при потере фокуса    | `(event: Event) => void`                      |
+| Событие   | Описание                         | Типизация                                     |
+| --------- | -------------------------------- | --------------------------------------------- |
+| `click`   | срабатывает при выборе опции     | `(event: ExtraRadioButtonClickEvent) => void` |
+| `focus`   | срабатывает при получении фокуса | `(event: Event) => void`                      |
+| `blur`    | срабатывает при потере фокуса    | `(event: Event) => void`                      |
 
 # ExtraRadioButtonClickEvent
 

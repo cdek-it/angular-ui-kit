@@ -10,6 +10,7 @@ import { cardCss } from './tokens/components/card';
 import { checkboxCss } from './tokens/components/checkbox';
 import { inputmaskCss } from './tokens/components/inputmask';
 import { inputtextCss } from './tokens/components/inputtext';
+import { floatlabelCss } from './tokens/components/floatlabel';
 import { progressspinnerCss } from './tokens/components/progressspinner';
 import { passwordCss } from './tokens/components/password';
 import { tagCss } from './tokens/components/tag';
@@ -19,6 +20,7 @@ import { inputgroupCss } from './tokens/components/inputgroup';
 import { megamenuCss } from './tokens/components/megamenu';
 import { selectCss } from './tokens/components/select';
 import { messageCss } from './tokens/components/message';
+import { multiselectCss } from './tokens/components/multiselect';
 import { inputotpCss } from './tokens/components/inputotp';
 import { carouselCss } from './tokens/components/carousel';
 import { galleriaCss } from './tokens/components/galleria';
@@ -27,6 +29,7 @@ import { drawerCss } from './tokens/components/drawer';
 import { datePickerCss } from './tokens/components/date-picker';
 import { accordionCss } from './tokens/components/accordion';
 import { badgeCss } from './tokens/components/badge';
+import { breadcrumbCss } from './tokens/components/breadcrumb';
 import { chipCss } from './tokens/components/chip';
 import { dataTableCss } from './tokens/components/data-table';
 import { dialogCss } from './tokens/components/dialog';
@@ -53,12 +56,22 @@ import { autocompleteCss } from './tokens/components/autocomplete';
 import { popoverCss } from './tokens/components/popover';
 import { selectbuttonCss } from './tokens/components/selectbutton';
 import { fileuploadCss } from './tokens/components/fileupload';
+import { imageCss } from './tokens/components/image';
+import { ratingCss } from './tokens/components/rating';
 
 const presetTokens: Preset<AuraBaseDesignTokens> = {
   primitive: tokens.primitive as unknown as AuraBaseDesignTokens['primitive'],
   semantic: tokens.semantic as unknown as AuraBaseDesignTokens['semantic'],
   components: {
     ...(tokens.components as unknown as ComponentsDesignTokens),
+    image: {
+      ...((tokens.components as unknown as Record<string, object>)['image'] ?? {}),
+      css: imageCss
+    },
+    rating: {
+      ...((tokens.components as unknown as Record<string, object>)['rating'] ?? {}),
+      css: ratingCss
+    },
     avatar: {
       ...(tokens.components.avatar as unknown as ComponentsDesignTokens['avatar']),
       css: avatarCss
@@ -91,8 +104,16 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
       ...(tokens.components.inputtext as unknown as ComponentsDesignTokens['inputtext']),
       css: inputtextCss
     },
+    floatlabel: {
+      ...(tokens.components.floatlabel as unknown as ComponentsDesignTokens['floatlabel']),
+      css: floatlabelCss
+    },
     inputmask: {
       css: inputmaskCss
+    },
+    multiselect: {
+      ...(tokens.components.multiselect as unknown as ComponentsDesignTokens['multiselect']),
+      css: multiselectCss
     },
     inputgroup: {
       ...(tokens.components.inputgroup as unknown as ComponentsDesignTokens['inputgroup']),
@@ -118,7 +139,7 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
       ...(tokens.components.select as unknown as ComponentsDesignTokens['select']),
       css: selectCss
     },
-    passwordCss: {
+    password: {
       ...(tokens.components.password as unknown as ComponentsDesignTokens['password']),
       css: passwordCss
     },
@@ -149,6 +170,10 @@ const presetTokens: Preset<AuraBaseDesignTokens> = {
     badge: {
       ...(tokens.components.badge as unknown as ComponentsDesignTokens['badge']),
       css: badgeCss
+    },
+    breadcrumb: {
+      ...(tokens.components.breadcrumb as unknown as ComponentsDesignTokens['breadcrumb']),
+      css: breadcrumbCss
     },
     chip: {
       ...(tokens.components.chip as unknown as ComponentsDesignTokens['chip']),

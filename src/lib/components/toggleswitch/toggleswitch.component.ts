@@ -45,6 +45,7 @@ let nextInputId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     style: 'display: contents',
+    '[class.extra-toggleswitch-loading]': 'loading',
     '(focusin)': 'handleFocus($event)',
     '(focusout)': 'handleBlur($event)'
   },
@@ -83,15 +84,25 @@ let nextInputId = 0;
       <p-toggleswitch
         [(ngModel)]="modelValue"
         [disabled]="disabled"
-        [readonly]="readonly"
+        [readonly]="readonly || loading"
         [invalid]="invalid"
         [inputId]="inputId"
         [ariaLabel]="ariaLabel"
         [ariaLabelledBy]="ariaLabelledBy"
         [autofocus]="autofocus"
-        [tabindex]="tabindex"
+        [tabindex]="tabindex ?? 0"
+        [attr.aria-busy]="loading ? 'true' : null"
+        (click)="handleClick($event)"
         (onChange)="onChangeHandler($event)"
-      ></p-toggleswitch>
+      >
+        <ng-template #handle>
+          @if (loading) {
+            <svg class="extra-toggleswitch-spinner" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+              <circle cx="6" cy="6" r="5.25" pathLength="100" />
+            </svg>
+          }
+        </ng-template>
+      </p-toggleswitch>
     </ng-template>
   `
 })
@@ -110,6 +121,8 @@ export class ExtraToggleSwitchComponent implements ControlValueAccessor, OnInit,
   @Input({ transform: booleanAttribute }) autofocus = false;
   @Input() tabindex: number | undefined = undefined;
   @Input({ transform: booleanAttribute }) readonly = false;
+  /** Состояние загрузки: переключение заблокировано, рядом с ручкой крутится индикатор. */
+  @Input({ transform: booleanAttribute }) loading = false;
   /** Поле обязательно для заполнения (должно быть включено); в Angular работает как NG_VALIDATORS-валидатор. */
   @Input({ transform: booleanAttribute }) required = false;
 
@@ -162,6 +175,11 @@ export class ExtraToggleSwitchComponent implements ControlValueAccessor, OnInit,
   handleBlur(event: FocusEvent): void {
     this._onTouched();
     this.onBlur.emit(event);
+  }
+
+  /** PrimeNG блокирует изменение модели, а нативный checkbox требует отмены действия браузера. */
+  handleClick(event: MouseEvent): void {
+    if (this.readonly || this.loading) event.preventDefault();
   }
 
   onChangeHandler(event: ToggleSwitchChangeEvent): void {

@@ -1,17 +1,28 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import type { StoryContext } from '@storybook/angular';
 import { ExtraDividerComponent as DividerComponent } from '../../../lib/components/divider/divider.component';
 import {
   DividerWithContentComponent,
   WithContent as WithContentStory
 } from './examples/divider-with-content.component';
 import { DividerWithIconComponent, WithIcon as WithIconStory } from './examples/divider-with-icon.component';
+import {
+  DividerWithIconAndLabelComponent,
+  WithIconAndLabel as WithIconAndLabelStory
+} from './examples/divider-with-icon-and-label.component';
 import { AlignLeft as AlignLeftStory, DividerAlignLeftComponent } from './examples/divider-align-left.component';
 import {
   AlignBottom as AlignBottomStory,
   DividerAlignBottomComponent
 } from './examples/divider-align-bottom.component';
+import { dividerHtml } from './examples/divider-html';
 
-type DividerArgs = DividerComponent & { horizontalAlign: string; verticalAlign: string; content: string };
+type DividerArgs = DividerComponent & {
+  horizontalAlign: string;
+  verticalAlign: string;
+  content: string;
+  icon?: string;
+};
 
 const meta: Meta<DividerArgs> = {
   title: 'Components/Panel/Divider',
@@ -23,6 +34,7 @@ const meta: Meta<DividerArgs> = {
         DividerComponent,
         DividerWithContentComponent,
         DividerWithIconComponent,
+        DividerWithIconAndLabelComponent,
         DividerAlignLeftComponent,
         DividerAlignBottomComponent
       ]
@@ -34,7 +46,7 @@ const meta: Meta<DividerArgs> = {
         component: `Разделитель для визуального разделения контента. Поддерживает горизонтальную и вертикальную ориентацию, различные стили линии и выравнивание.
 
 \`\`\`typescript
-import { DividerModule } from 'primeng/divider';
+import { ExtraDividerComponent } from '@cdek-it/angular-ui-kit/components/divider';
 \`\`\``
       }
     },
@@ -61,7 +73,11 @@ import { DividerModule } from 'primeng/divider';
         type: { summary: "'solid' | 'dash'" }
       }
     },
-    align: { table: { disable: true } },
+    align: {
+      control: 'select',
+      options: ['left', 'center', 'right', 'top', 'bottom'],
+      description: 'Выравнивание контента разделителя'
+    },
     horizontalAlign: {
       name: 'align',
       control: 'select',
@@ -143,6 +159,14 @@ export const Default: Story = {
     docs: {
       description: {
         story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.'
+      },
+      source: {
+        language: 'html',
+        transform: (_code: string, context: StoryContext) => {
+          const args = context.args as Record<string, unknown>;
+          const content = args['content'] ? `<span>${args['content']}</span>` : '';
+          return dividerHtml(args, content);
+        }
       }
     }
   }
@@ -150,11 +174,15 @@ export const Default: Story = {
 
 // ── WithContent ───────────────────────────────────────────────────────────────
 
-export const WithContent: Story = WithContentStory;
+export const WithContent: Story = WithContentStory as Story;
 
 // ── WithIcon ──────────────────────────────────────────────────────────────────
 
-export const WithIcon: Story = WithIconStory;
+export const WithIcon: Story = WithIconStory as Story;
+
+// ── WithIconAndLabel ──────────────────────────────────────────────────────────
+
+export const WithIconAndLabel: Story = WithIconAndLabelStory as Story;
 
 // ── Vertical ──────────────────────────────────────────────────────────────────
 
@@ -179,17 +207,29 @@ export const Vertical: Story = {
 
 export const TypeDashed: Story = {
   name: 'Dashed',
-  render: (args) => ({ props: args, template: commonTemplate }),
+  render: (args) => ({
+    props: args,
+    template: `<extra-divider [layout]="layout" [type]="type" [align]="align">
+  <span>{{ content }}</span>
+</extra-divider>`
+  }),
   args: {
     layout: 'horizontal',
     type: 'dash',
-    align: 'center'
+    align: 'center',
+    horizontalAlign: 'center',
+    verticalAlign: 'center',
+    content: 'Раздел'
   },
   parameters: {
     docs: {
       description: { story: 'Разделитель с пунктирной линией.' },
       source: {
-        code: `<extra-divider type="dash"></extra-divider>`
+        language: 'html',
+        transform: (_code: string, context: StoryContext) => {
+          const args = context.args as Record<string, unknown>;
+          return dividerHtml(args, `<span>${args['content'] ?? 'Раздел'}</span>`);
+        }
       }
     }
   }
@@ -197,6 +237,6 @@ export const TypeDashed: Story = {
 
 // ── Align ─────────────────────────────────────────────────────────────────────
 
-export const AlignLeft: Story = AlignLeftStory;
+export const AlignLeft: Story = AlignLeftStory as Story;
 
-export const AlignBottom: Story = AlignBottomStory;
+export const AlignBottom: Story = AlignBottomStory as Story;

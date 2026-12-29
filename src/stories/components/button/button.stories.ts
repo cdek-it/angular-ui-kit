@@ -1,41 +1,28 @@
 import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { ExtraButtonComponent } from '../../../lib/components/button/button.component';
-import { ButtonSizesComponent, Sizes } from './examples/button-sizes.component';
-import { ButtonVariantsComponent, Variants } from './examples/button-variants.component';
-import { ButtonIconsComponent, Icons } from './examples/button-icons.component';
-import { ButtonStatesComponent, States } from './examples/button-states.component';
-import { ButtonRoundedComponent, Rounded } from './examples/button-rounded.component';
-import { Badge, ButtonBadgeComponent } from './examples/button-badge.component';
-import { ButtonFluidComponent, Fluid } from './examples/button-fluid.component';
-import { ButtonEventsComponent, Events } from './examples/button-events.component';
-
-type ButtonArgs = ExtraButtonComponent & {
-  onClick?: (event: MouseEvent) => void;
-  onFocus?: (event: FocusEvent) => void;
-  onBlur?: (event: FocusEvent) => void;
-};
+import { ButtonArgs, ButtonRenderArgs, buttonSource, renderButton } from './examples/button-example';
+import { Sizes } from './examples/button-sizes.component';
+import { Variants } from './examples/button-variants.component';
+import { Icons } from './examples/button-icons.component';
+import { States } from './examples/button-states.component';
+import { Events } from './examples/button-events.component';
+import { Rounded } from './examples/button-rounded.component';
+import { Badge } from './examples/button-badge.component';
+import { Fluid } from './examples/button-fluid.component';
 
 const meta: Meta<ButtonArgs> = {
   title: 'Components/Button',
   component: ExtraButtonComponent,
-  tags: ['autodocs'],
-  decorators: [
-    moduleMetadata({
-      imports: [
-        ExtraButtonComponent,
-        ButtonSizesComponent,
-        ButtonVariantsComponent,
-        ButtonIconsComponent,
-        ButtonStatesComponent,
-        ButtonRoundedComponent,
-        ButtonBadgeComponent,
-        ButtonFluidComponent,
-        ButtonEventsComponent
-      ]
-    })
-  ],
+  tags: ['autodocs', 'button'],
+  decorators: [moduleMetadata({ imports: [ExtraButtonComponent] })],
+  render: (args) => renderButton(args),
   parameters: {
     docs: {
+      source: {
+        language: 'html',
+        type: 'dynamic',
+        transform: (_code: string, context: { args: ButtonRenderArgs }) => buttonSource(context.args)
+      },
       description: {
         component: `Интерактивный элемент интерфейса. Используется для инициации действий, отправки форм и навигации.
 
@@ -51,6 +38,7 @@ import { ExtraButtonComponent } from '@cdek-it/angular-ui-kit';
     // ── Props ────────────────────────────────────────────────
     label: {
       control: 'text',
+      if: { arg: 'iconOnly', truthy: false },
       description: 'Текст кнопки',
       table: {
         category: 'Props',
@@ -99,6 +87,7 @@ import { ExtraButtonComponent } from '@cdek-it/angular-ui-kit';
     },
     iconPosition: {
       control: 'select',
+      if: { arg: 'iconOnly', truthy: false },
       options: ['left', 'right'],
       description: 'Позиция иконки относительно текста',
       table: {
@@ -237,12 +226,20 @@ import { ExtraButtonComponent } from '@cdek-it/angular-ui-kit';
     }
   },
   args: {
-    iconPosition: 'left',
+    label: 'Button',
+    variant: 'primary',
     severity: 'base',
+    size: 'base',
+    icon: '',
+    iconPosition: 'left',
+    iconOnly: false,
+    rounded: false,
+    disabled: false,
+    loading: false,
+    fluid: false,
     showBadge: false,
     badge: '',
     badgeSeverity: null,
-    fluid: false,
     autofocus: false
   }
 };
@@ -250,47 +247,24 @@ import { ExtraButtonComponent } from '@cdek-it/angular-ui-kit';
 export default meta;
 type Story = StoryObj<ButtonArgs>;
 
-// ── Default ──────────────────────────────────────────────────────────────────
-
 export const Default: Story = {
-  name: 'Default',
-  render: (args) => {
-    const parts: string[] = [];
-
-    if (args.label != null && args.label !== '') parts.push(`label="${args.label}"`);
-    if (args.severity != null && args.severity !== 'base') parts.push(`severity="${args.severity}"`);
-    if (args.variant != null) parts.push(`variant="${args.variant}"`);
-    if (args.size != null) parts.push(`size="${args.size}"`);
-    if (args.icon != null && (args.icon as string) !== '') parts.push(`icon="${args.icon}"`);
-    if (args.iconPosition != null && args.iconPosition !== 'left') parts.push(`iconPosition="${args.iconPosition}"`);
-    if (args.iconOnly) parts.push(`[iconOnly]="true"`);
-    if (args.rounded) parts.push(`[rounded]="true"`);
-    if (args.fluid) parts.push(`[fluid]="true"`);
-    if (args.disabled) parts.push(`[disabled]="true"`);
-    if (args.loading) parts.push(`[loading]="true"`);
-    if (args.showBadge) parts.push(`[showBadge]="true"`);
-    if (args.badge) parts.push(`badge="${args.badge}"`);
-    if (args.badgeSeverity != null) parts.push(`badgeSeverity="${args.badgeSeverity}"`);
-    if (args.ariaLabel) parts.push(`ariaLabel="${args.ariaLabel}"`);
-    if (args.autofocus) parts.push(`[autofocus]="true"`);
-    if (args.tabindex != null) parts.push(`[tabindex]="${args.tabindex}"`);
-
-    const template = parts.length
-      ? `<extra-button\n  ${parts.join('\n  ')}\n></extra-button>`
-      : `<extra-button></extra-button>`;
-
-    return { props: args, template };
-  },
-  args: {
-    label: 'Button'
-  },
+  args: {},
   parameters: {
     docs: {
-      description: {
-        story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.'
-      }
+      description: { story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.' }
     }
   }
 };
 
-export { Sizes, Variants, Icons, States, Rounded, Badge, Fluid, Events };
+export const Disabled: Story = { args: { disabled: true } };
+
+export const Loading: Story = { args: { loading: true } };
+
+export const Icon: Story = { args: { icon: 'ti ti-check' } };
+
+export const IconRight: Story = { args: { icon: 'ti ti-check', iconPosition: 'right' } };
+
+export const IconOnly: Story = { args: { icon: 'ti ti-check', iconOnly: true, ariaLabel: 'Button' } };
+
+// Исходные примеры examples/* переписаны под текущие сторис и импортируются сюда.
+export { Sizes, Variants, Icons, States, Events, Rounded, Badge, Fluid };

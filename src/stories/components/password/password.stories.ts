@@ -1,35 +1,38 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
-import { FormsModule } from '@angular/forms';
-import { ExtraPasswordComponent } from '../../../lib/components/password/password.component';
-import { PasswordToggleComponent, ToggleMask } from './examples/password-toggle.component';
-import { Feedback, PasswordFeedbackComponent } from './examples/password-feedback.component';
-import { Disabled, PasswordDisabledComponent } from './examples/password-disabled.component';
-import { Invalid, PasswordInvalidComponent } from './examples/password-invalid.component';
-import { FloatLabel, PasswordFloatLabelComponent } from './examples/password-float-label.component';
-import { PasswordTemplateComponent, Template } from './examples/password-template.component';
-import { PasswordHeaderComponent, Header } from './examples/password-header.component';
+import { Meta, moduleMetadata } from '@storybook/angular';
+import { ReactiveFormsModule } from '@angular/forms';
+import { fn } from 'storybook/test';
+import {
+  ExtraPasswordComponent,
+  ExtraPasswordHeaderDirective,
+  ExtraPasswordFooterDirective
+} from '../../../lib/components/password/password.component';
+import { PasswordArgs } from './examples/password-source';
+import { Default, PasswordDefaultComponent } from './examples/password-default.component';
+import { Error } from './examples/password-invalid.component';
+import { Disabled } from './examples/password-disabled.component';
+import { Readonly } from './examples/password-readonly.component';
+import { FloatLabel } from './examples/password-float-label.component';
+import { Clearable } from './examples/password-clearable.component';
+import { Fluid } from './examples/password-fluid.component';
+import { ToggleMask } from './examples/password-toggle.component';
+import { Feedback } from './examples/password-feedback.component';
+import { Template } from './examples/password-template.component';
+import { Header } from './examples/password-header.component';
+import { LabelLeft } from './examples/password-label-left.component';
 
-const meta: Meta<ExtraPasswordComponent> = {
+const meta: Meta<PasswordArgs> = {
   title: 'Components/Form/Password',
   component: ExtraPasswordComponent,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'password'],
   decorators: [
     moduleMetadata({
       imports: [
         ExtraPasswordComponent,
-        FormsModule,
-        PasswordToggleComponent,
-        PasswordFeedbackComponent,
-        PasswordDisabledComponent,
-        PasswordInvalidComponent,
-        PasswordFloatLabelComponent,
-        PasswordTemplateComponent,
-        PasswordHeaderComponent
+        ExtraPasswordHeaderDirective,
+        ExtraPasswordFooterDirective,
+        ReactiveFormsModule,
+        PasswordDefaultComponent
       ]
-    }),
-    (story) => ({
-      ...story(),
-      template: `<div style="padding: 4px">${story().template}</div>`
     })
   ],
   parameters: {
@@ -45,188 +48,117 @@ const meta: Meta<ExtraPasswordComponent> = {
 \`\`\`typescript
 import { ExtraPasswordComponent, ExtraPasswordHeaderDirective, ExtraPasswordFooterDirective } from '@cdek-it/angular-ui-kit';
 \`\`\``
-      },
-      story: { height: '280px' }
+      }
     }
   },
   argTypes: {
-    showFeedback: {
-      control: 'boolean',
-      description: 'Показывать индикатор надёжности пароля',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'true' },
-        type: { summary: 'boolean' }
-      }
-    },
-    showMaskToggle: {
-      control: 'boolean',
-      description: 'Возможность показать/скрыть пароль',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
-    placeholder: {
-      control: 'text',
-      description: 'Текст-подсказка',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'undefined' },
-        type: { summary: 'string' }
-      }
-    },
-    size: {
-      control: 'select',
-      options: ['small', 'base', 'large', 'xlarge'],
-      description: 'Размер поля',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'base' },
-        type: { summary: "'small' | 'base' | 'large' | 'xlarge'" }
-      }
-    },
-    fluid: {
-      control: 'boolean',
-      description: 'Растягивает поле на всю ширину контейнера',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
-    },
+    showFeedback: { control: 'boolean', description: 'Показывать индикатор надёжности пароля' },
+    showMaskToggle: { control: 'boolean', description: 'Возможность показать/скрыть пароль' },
+    placeholder: { control: 'text', description: 'Текст-подсказка' },
+    size: { control: 'select', options: ['small', 'base', 'large', 'xlarge'], description: 'Размер поля' },
+    variant: { control: 'select', options: ['filled', 'outlined'], description: 'Вариант отображения поля пароля' },
+    fluid: { control: 'boolean', description: 'Растягивает поле на всю ширину контейнера' },
+    label: { control: 'text', description: 'Текст лейбла поля' },
     labelPosition: {
       control: 'select',
       options: ['top', 'left'],
-      description: 'Положение лейбла относительно поля (игнорируется при floatLabel=true)',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'top' },
-        type: { summary: "'top' | 'left'" }
-      }
+      if: { arg: 'floatLabel', truthy: false },
+      description: 'Положение лейбла относительно поля (игнорируется при floatLabel=true)'
     },
-    floatLabel: {
+    floatLabel: { control: 'boolean', description: 'Плавающая метка внутри поля (перекрывает labelPosition)' },
+    caption: { control: 'text', description: 'Текст пояснения под полем' },
+    captionSeverity: {
+      control: 'select',
+      options: ['base', 'success', 'warning', 'danger', 'info'],
+      description: 'Тон подписи под полем: обычный, ошибка, успех, предупреждение'
+    },
+    requiredMark: { control: 'boolean', description: 'Показывает отметку обязательного поля' },
+    clearable: {
       control: 'boolean',
-      description: 'Плавающая метка внутри поля (перекрывает labelPosition)',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: 'false' },
-        type: { summary: 'boolean' }
-      }
+      description: 'Показывает иконку очистки значения',
+      if: { arg: 'readonly', truthy: false }
     },
-    label: {
-      control: 'text',
-      description: 'Текст лейбла поля',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: "''" },
-        type: { summary: 'string' }
-      }
-    },
-    caption: {
-      control: 'text',
-      description: 'Текст пояснения под полем',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: "''" },
-        type: { summary: 'string' }
-      }
-    },
-    info: {
-      control: 'text',
-      description: 'Текст доп. информации в тултипе иконки ti-info-circle',
-      table: {
-        category: 'Свойства',
-        defaultValue: { summary: "''" },
-        type: { summary: 'string' }
-      }
-    },
-    // Hidden props
-    variant: { table: { disable: true } },
-    promptLabel: { table: { disable: true } },
-    weakLabel: { table: { disable: true } },
-    mediumLabel: { table: { disable: true } },
-    strongLabel: { table: { disable: true } },
-    inputStyleClass: { table: { disable: true } },
-    ariaLabel: { table: { disable: true } },
-    ariaLabelledBy: { table: { disable: true } },
-    autofocus: { table: { disable: true } },
-    sizeClass: { table: { disable: true } },
-    computedInputStyleClass: { table: { disable: true } },
-
-    // События
-    onFocus: {
-      control: false,
-      description: 'Событие фокуса',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<Event>' }
-      }
-    },
-    onBlur: {
-      control: false,
-      description: 'Событие потери фокуса',
-      table: {
-        category: 'События',
-        type: { summary: 'EventEmitter<Event>' }
-      }
+    info: { control: 'text', description: 'Текст доп. информации в тултипе иконки ti-info-circle' },
+    promptLabel: { control: 'text', description: 'Заголовок подсказки к паролю' },
+    weakLabel: { control: 'text', description: 'Текст для слабого пароля' },
+    mediumLabel: { control: 'text', description: 'Текст для среднего пароля' },
+    strongLabel: { control: 'text', description: 'Текст для сильного пароля' },
+    inputStyleClass: { control: 'text', description: 'CSS-класс нативного input' },
+    ariaLabel: { control: 'text', description: 'Текст для скринридеров, если нет видимой подписи' },
+    ariaLabelledBy: { control: 'text', description: 'id элемента, текст которого подписывает поле' },
+    appendTo: { control: 'select', options: ['body', 'self'], description: 'Куда вставлять оверлей подсказки' },
+    autofocus: { control: 'boolean', description: 'Ставит фокус на поле после первого рендера' },
+    required: { control: 'boolean', description: 'Поле обязательное для заполнения' },
+    name: { control: 'text', description: 'Имя поля в HTML-форме' },
+    autocomplete: { control: 'text', description: 'Значение атрибута autocomplete нативного input' },
+    maxLength: { control: 'number', description: 'Максимальная длина значения' },
+    tabindex: { control: 'number', description: 'Порядок фокуса при навигации клавиатурой' },
+    readonly: { control: 'boolean', description: 'Только для чтения: значение видно, но не редактируется' },
+    onFocus: { control: false, description: 'Событие фокуса' },
+    onBlur: { control: false, description: 'Событие потери фокуса' },
+    onClear: { control: false, description: 'Событие очистки значения' },
+    value: { control: 'text', description: 'Текущее значение поля' },
+    disabled: { control: 'boolean', description: 'Отключённое состояние' },
+    invalid: { control: 'boolean', description: 'Показывает состояние ошибки' },
+    templateMode: {
+      control: 'select',
+      options: ['none', 'rules', 'header'],
+      description: 'Режим работы с шаблоном поля'
     }
   },
   args: {
     showFeedback: true,
-    showMaskToggle: false,
-    placeholder: 'Введите пароль',
+    showMaskToggle: true,
+    placeholder: 'Password',
     size: 'base',
+    variant: 'outlined',
     fluid: false,
+    label: 'Label',
     labelPosition: 'top',
     floatLabel: false,
-    label: '',
-    caption: '',
-    info: ''
+    caption: 'Caption',
+    captionSeverity: 'base',
+    requiredMark: true,
+    clearable: false,
+    info: 'Info',
+    promptLabel: '',
+    weakLabel: '',
+    mediumLabel: '',
+    strongLabel: '',
+    inputStyleClass: undefined,
+    ariaLabel: undefined,
+    ariaLabelledBy: undefined,
+    appendTo: 'body',
+    autofocus: false,
+    required: false,
+    name: undefined,
+    autocomplete: undefined,
+    maxLength: undefined,
+    tabindex: undefined,
+    readonly: false,
+    value: '',
+    disabled: false,
+    invalid: false,
+    templateMode: 'none',
+    onFocus: fn(),
+    onBlur: fn(),
+    onClear: fn()
   }
 };
 
 export default meta;
-type Story = StoryObj<ExtraPasswordComponent>;
 
-// ── Default ──────────────────────────────────────────────────────────────────
-export const Default: Story = {
-  name: 'Default',
-  render: (args) => {
-    const parts: string[] = [];
-
-    if (!args.showFeedback) parts.push(`[showFeedback]="false"`);
-    if (args.showMaskToggle) parts.push(`[showMaskToggle]="true"`);
-    if (args.label) parts.push(`label="${args.label}"`);
-    if (args.floatLabel) {
-      parts.push(`[floatLabel]="true"`);
-    } else {
-      if (args.labelPosition && args.labelPosition !== 'top') parts.push(`labelPosition="${args.labelPosition}"`);
-      if (args.placeholder) parts.push(`placeholder="${args.placeholder}"`);
-    }
-    if (args.caption) parts.push(`caption="${args.caption}"`);
-    if (args.info) parts.push(`info="${args.info}"`);
-    if (args.size && args.size !== 'base') parts.push(`size="${args.size}"`);
-    if (args.fluid) parts.push(`[fluid]="true"`);
-
-    parts.push(`[(ngModel)]="value"`);
-
-    const template =
-      parts.length > 1
-        ? `<extra-password\n  ${parts.join('\n  ')}\n></extra-password>`
-        : `<extra-password ${parts.join(' ')}></extra-password>`;
-
-    return { props: { ...args, value: null }, template };
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Базовый пример компонента. Используйте Controls для интерактивного изменения пропсов.'
-      }
-    }
-  }
+export {
+  Default,
+  Error,
+  Disabled,
+  Readonly,
+  FloatLabel,
+  Clearable,
+  Fluid,
+  ToggleMask,
+  Feedback,
+  Template,
+  Header,
+  LabelLeft
 };
-
-// ── Re-exports from example components ────────────────────────────────────
-export { ToggleMask, Feedback, Disabled, Invalid, FloatLabel, Template, Header };
