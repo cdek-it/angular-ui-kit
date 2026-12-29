@@ -6,8 +6,9 @@
  */
 
 export class AssertionError extends Error {
-  constructor(message) {
+  constructor(message, label) {
     super(message);
+    this.label = label;
     this.name = 'AssertionError';
   }
 }
@@ -34,7 +35,7 @@ const deepEqual = (a, b) => {
 
 export function expect(actual, label = 'значение') {
   const fail = (expected, hint = '') => {
-    throw new AssertionError(`${label}: ожидалось ${expected}, получено ${stringify(actual)}${hint ? ` (${hint})` : ''}`);
+    throw new AssertionError(`${label}: ожидалось ${expected}, получено ${stringify(actual)}${hint ? ` (${hint})` : ''}`, label);
   };
 
   return {
@@ -73,3 +74,8 @@ export function expect(actual, label = 'значение') {
 }
 
 export const isAssertionError = (error) => error instanceof AssertionError;
+
+export function isKnownIssue(error, issue) {
+  if (!isAssertionError(error) || !issue) return false;
+  return typeof issue === 'string' || (Boolean(issue.assertion) && error.label === issue.assertion);
+}

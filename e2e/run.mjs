@@ -20,9 +20,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 import { scanA11y, formatViolations } from './lib/a11y.mjs';
-import { expect } from './lib/expect.mjs';
+import { expect, isKnownIssue } from './lib/expect.mjs';
 import { poll } from './lib/poll.mjs';
-import { DEFAULT_STORYBOOK_URL, normalizeBaseUrl, openStory, storyUrl } from './lib/storybook.mjs';
+import { DEFAULT_STORYBOOK_URL, fetchStoryIndex, normalizeBaseUrl, openStory, storyUrl } from './lib/storybook.mjs';
 import { focused } from './lib/dom.mjs';
 import { log } from './lib/log.mjs';
 import { artifactsDir as artifactsRoot, reportsDir } from './lib/storage.mjs';
@@ -88,6 +88,7 @@ const artifactsDir = join(artifactsRoot, component);
 mkdirSync(reportsDir, { recursive: true });
 mkdirSync(artifactsDir, { recursive: true });
 
+let storyIndex;
 const browser = await chromium.launch({ headless: !headed });
 const results = [];
 let failed = 0;
@@ -120,6 +121,10 @@ const runTest = async (test, theme) => {
   let pageErrors = [];
 
   try {
+    storyIndex ??= fetchStoryIndex(baseUrl, timeout);
+    if ((await storyIndex).entries?.[story.id]?.type !== 'story') {
+      throw new Error(`Story «${story.id}» отсутствует в ${baseUrl}/index.json`);
+    }
     const opened = await openStory(page, baseUrl, {
       id: story.id,
       theme,
@@ -158,7 +163,7 @@ const runTest = async (test, theme) => {
     log(`  ✓ ${name} (${duration}ms)${test.knownIssue ? ' — дефект больше не воспроизводится' : ''}`);
     return true;
   } catch (error) {
-    const known = Boolean(test.knownIssue);
+    const known = isKnownIssue(error, test.knownIssue);
     if (!known) failed += 1;
     const duration = Date.now() - started;
     const screenshot = join(artifactsDir, `${testSlug}.png`);
@@ -173,7 +178,7 @@ const runTest = async (test, theme) => {
       theme,
       status: known ? 'known' : 'failed',
       duration,
-      knownIssue: test.knownIssue,
+      knownIssue: test.knownIssue?.reason ?? test.knownIssue,
       error: { message: error.message, stack: error.stack?.split('\n').slice(0, 6).join('\n') },
       screenshot,
       consoleErrors,

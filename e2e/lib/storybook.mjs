@@ -7,6 +7,12 @@
 
 export const DEFAULT_STORYBOOK_URL = process.env.E2E_STORYBOOK_URL || 'http://localhost:6007';
 
+export async function fetchStoryIndex(baseUrl, timeout = 30000) {
+  const response = await fetch(`${baseUrl}/index.json`, { signal: AbortSignal.timeout(timeout) });
+  if (!response.ok) throw new Error(`Storybook ${baseUrl}/index.json: HTTP ${response.status}`);
+  return response.json();
+}
+
 export function normalizeBaseUrl(url) {
   return String(url || DEFAULT_STORYBOOK_URL).replace(/\/+$/, '');
 }
