@@ -19,6 +19,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fetchStoryIndex, normalizeBaseUrl } from './lib/storybook.mjs';
 import { log } from './lib/log.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -46,7 +47,7 @@ if (!existsSync(RUNNER_BIN)) {
   process.exit(2);
 }
 
-const baseUrl = flag('url', process.env.E2E_STORYBOOK_URL || 'http://localhost:6007').replace(/\/+$/, '');
+const baseUrl = normalizeBaseUrl(flag('url'));
 const includeDocs = ownArgs.includes('--include-docs');
 
 const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -63,16 +64,10 @@ const matches = (entry) => {
   return normalizedTitle.endsWith(normalizedNeedle) || normalize(entry.id).startsWith(`${normalizedNeedle}--`);
 };
 
-const fetchIndex = async () => {
-  const response = await fetch(`${baseUrl}/index.json`);
-  if (!response.ok) throw new Error(`Storybook ${baseUrl} ответил ${response.status} на /index.json`);
-  return response.json();
-};
-
 let filtered;
 let indexVersion = 5;
 try {
-  const index = await fetchIndex();
+  const index = await fetchStoryIndex(baseUrl);
   if (typeof index.v === 'number') indexVersion = index.v;
   const entries = index.entries ?? {};
   filtered = Object.fromEntries(Object.entries(entries).filter(([, entry]) => matches(entry)));

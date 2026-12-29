@@ -7,10 +7,11 @@
  *
  * Запуск: node e2e/builtin-all.mjs [--only=select,button] [--limit=3] [--url=...]
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalizeBaseUrl } from './lib/storybook.mjs';
 import { log } from './lib/log.mjs';
 import { reportsDir as storageReportsDir, storybookBaselinesDir } from './lib/storage.mjs';
 
@@ -22,13 +23,14 @@ const only = onlyArg ? new Set(onlyArg.slice('--only='.length).split(',').map((v
 const limitArg = args.find((arg) => arg.startsWith('--limit='));
 const limit = limitArg ? Number(limitArg.slice('--limit='.length)) : Infinity;
 const urlArg = args.find((arg) => arg.startsWith('--url='));
-const url = urlArg ? urlArg.slice('--url='.length) : 'http://localhost:6007';
+const url = normalizeBaseUrl(urlArg?.slice('--url='.length));
 
 const registryPath = join(__dirname, 'registry.json');
-if (!existsSync(registryPath)) {
-  const build = spawnSync(process.execPath, [join(__dirname, 'build-registry.mjs')], { cwd: ROOT, stdio: 'inherit' });
-  if (build.status !== 0) process.exit(build.status ?? 1);
-}
+const build = spawnSync(process.execPath, [join(__dirname, 'build-registry.mjs'), `--url=${url}`], {
+  cwd: ROOT,
+  stdio: ['ignore', 'ignore', 'inherit']
+});
+if (build.status !== 0) process.exit(build.status ?? 1);
 const registry = JSON.parse(readFileSync(registryPath, 'utf8'));
 const reportsDir = join(storageReportsDir, 'builtin');
 mkdirSync(reportsDir, { recursive: true });

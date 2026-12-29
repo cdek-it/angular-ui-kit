@@ -11,10 +11,11 @@
  * Отчёт: ~/.cache/angular-ui-kit/e2e/reports/<component>-check.json. Exit code 1 — есть падения.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fetchStoryIndex, normalizeBaseUrl } from './lib/storybook.mjs';
 import { log } from './lib/log.mjs';
 import { reportsDir, storybookBaselinesDir } from './lib/storage.mjs';
 
@@ -52,8 +53,8 @@ const flag = (name, fallback = undefined) => {
 };
 const has = (name) => argv.includes(`--${name}`);
 
-const port = Number(flag('port', '6007'));
-const baseUrl = (flag('url', `http://localhost:${port}`) || '').replace(/\/+$/, '');
+const requestedPort = flag('port');
+const baseUrl = normalizeBaseUrl(flag('url', requestedPort ? `http://localhost:${requestedPort}` : undefined));
 const spec = flag('spec', component);
 const theme = flag('theme', 'light');
 const skipBuiltin = has('no-builtin');
@@ -90,15 +91,16 @@ const stopStorybook = () => {
 
 const startStorybook = async () => {
   if (await isUp()) return false;
-  if (noStart) {
-    console.error(`Storybook не запущен на ${baseUrl}. Уберите --no-start-storybook или поднимите его вручную.`);
+  const { hostname, port } = new URL(baseUrl);
+  if (noStart || !port || !['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
+    console.error(`Storybook не запущен на ${baseUrl}. Запустите его вручную.`);
     process.exit(2);
   }
 
   log(`Storybook не запущен — поднимаю на :${port}…`);
   storybook = spawn(
     process.platform === 'win32' ? 'npx.cmd' : 'npx',
-    ['ng', 'run', 'angular-ui-kit:storybook', '--port', String(port), '--no-open'],
+    ['ng', 'run', 'angular-ui-kit:storybook', '--port', port, '--no-open'],
     { cwd: ROOT, detached: true, stdio: ['ignore', 'ignore', 'ignore'] }
   );
 
@@ -121,9 +123,7 @@ const startStorybook = async () => {
 };
 
 const resolveTitle = async () => {
-  const response = await fetch(`${baseUrl}/index.json`);
-  if (!response.ok) throw new Error(`index.json: HTTP ${response.status}`);
-  const index = await response.json();
+  const index = await fetchStoryIndex(baseUrl);
   const entries = Object.values(index.entries ?? {}).filter((entry) => entry.type !== 'docs');
   const normalized = component.toLowerCase().replace(/[^a-z0-9]/g, '');
   const exact = entries.filter((entry) => {
@@ -180,7 +180,7 @@ const run = async () => {
         result.e2e = { status: 'skipped', reason: 'spec-not-found' };
       } else {
         log('\n── E2E ────────────────────────────────────────────');
-        const child = spawnSync(process.execPath, [join(__dirname, 'run.mjs'), spec, `--theme=${theme}`], {
+        const child = spawnSync(process.execPath, [join(__dirname, 'run.mjs'), spec, `--url=${baseUrl}`, `--theme=${theme}`], {
           cwd: ROOT,
           stdio: 'inherit'
         });

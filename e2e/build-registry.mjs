@@ -13,15 +13,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fetchStoryIndex, normalizeBaseUrl } from './lib/storybook.mjs';
 import { log } from './lib/log.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
 const urlArg = process.argv.find((arg) => arg.startsWith('--url='));
-const baseUrl = (urlArg ? urlArg.slice('--url='.length) : 'http://localhost:6007').replace(/\/+$/, '');
-
-const index = await (await fetch(`${baseUrl}/index.json`)).json();
+const baseUrl = normalizeBaseUrl(urlArg?.slice('--url='.length));
+const index = await fetchStoryIndex(baseUrl);
 const componentsOnDisk = new Set(
   readdirSync(join(ROOT, 'src/lib/components')).filter((name) => existsSync(join(ROOT, 'src/lib/components', name)))
 );
