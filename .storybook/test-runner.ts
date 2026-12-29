@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { getViolations, injectAxe } from 'axe-playwright';
@@ -263,11 +263,9 @@ const collectA11yIssues = async (page: Page, storyId: string, options: unknown):
   if (UPDATE_A11Y || !existsSync(baselineFile)) {
     const rules = [...new Set(violations.map((violation) => violation.id))].sort();
 
-    if (rules.length === 0) rmSync(baselineFile, { force: true });
-    else {
-      mkdirSync(A11Y_BASELINE_DIR, { recursive: true });
-      writeFileSync(baselineFile, `${JSON.stringify(rules, null, 2)}\n`, 'utf8');
-    }
+    // Пустой список отличает проверенную story от первого запуска.
+    mkdirSync(A11Y_BASELINE_DIR, { recursive: true });
+    writeFileSync(baselineFile, `${JSON.stringify(rules, null, 2)}\n`, 'utf8');
 
     return [];
   }
@@ -387,7 +385,10 @@ const config: TestRunnerConfig = {
     if (desktopViewport) await page.setViewportSize(desktopViewport);
 
     const base = snapshots.get('light') as StyleSnapshot;
-    if (Object.keys(base).length === 0) return;
+    if (Object.keys(base).length === 0) {
+      if (issues.length > 0) throw new Error(formatFailure(context, issues));
+      return;
+    }
 
     const changes: string[] = [];
 
