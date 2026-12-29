@@ -5,6 +5,8 @@
  * можно починить тест, не открывая отчёт.
  */
 
+import { isDeepStrictEqual } from 'node:util';
+
 export class AssertionError extends Error {
   constructor(message, label) {
     super(message);
@@ -23,16 +25,6 @@ const stringify = (value) => {
   }
 };
 
-const deepEqual = (a, b) => {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  const ak = Object.keys(a);
-  const bk = Object.keys(b);
-  if (ak.length !== bk.length) return false;
-  return ak.every((key) => deepEqual(a[key], b[key]));
-};
-
 export function expect(actual, label = 'значение') {
   const fail = (expected, hint = '') => {
     throw new AssertionError(`${label}: ожидалось ${expected}, получено ${stringify(actual)}${hint ? ` (${hint})` : ''}`, label);
@@ -43,7 +35,7 @@ export function expect(actual, label = 'значение') {
       if (!Object.is(actual, expected)) fail(stringify(expected));
     },
     toEqual(expected) {
-      if (!deepEqual(actual, expected)) fail(stringify(expected));
+      if (!isDeepStrictEqual(actual, expected)) fail(stringify(expected));
     },
     toBeTruthy() {
       if (!actual) fail('truthy');
