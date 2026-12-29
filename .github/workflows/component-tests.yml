@@ -11,32 +11,47 @@ permissions:
 jobs:
   component-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: candidate
     env:
       E2E_STORAGE_ROOT: /tmp/e2e-storage
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: candidate
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          path: reference
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 20.20.2
           cache: npm
+          cache-dependency-path: candidate/package-lock.json
 
       - run: npm ci
 
       - run: npx playwright install --with-deps chromium
 
-      # Baseline создаётся первым прогоном и переиспользуется в следующих.
-      - uses: actions/cache@v4
-        with:
-          path: |
-            /tmp/e2e-storage/baselines/storybook
-          key: component-baselines-${{ runner.os }}-${{ github.ref_name }}
-          restore-keys: |
-            component-baselines-${{ runner.os }}-
+      - name: Эталоны из базового коммита
+        run: |
+          npm ci --prefix ../reference
+          setsid npm --prefix ../reference run storybook -- --port 6008 --no-open > /tmp/reference.log 2>&1 &
+          server=$!
+          trap 'kill -- -"$server" || true' EXIT
+          curl -fsS --retry 60 --retry-connrefused --retry-delay 3 --retry-max-time 180 http://localhost:6008/iframe.html >/dev/null
+          curl -fsS http://localhost:6008/index.json -o /tmp/reference-index.json
+          npm run test-storybook -- --index-json --url http://localhost:6008 --maxWorkers=2
 
       - name: Storybook + тесты
+        env:
+          STORYBOOK_REFERENCE_INDEX: /tmp/reference-index.json
         run: |
           npx ng run angular-ui-kit:storybook --port 6007 --no-open > /tmp/storybook.log 2>&1 &
           for i in $(seq 1 60); do
@@ -59,3 +74,5 @@ jobs:
             /tmp/e2e-storage/reports
             /tmp/e2e-storage/artifacts
             /tmp/storybook.log
+            /tmp/reference.log
+            /tmp/e2e-storage/baselines/storybook/pixel-baselines/__diff__

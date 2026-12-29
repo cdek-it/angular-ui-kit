@@ -24,6 +24,8 @@ node e2e/storybook-runner.mjs inputtext -- --maxWorkers=2
 - Спеки: `e2e/specs/<component>.e2e.mjs`.
 - Отчёты и снимки — вне репозитория: `~/.cache/angular-ui-kit/e2e/` (`reports/`, `artifacts/`, `baselines/`).
 - Переопределить место: `E2E_STORAGE_ROOT=/path node e2e/check.mjs <component>`.
-- Baseline создаётся первым прогоном; обновление — `UPDATE_STYLE_BASELINES=1`.
-- В `main` 52 спеки: `image` добавляется после мержа PR #200.
+- Локально первый прогон создаёт эталоны. Для обновления используйте `UPDATE_STYLE_BASELINES=1` или `UPDATE_A11Y_BASELINE=1`.
+- CI снимает эталоны с базового коммита PR или предыдущего коммита main при push. Повторный запуск PR не обновляет их из ветки PR.
+- Если задан `STORYBOOK_REFERENCE_INDEX` с путём к index.json базовой сборки, эталоны доступны только для чтения. У новых stories проверяются рендер, play и axe без допустимых нарушений critical/serious. Сравнение снимков начнётся после попадания story в базовую ветку.
+- Список e2e-проверок определяется файлами `e2e/specs/*.e2e.mjs` текущей ветки.
 - CI: `.github/workflows/component-tests.yml`.

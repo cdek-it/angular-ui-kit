@@ -16,9 +16,8 @@ import { getStoryContext, waitForPageReady, type TestRunnerConfig } from '@story
  * `light` хранится целиком, `dark` и `mobile` — только отличия от него: тёмная тема меняет
  * цвета, мобильный вьюпорт — единицы свойств, и хранить ради этого три полных копии незачем.
  *
- * Baseline в репозиторий не кладётся — как пиксельные снимки и долг axe: 783 файла слепка
- * не код, а состояние на момент прогона. Первый прогон на чистой копии снимает его сам,
- * дальше сверяется с ним; правку токенов видно в диффе следующего прогона.
+ * Локально первый прогон создаёт эталоны. В CI их снимаем с отдельной сборки базового
+ * коммита, а ветка PR только читает их и сравнивает с текущими значениями.
  *
  * Пересобрать осознанно: UPDATE_STYLE_BASELINES=1 npm run test-storybook
  */
@@ -41,7 +40,15 @@ const STORAGE_ROOT = process.env['E2E_STORAGE_ROOT']
   : DEFAULT_STORAGE_ROOT;
 const BASELINE_ROOT = process.env['STORYBOOK_BASELINE_ROOT']
   ? resolve(process.cwd(), process.env['STORYBOOK_BASELINE_ROOT'])
-  : join(STORAGE_ROOT, 'storybook');
+  : join(STORAGE_ROOT, 'baselines', 'storybook');
+const referenceIndex = process.env['STORYBOOK_REFERENCE_INDEX'];
+const referenceIds = referenceIndex
+  ? new Set(Object.keys(JSON.parse(readFileSync(referenceIndex, 'utf8')).entries))
+  : null;
+if (referenceIds?.size === 0) throw new Error('Пустой индекс эталонного Storybook');
+
+const isNewStory = (id: string) => referenceIds !== null && !referenceIds.has(id);
+
 const BASELINE_DIR = join(BASELINE_ROOT, 'style-baselines');
 const UPDATE = process.env['UPDATE_STYLE_BASELINES'] === '1';
 
@@ -51,14 +58,6 @@ const A11Y_BASELINE_DIR = join(BASELINE_ROOT, 'a11y-baseline');
 const UPDATE_A11Y = process.env['UPDATE_A11Y_BASELINE'] === '1';
 
 const MOBILE_VIEWPORT = { width: 390, height: 844 };
-
-/**
- * Story, снимок которых нестабилен по своей природе. Лента миниатюр галереи перерисовывается
- * вместе с позицией карусели: часть элементов остаётся свёрнутой в нулевую высоту, и какие
- * именно — от прогона к прогону разное. Снимок адресует повторы по порядку в DOM, поэтому там
- * он не воспроизводится; геометрию галереи покрывают остальные её stories.
- */
-const STYLE_SNAPSHOT_SKIP = ['components-media-galleria--thumbnails'];
 
 /**
  * Компоненты, для которых снимаем ещё и пиксели: тень карточки, пунктир разделителя, форма
@@ -160,7 +159,11 @@ const settleLayout = (timeout: number): Promise<void> =>
 
     const tick = () => {
       const current = signature();
-      stable = current === previous ? stable + 1 : 0;
+      // Цвет и прозрачность могут меняться даже при стабильной геометрии.
+      const animating = root?.getAnimations({ subtree: true }).some(
+        (animation) => animation.playState === 'running' && Number(animation.effect?.getComputedTiming().endTime) <= timeout
+      );
+      stable = current === previous && !animating ? stable + 1 : 0;
       previous = current;
 
       if (stable >= 2 || performance.now() > deadline) resolve();
@@ -222,7 +225,7 @@ const diff = (baseline: StyleSnapshot, actual: StyleSnapshot): string[] => {
 };
 
 const compareWithBaseline = (file: string, actual: StyleSnapshot): string[] => {
-  if (UPDATE || !existsSync(file)) {
+  if (!referenceIds && (UPDATE || !existsSync(file))) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, `${JSON.stringify(actual, null, 2)}\n`, 'utf8');
     return [];
@@ -236,20 +239,16 @@ const formatFailure = (context: { title: string; name: string }, issues: string[
     `Проверки story «${context.title} / ${context.name}» не прошли:`,
     ...issues.map((issue) => `  ${issue}`),
     '',
-    'Если расхождение стилей ожидаемое: UPDATE_STYLE_BASELINES=1 npm run test-storybook'
+    referenceIds
+      ? 'Сравнение с эталонной сборкой. Проверьте изменения story.'
+      : 'Если расхождение стилей ожидаемое: UPDATE_STYLE_BASELINES=1 npm run test-storybook'
   ].join('\n');
 
 /**
  * Нарушения доступности от axe — в том же формате, что и расхождения стилей.
  *
- * Гейтить всё сразу нельзя: на момент подключения axe находил `critical`/`serious` в 129 из 264
- * stories — это накопленный долг PrimeNG и обёрток, его не закрыть одним PR. Поэтому известные
- * правила ложатся в `.storybook/a11y-baseline/<storyId>.json` и прогон падает только на
- * **новом** нарушении. Список ведётся по id правила, без числа элементов, чтобы baseline
- * не дёргался от каждой правки разметки.
- *
- * Baseline в репозиторий не кладётся: 129 файлов — снимок чужого долга, а не код кита.
- * Первый прогон на чистой копии снимает его сам, дальше сверяется с ним.
+ * Сравниваем id правил, чтобы изменение количества элементов внутри story
+ * не меняло список известных нарушений.
  *
  * Пересобрать после починки: UPDATE_A11Y_BASELINE=1 npm run test-storybook
  */
@@ -260,7 +259,7 @@ const collectA11yIssues = async (page: Page, storyId: string, options: unknown):
 
   const baselineFile = join(A11Y_BASELINE_DIR, `${storyId}.json`);
 
-  if (UPDATE_A11Y || !existsSync(baselineFile)) {
+  if (!referenceIds && (UPDATE_A11Y || !existsSync(baselineFile))) {
     const rules = [...new Set(violations.map((violation) => violation.id))].sort();
 
     // Пустой список отличает проверенную story от первого запуска.
@@ -270,7 +269,7 @@ const collectA11yIssues = async (page: Page, storyId: string, options: unknown):
     return [];
   }
 
-  const known: string[] = JSON.parse(readFileSync(baselineFile, 'utf8'));
+  const known: string[] = isNewStory(storyId) ? [] : JSON.parse(readFileSync(baselineFile, 'utf8'));
 
   return violations
     .filter((violation) => !known.includes(violation.id))
@@ -284,7 +283,7 @@ const collectA11yIssues = async (page: Page, storyId: string, options: unknown):
  * формы стрелки, градиента скелетона. Список компонентов — в `PIXEL_SNAPSHOT_TITLES`.
  *
  * Baseline привязан к ОС и рендеру шрифтов: снятый на macOS не совпадёт с Linux в CI. Гонять
- * генерацию и сверку нужно в одном окружении — в CI это образ `mcr.microsoft.com/playwright`.
+ * генерацию и сверку нужно в одном окружении — в CI обе сборки проверяет один runner.
  */
 const FROZEN_ANIMATIONS = `*, *::before, *::after {
   animation: none !important;
@@ -334,6 +333,7 @@ const capturePixelSnapshot = async (page: Page, storyId: string): Promise<string
   const image = await page.screenshot({ clip });
   const baselinePath = join(PIXEL_BASELINE_DIR, `${storyId}.png`);
   if (!existsSync(baselinePath)) {
+    if (referenceIds) return [`[pixel] нет эталона ${storyId}.png`];
     mkdirSync(PIXEL_BASELINE_DIR, { recursive: true });
     writeFileSync(baselinePath, image);
   }
@@ -362,11 +362,13 @@ const config: TestRunnerConfig = {
     const { parameters } = await getStoryContext(page, context);
     const issues: string[] = [];
 
+    await waitForPageReady(page);
+    await page.evaluate(settleLayout, SETTLE_TIMEOUT);
     if (!parameters['a11y']?.disable) {
       issues.push(...(await collectA11yIssues(page, context.id, parameters['a11y']?.options)));
     }
 
-    if (STYLE_SNAPSHOT_SKIP.includes(context.id)) {
+    if (isNewStory(context.id)) {
       if (issues.length > 0) throw new Error(formatFailure(context, issues));
       return;
     }
@@ -376,8 +378,10 @@ const config: TestRunnerConfig = {
 
     for (const variant of VARIANTS) {
       await variant.apply(page);
-      await waitForPageReady(page);
-      await page.evaluate(settleLayout, SETTLE_TIMEOUT);
+      if (variant.name !== 'light') {
+        await waitForPageReady(page);
+        await page.evaluate(settleLayout, SETTLE_TIMEOUT);
+      }
       snapshots.set(variant.name, await page.evaluate(collectStyles, TRACKED_PROPERTIES));
       await variant.reset(page);
     }
@@ -386,6 +390,9 @@ const config: TestRunnerConfig = {
 
     const base = snapshots.get('light') as StyleSnapshot;
     if (Object.keys(base).length === 0) {
+      if (existsSync(join(BASELINE_DIR, 'light', `${context.id}.json`))) {
+        issues.push('[light] исчезли все элементы из эталона стилей');
+      }
       if (issues.length > 0) throw new Error(formatFailure(context, issues));
       return;
     }

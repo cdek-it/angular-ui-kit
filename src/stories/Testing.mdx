@@ -114,6 +114,10 @@ export default {
 
 ## CI
 
+В каждом запуске CI снимает эталоны с базового коммита PR в отдельном Storybook.
+При push в main для сравнения используется предыдущая версия main.
+У новых stories проверяются рендер, play и axe. Сравнение стилей и пикселей появится после слияния в базовую ветку.
+
 ```bash
 node e2e/builtin-all.mjs
 node e2e/all.mjs --theme=light
