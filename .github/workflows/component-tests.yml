@@ -17,6 +17,7 @@ jobs:
         working-directory: candidate
     env:
       E2E_STORAGE_ROOT: /tmp/e2e-storage
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
 
     steps:
       - uses: actions/checkout@v4
@@ -40,22 +41,45 @@ jobs:
         run: |
           npm run storybook -- --port 6007 --no-open > /tmp/storybook.log 2>&1 &
           bash .github/scripts/wait-storybook.sh 6007 "$!" /tmp/storybook.log
+          echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: Восстановление эталонов из кэша
+        id: baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /tmp/reference-index.json
+            /tmp/e2e-storage/baselines/storybook
+          key: >-
+            storybook-${{ steps.storybook.outputs.image }}-${{ runner.arch }}-${{ env.BASE_SHA }}-${{ hashFiles(
+            'candidate/.storybook/test-runner.ts', 'candidate/package-lock.json', 'candidate/.github/workflows/component-tests.yml') }}
 
       - uses: actions/checkout@v4
+        if: steps.baseline.outputs.cache-hit != 'true'
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          ref: ${{ env.BASE_SHA }}
           path: reference
           persist-credentials: false
 
       - name: Подготовка эталонов из ${{ github.base_ref || 'main' }}
+        if: steps.baseline.outputs.cache-hit != 'true'
         run: |
-          npm ci --prefix ../reference
+          npm ci --prefer-offline --no-audit --prefix ../reference
           setsid npm --prefix ../reference run storybook -- --port 6008 --no-open > /tmp/reference.log 2>&1 &
           server=$!
           trap 'kill -- -"$server" || true' EXIT
           bash .github/scripts/wait-storybook.sh 6008 "$server" /tmp/reference.log
           curl -fsS http://localhost:6008/index.json -o /tmp/reference-index.json
           npm run test-storybook -- --index-json --url http://localhost:6008 --maxWorkers=2
+
+      - name: Сохранение эталонов в кэш
+        if: steps.baseline.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /tmp/reference-index.json
+            /tmp/e2e-storage/baselines/storybook
+          key: ${{ steps.baseline.outputs.cache-primary-key }}
 
       - name: Storybook test-runner
         env:
