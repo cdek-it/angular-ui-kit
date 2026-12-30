@@ -35,7 +35,7 @@ import { ExtraImageTemplateDirective, ExtraImageTemplateName } from './image-tem
       [imageClass]="imageClass"
       [styleClass]="styleClass"
       (onShow)="previewOpen = true"
-      (onHide)="previewOpen = false"
+      (onHide)="onPreviewHide()"
     >
       @if (rotateRightTpl) {
         <ng-template pTemplate="rotaterighticon">
@@ -103,6 +103,13 @@ export class ExtraImageComponent implements AfterContentInit, OnDestroy {
     this.zoomInTpl = this.findTemplate('zoomInIcon');
     this.closeTpl = this.findTemplate('closeIcon');
     this.cdr.detectChanges();
+  }
+
+  protected onPreviewHide(): void {
+    this.previewOpen = false;
+    if (this.image?.mask?.nativeElement.matches(':focus-within')) {
+      this.image.previewButton?.nativeElement.focus();
+    }
   }
 
   ngOnDestroy(): void {
