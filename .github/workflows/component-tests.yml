@@ -1,0 +1,104 @@
+name: Component tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  component-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: candidate
+    env:
+      E2E_STORAGE_ROOT: /tmp/e2e-storage
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.20.2
+          cache: npm
+          cache-dependency-path: candidate/package-lock.json
+
+      - run: npm ci
+
+      - run: node --test e2e/lib/*.test.mjs
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Запуск Storybook
+        id: storybook
+        run: |
+          npm run storybook -- --port 6007 --no-open > /tmp/storybook.log 2>&1 &
+          bash .github/scripts/wait-storybook.sh 6007 "$!" /tmp/storybook.log
+          echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: Восстановление эталонов из кэша
+        id: baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /tmp/reference-index.json
+            /tmp/e2e-storage/baselines/storybook
+          key: >-
+            storybook-${{ steps.storybook.outputs.image }}-${{ runner.arch }}-${{ env.BASE_SHA }}-${{ hashFiles(
+            'candidate/.storybook/test-runner.ts', 'candidate/package-lock.json', 'candidate/.github/workflows/component-tests.yml') }}
+
+      - uses: actions/checkout@v4
+        if: steps.baseline.outputs.cache-hit != 'true'
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: reference
+          persist-credentials: false
+
+      - name: Подготовка эталонов из ${{ github.base_ref || 'main' }}
+        if: steps.baseline.outputs.cache-hit != 'true'
+        run: |
+          npm ci --prefer-offline --no-audit --prefix ../reference
+          setsid npm --prefix ../reference run storybook -- --port 6008 --no-open > /tmp/reference.log 2>&1 &
+          server=$!
+          trap 'kill -- -"$server" || true' EXIT
+          bash .github/scripts/wait-storybook.sh 6008 "$server" /tmp/reference.log
+          curl -fsS http://localhost:6008/index.json -o /tmp/reference-index.json
+          npm run test-storybook -- --index-json --url http://localhost:6008 --maxWorkers=2
+
+      - name: Сохранение эталонов в кэш
+        if: steps.baseline.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /tmp/reference-index.json
+            /tmp/e2e-storage/baselines/storybook
+          key: ${{ steps.baseline.outputs.cache-primary-key }}
+
+      - name: Storybook test-runner
+        env:
+          STORYBOOK_REFERENCE_INDEX: /tmp/reference-index.json
+        run: npm run test:e2e:builtin
+
+      - name: E2E
+        if: ${{ !cancelled() && steps.storybook.outcome == 'success' }}
+        run: npm run test:e2e -- --theme=light
+
+      - name: Артефакты
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: component-tests
+          if-no-files-found: ignore
+          path: |
+            /tmp/e2e-storage/reports
+            /tmp/e2e-storage/artifacts
+            /tmp/storybook.log
+            /tmp/reference.log
+            /tmp/e2e-storage/baselines/storybook/pixel-baselines/__diff__
