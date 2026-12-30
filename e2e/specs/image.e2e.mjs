@@ -74,7 +74,7 @@ export default {
     {
       name: 'Preview: диалог, тулбар из пяти кнопок и закрытие по Esc',
       story: 'components-media-image--preview',
-      run: async ({ page, expect, wait }) => {
+      run: async ({ page, expect }) => {
         await previewMaskButton(page).click();
         await page.waitForSelector('.p-image-mask', { state: 'visible' });
 
@@ -93,16 +93,22 @@ export default {
           'Закрыть'
         ]);
 
+        await dialog.locator('button:focus').waitFor();
         await page.keyboard.press('Escape');
-        await page.waitForSelector('.p-image-mask', { state: 'detached' });
-        // Фокус возвращается на триггер после завершения анимации закрытия.
-        await page.waitForTimeout(300);
-        await wait(
-          async () => (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === 'Увеличить изображение'
-        );
-        expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'фокус после Esc').toBe(
-          'Увеличить изображение'
-        );
+        await dialog.waitFor({ state: 'detached' });
+        expect(await previewMaskButton(page).evaluate((button) => button.matches(':focus')), 'фокус после Esc').toBe(true);
+      }
+    },
+    {
+      name: 'Preview: кнопка закрытия возвращает фокус на кнопку предпросмотра',
+      story: 'components-media-image--preview',
+      run: async ({ page, expect }) => {
+        const trigger = previewMaskButton(page);
+        await trigger.click();
+        const dialog = page.locator('.p-image-mask');
+        await dialog.getByRole('button', { name: 'Закрыть' }).click();
+        await dialog.waitFor({ state: 'detached' });
+        expect(await trigger.evaluate((button) => button.matches(':focus')), 'фокус после закрытия').toBe(true);
       }
     },
     {
