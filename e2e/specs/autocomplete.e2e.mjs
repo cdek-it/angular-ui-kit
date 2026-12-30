@@ -62,12 +62,15 @@ export default {
       }
     },
     {
-      name: 'Properties: dropdown',
-      story: 'components-form-autocomplete--dropdown',
+      name: 'Properties: dropdown открывает список из восьми городов',
+      // В Dropdown собственный play одновременно открывает и закрывает список.
+      story: 'default',
+      args: 'dropdown:true',
       run: async ({ page, expect }) => {
         await page.locator('.p-autocomplete-dropdown').click();
-        await page.waitForSelector('.p-autocomplete-option');
-        expect(await page.locator('.p-autocomplete-option').count(), 'варианты').toBeGreaterThan(0);
+        const list = page.getByRole('listbox');
+        await list.waitFor();
+        expect(await list.getByRole('option').count(), 'города').toBe(8);
       }
     },
     {
@@ -115,11 +118,6 @@ export default {
       expect(errors.filter(e=>e.type==='pageerror').map(e=>e.text),'ошибки').toEqual([]);
       expect(await page.locator('.p-autocomplete').count(),'autocomplete').toBe(1);
     }})),
-    {name:'Dropdown: 16 вариантов',story:'dropdown',run:async({page,expect})=>{
-      await page.locator('.p-autocomplete-dropdown').click();
-      await page.waitForSelector('.p-autocomplete-option');
-      expect(await page.locator('.p-autocomplete-option').count(),'варианты').toBe(16);
-    }},
     {name:'Error: p-invalid',story:'error',run:async({page,expect})=>{
       expect((await page.locator('.p-autocomplete').getAttribute('class'))??'','класс').toContain('p-invalid');
     }},
