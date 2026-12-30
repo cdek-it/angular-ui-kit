@@ -10,7 +10,7 @@
  * Результат: e2e/registry.json
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { componentName, fetchStoryIndex, normalizeBaseUrl } from './lib/storybook.mjs';
@@ -22,9 +22,8 @@ const ROOT = resolve(__dirname, '..');
 const urlArg = process.argv.find((arg) => arg.startsWith('--url='));
 const baseUrl = normalizeBaseUrl(urlArg?.slice('--url='.length));
 const index = await fetchStoryIndex(baseUrl);
-const componentsOnDisk = new Set(
-  readdirSync(join(ROOT, 'src/lib/components')).filter((name) => existsSync(join(ROOT, 'src/lib/components', name)))
-);
+// У примеров PrimeNG (p-data-table) нет собственной обёртки в src/lib/components.
+const componentsOnDisk = new Set(readdirSync(join(ROOT, 'src/stories/components')));
 const branches = execFileSync('git', ['branch', '--format=%(refname:short)'], { cwd: ROOT, encoding: 'utf8' })
   .split('\n')
   .filter(Boolean);

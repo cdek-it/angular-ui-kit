@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: candidate
+          # У merge-коммита PR оба родителя на глубине 2. Push может включать несколько коммитов.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
 
       - uses: actions/setup-node@v4
         with:
@@ -30,50 +32,69 @@ jobs:
           cache: npm
           cache-dependency-path: candidate/package-lock.json
 
+      - name: Выбор компонентов для проверки
+        id: scope
+        shell: bash
+        run: |
+          git diff --no-renames --name-only -z "$BASE_SHA" HEAD | node .github/scripts/component-scope.mjs > /tmp/component-paths
+          if [[ ! -s /tmp/component-paths ]]; then
+            echo "Нет изменений компонентов"
+            exit 0
+          fi
+          cat /tmp/component-paths
+          echo "key=$(git hash-object /tmp/component-paths)" >> "$GITHUB_OUTPUT"
+
       - run: npm ci
+        if: steps.scope.outputs.key != ''
 
       - run: node --test e2e/lib/*.test.mjs
-
-      - run: npx playwright install --with-deps chromium
+        if: steps.scope.outputs.key != ''
 
       - name: Запуск Storybook
         id: storybook
+        if: steps.scope.outputs.key != ''
         run: |
+          git sparse-checkout set --no-cone --stdin < /tmp/component-paths
+          npx playwright install --with-deps chromium
           npm run storybook -- --port 6007 --no-open > /tmp/storybook.log 2>&1 &
           bash .github/scripts/wait-storybook.sh 6007 "$!" /tmp/storybook.log
           echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
 
       - name: Восстановление эталонов из кэша
         id: baseline
+        if: steps.scope.outputs.key != ''
         uses: actions/cache/restore@v4
         with:
           path: |
             /tmp/reference-index.json
             /tmp/e2e-storage/baselines/storybook
           key: >-
-            storybook-${{ steps.storybook.outputs.image }}-${{ runner.arch }}-${{ env.BASE_SHA }}-${{ hashFiles(
+            storybook-${{ steps.storybook.outputs.image }}-${{ runner.arch }}-${{ env.BASE_SHA }}-${{ steps.scope.outputs.key }}-${{ hashFiles(
             'candidate/.storybook/test-runner.ts', 'candidate/package-lock.json', 'candidate/.github/workflows/component-tests.yml') }}
 
       - uses: actions/checkout@v4
-        if: steps.baseline.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.key != '' && steps.baseline.outputs.cache-hit != 'true'
         with:
           ref: ${{ env.BASE_SHA }}
           path: reference
           persist-credentials: false
 
       - name: Подготовка эталонов из ${{ github.base_ref || 'main' }}
-        if: steps.baseline.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.key != '' && steps.baseline.outputs.cache-hit != 'true'
         run: |
+          git -C ../reference sparse-checkout set --no-cone --stdin < /tmp/component-paths
           npm ci --prefer-offline --no-audit --prefix ../reference
           setsid npm --prefix ../reference run storybook -- --port 6008 --no-open > /tmp/reference.log 2>&1 &
           server=$!
           trap 'kill -- -"$server" || true' EXIT
           bash .github/scripts/wait-storybook.sh 6008 "$server" /tmp/reference.log
           curl -fsS http://localhost:6008/index.json -o /tmp/reference-index.json
-          npm run test-storybook -- --index-json --url http://localhost:6008 --maxWorkers=2
+          if [[ -d ../reference/src/stories/components ]]; then
+            npm run test-storybook -- --index-json --url http://localhost:6008 --maxWorkers=2
+          fi
 
       - name: Сохранение эталонов в кэш
-        if: steps.baseline.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.key != '' && steps.baseline.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: |
@@ -82,6 +103,7 @@ jobs:
           key: ${{ steps.baseline.outputs.cache-primary-key }}
 
       - name: Storybook test-runner
+        if: steps.scope.outputs.key != ''
         env:
           STORYBOOK_REFERENCE_INDEX: /tmp/reference-index.json
         run: npm run test:e2e:builtin
@@ -91,7 +113,7 @@ jobs:
         run: npm run test:e2e -- --theme=light
 
       - name: Артефакты
-        if: always()
+        if: always() && steps.scope.outputs.key != ''
         uses: actions/upload-artifact@v4
         with:
           name: component-tests
