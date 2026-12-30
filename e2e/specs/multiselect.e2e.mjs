@@ -1,6 +1,6 @@
 const STORIES = [
   ['default', 'components-form-multiselect--default'],
-  ['error', 'components-form-multiselect--error'],
+  ['invalid', 'components-form-multiselect--invalid'],
   ['disabled', 'components-form-multiselect--disabled'],
   ['readonly', 'components-form-multiselect--readonly'],
   ['chips', 'components-form-multiselect--chips'],
@@ -152,8 +152,8 @@ export default {
       }
     })),
     {
-      name: 'Error: p-invalid',
-      story: 'error',
+      name: 'Invalid: p-invalid',
+      story: 'invalid',
       run: async ({ page, expect }) => {
         expect(await page.locator('.p-multiselect').getAttribute('class'), 'класс').toContain('p-invalid');
       }
