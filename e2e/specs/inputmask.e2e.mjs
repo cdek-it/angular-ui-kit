@@ -30,10 +30,14 @@ export default {
     {
       name: 'Default: маска телефона форматирует ввод',
       story: 'components-form-inputmask--default',
-      run: async ({ page, expect }) => {
+      run: async ({ page, expect, wait }) => {
         const input = page.locator('input').first();
         expect(await input.getAttribute('placeholder'), 'плейсхолдер маски').toBe('999-999-99-99');
-        await input.fill('4951234567');
+        // При фокусе PrimeNG асинхронно восстанавливает и выделяет исходный номер.
+        await input.focus();
+        await wait(() => input.evaluate((field) => field.selectionStart === 0 && field.selectionEnd === field.value.length));
+        await input.pressSequentially('4951234567');
+        await input.blur();
         expect(await input.inputValue(), 'отформатированное значение').toBe('495-123-45-67');
       }
     },
