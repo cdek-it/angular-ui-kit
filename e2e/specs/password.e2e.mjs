@@ -8,7 +8,7 @@ const STORIES = [
   { id: 'components-form-password--feedback', name: 'Feedback' },
   { id: 'components-form-password--float-label', name: 'FloatLabel' },
   { id: 'components-form-password--header', name: 'Header' },
-  { id: 'components-form-password--invalid', name: 'Invalid' },
+  { id: 'components-form-password--error', name: 'Error' },
   { id: 'components-form-password--template', name: 'Template' },
   { id: 'components-form-password--toggle-mask', name: 'ToggleMask' }
 ];
@@ -74,11 +74,12 @@ export default {
       }
     },
     {
-      name: 'Invalid: класс p-invalid',
-      story: 'components-form-password--invalid',
-      knownIssue: 'p-invalid не появляется на input в текущей ветке',
+      name: 'Error: класс p-invalid и aria-invalid',
+      story: 'components-form-password--error',
       run: async ({ page, expect }) => {
-        expect(await page.locator('input.p-password-input').getAttribute('class'), 'invalid').toContain('p-invalid');
+        const input = page.locator('input.p-password-input');
+        expect(await input.getAttribute('class'), 'invalid').toContain('p-invalid');
+        expect(await input.getAttribute('aria-invalid'), 'aria-invalid').toBe('true');
       }
     },
     {
@@ -295,7 +296,7 @@ export default {
         expect(await page.evaluate(() => globalThis.ng?.getComponent(document.querySelector('extra-password'))?.appendTo), 'appendTo').toBe('body');
       }
     },
-    ...STORIES.map((story) => story.id.endsWith('--invalid') ? { ...smoke(story), knownIssue: 'p-invalid не появляется на input в текущей ветке' } : smoke(story)),
+    ...STORIES.map(smoke),
     { ...smoke(STORIES[0]), name: `Smoke: ${STORIES[0].name} (тёмная тема)`, theme: 'dark' }
   ]
 };
