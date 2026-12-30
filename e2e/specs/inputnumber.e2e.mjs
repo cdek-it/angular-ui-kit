@@ -149,10 +149,12 @@ export default {
       }
     },
     {
-      name: 'Properties: buttonLayout',
-      story: 'components-form-inputnumber--default',
+      name: 'Buttons: buttonLayout=stacked',
+      story: 'components-form-inputnumber--buttons',
+      args: 'buttonLayout:stacked',
       run: async ({ page, expect }) => {
         expect(await numberValue(page, 'buttonLayout'), 'buttonLayout').toBe('stacked');
+        expect(await page.locator('.p-inputnumber-stacked').count(), 'раскладка кнопок').toBe(1);
       }
     },
     ...STORIES.map(smoke),
